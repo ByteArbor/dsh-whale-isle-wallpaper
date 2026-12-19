@@ -670,6 +670,15 @@ article .delete:focus-visible {
 .install[hidden] {
   display: none;
 }
+.install .install-compact {
+  display: none;
+}
+.grid.dense .install .install-full {
+  display: none;
+}
+.grid.dense .install .install-compact {
+  display: inline;
+}
 .install svg {
   width: 13px;
   height: 13px;

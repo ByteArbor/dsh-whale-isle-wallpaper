@@ -270,7 +270,11 @@ export class Gallery {
       const cancelling = preset.state === 'cancelling'
       button.dataset.state = 'busy'
       button.innerHTML =
-        icon('download') + '<span>' + (cancelling ? '取消中' : String(percent) + '%') + '</span>'
+        '<span class="install-full">' +
+        (cancelling ? '取消中…' : '取消安装 ' + String(percent) + '%') +
+        '</span><span class="install-compact">' +
+        (cancelling ? '取消中…' : '取消 ' + String(percent) + '%') +
+        '</span>'
       button.title = cancelling
         ? '正在取消安装'
         : '取消安装 ' + item.name + '（' + String(percent) + '%）'

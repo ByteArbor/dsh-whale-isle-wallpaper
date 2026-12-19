@@ -1247,6 +1247,7 @@ test('preset videos install on demand from the gallery', async (t) => {
   // Installing can be cancelled while it is in progress.
   await control('[data-id=kitten] .install').click()
   await control('[data-id=kitten] .install[data-state=busy]').waitFor()
+  assert.match(await control('[data-id=kitten] .install').innerText(), /取消安装/)
   await control('[data-id=kitten] .install').click()
   await notice('已取消安装「小猫」')
   await control('[data-id=kitten] .install[data-state=idle]').waitFor()
