@@ -5,100 +5,100 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/dsh-whale-isle-wallpaper"><img src="https://img.shields.io/badge/npm-dsh--whale--isle--wallpaper-cb3837?style=for-the-badge&logo=npm&logoColor=white" alt="npm"></a>
+  <a href="https://www.npmjs.com/package/dsh-whale-isle-wallpaper"><img src="https://img.shields.io/npm/v/dsh-whale-isle-wallpaper?style=for-the-badge&logo=npm&logoColor=white&label=npm" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-7dd3fc?style=for-the-badge" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.4-8b96ff?style=for-the-badge" alt="DeepSeek Harness 0.3.0-rc.4">
-  <img src="https://img.shields.io/badge/tests-19%20passed-34d399?style=for-the-badge" alt="tests: 19 passed">
 </p>
 
 <p align="center">
   <strong>为每一次对话，换一片喜欢的风景。</strong><br>
-  鲸屿壁纸是 DeepSeek Harness 的壁纸与界面美学工作台：收集、切换动态壁纸，同步 Wallpaper Engine，重塑毛玻璃界面，也能把喜欢的光影做成自己的作品。
+  在 DeepSeek Harness 里切换动态壁纸、调整界面样式，也可以亲手制作一张新壁纸。
+</p>
+
+<p align="center">
+  <a href="#安装与更新">安装与更新</a> ·
+  <a href="#功能一览">功能一览</a> ·
+  <a href="#操作视频">操作视频</a> ·
+  <a href="#开发与测试">开发与测试</a>
 </p>
 
 ---
 
-## 🎬 预览视频
+## 安装与更新
+
+在 DeepSeek Harness 的插件管理页面中选择添加插件，输入 npm 包名：
+
+```text
+dsh-whale-isle-wallpaper
+```
+
+安装完成后，从侧栏打开「鲸屿壁纸」。也可以按 `Alt + Shift + W` 打开或收起。
+
+更新时，在已安装的插件详情页检查新版本，并选择最新的兼容版本。更新后若 DSH 提示需要重启，重启应用即可。
+
+## 功能一览
+
+| 模块                    | 可以做什么                                                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 🖼️ **壁纸库**           | 搜索、收藏、切换与预览壁纸。内置 11 张壁纸，也可以导入图片、GIF 或视频，或从文件夹收录。                                                               |
+| 🎞️ **动态壁纸**         | 调整壁纸的显示范围、透明度、模糊和轮播。分别设置铺满、完整显示、拉伸、缩放、焦点位置与留白颜色。                                                       |
+| 🎮 **Wallpaper Engine** | 搜索和批量收录 Steam 中已安装的项目，自动检查重复项。使用原文件位置，避免重复占用大型视频的空间。                                                      |
+| 🪟 **界面样式**         | 为对话输入框、侧栏、按钮、菜单和弹窗调整材质、渐变、透明度、毛玻璃、圆角、阴影、描边和字体。可以点选页面组件，并预览实际页面效果。                     |
+| 🎨 **壁纸工作台**       | 添加文字、图片、光晕和多种形状图层；调节颜色、渐变、发光、描边、混合模式、尺寸、角度和位置。支持画布对齐、吸附、撤销、重做、PNG 导出和保存后继续编辑。 |
+| 🔒 **本地保存**         | 导入的图片副本和缩略图保存在 DSH 当前环境中。壁纸和聊天内容不会由插件上传。                                                                            |
+
+## 操作视频
 
 <p align="center">
   <a href="docs/media/preview.mp4">
-    <img src="docs/media/preview-poster.jpg" alt="点击播放：鲸屿壁纸功能预览视频" width="100%">
+    <img src="docs/media/preview-poster.jpg" alt="鲸屿壁纸功能预览视频，点击播放" width="100%">
   </a>
 </p>
 
-<p align="center">
-  <sub>点击封面播放 · 00:21　—　动态壁纸切换 · 玻璃界面 · 一起呼吸</sub>
-</p>
-
-## 🧭 操作视频
+<p align="center"><sub>功能预览 · 00:21</sub></p>
 
 <p align="center">
   <a href="docs/media/operation.mp4">
-    <img src="docs/media/operation-poster.jpg" alt="点击播放：鲸屿壁纸操作视频" width="100%">
+    <img src="docs/media/operation-poster.jpg" alt="鲸屿壁纸操作视频，点击播放" width="100%">
   </a>
 </p>
 
-<p align="center">
-  <sub>点击封面播放 · 00:27　—　从壁纸库、显示设置、界面样式到创作工作台</sub>
-</p>
+<p align="center"><sub>从壁纸库到创作工作台 · 00:27</sub></p>
 
-## ✨ 三处主界面
+## 界面预览
 
 <table>
   <tr>
-    <td width="33%" valign="top"><img src="docs/media/gallery.jpg" alt="壁纸库"><br><b>🖼️ 壁纸库</b><br><sub>搜索、收藏、切换与实时预览；11 张内置壁纸 + 本地导入。</sub></td>
-    <td width="33%" valign="top"><img src="docs/media/theme.jpg" alt="界面样式"><br><b>🪟 界面样式</b><br><sub>玻璃预设、渐变、字体与粒子，逐项调到刚刚好。</sub></td>
-    <td width="33%" valign="top"><img src="docs/media/studio.jpg" alt="创作工作台"><br><b>🎨 创作工作台</b><br><sub>用图层、光晕、渐变与文字，做一张自己的壁纸。</sub></td>
+    <td width="33%" valign="top"><img src="docs/media/gallery.jpg" alt="壁纸库界面"><br><b>壁纸库</b><br><sub>搜索、收藏、切换壁纸，调整显示效果。</sub></td>
+    <td width="33%" valign="top"><img src="docs/media/theme.jpg" alt="界面样式编辑器"><br><b>界面样式</b><br><sub>调整组件材质、字体、渐变和动态光效。</sub></td>
+    <td width="33%" valign="top"><img src="docs/media/studio.jpg" alt="壁纸工作台"><br><b>壁纸工作台</b><br><sub>用图层、文字和光效制作自己的壁纸。</sub></td>
   </tr>
 </table>
 
-## 🌊 功能亮点
+## 快捷键
 
-| 能力 | 说明 |
-| --- | --- |
-| **动态与本地壁纸** | 11 张内置壁纸（1 张静态插画 + 10 个动态视频），支持 JPG / PNG / WebP / GIF / AVIF / MP4 / WebM。导入、拖拽、收录文件夹都在壁纸库内完成。 |
-| **真正可调的显示** | 「仅聊天区 / 铺满窗口」两档范围、可见度、模糊、自动轮播与弹窗背景视频。每张壁纸还可以单独调整铺满、完整显示、拉伸、缩放、焦点位置和留白颜色。 |
-| **Wallpaper Engine 同步** | 读取本机 Steam 中已安装的 Wallpaper Engine 项目，支持搜索、批量导入与去重；采用原位置链接，不复制大型视频文件。 |
-| **界面样式** | 对话输入框、顶部操作栏、左侧边栏、用户气泡、助手回复、按钮、菜单、弹窗等组件均可设置玻璃材质、渐变、透明度、毛玻璃、圆角、阴影、描边和字体。支持点选页面组件，并用当前页面实景预览。 |
-| **壁纸工作台** | 文字、图片、光晕、星形、圆形、方块、三角形、菱形等图层，渐变填充、混合模式、描边与发光；支持拖动、缩放、旋转、对齐、撤销/重做、导出 PNG，作品可保存后继续编辑。 |
-| **本地优先** | 导入文件副本与缩略图保存在当前 DSH WebView 的 IndexedDB，设置保存在 localStorage；插件不上传你的壁纸或聊天内容。 |
+| 按键                   | 作用               |
+| ---------------------- | ------------------ |
+| `Alt + Shift + W`      | 打开或收起鲸屿壁纸 |
+| `Ctrl / ⌘ + Z`         | 撤销               |
+| `Ctrl / ⌘ + Shift + Z` | 重做               |
+| 方向键                 | 微调选中图层       |
+| `Shift + 方向键`       | 大步移动图层       |
+| `Alt + 拖动`           | 临时关闭网格吸附   |
+| 空格 + 拖动            | 平移画布           |
+| `Delete` / `Backspace` | 删除选中图层       |
 
-## 🚀 快速开始
-
-### npm 安装
-
-```powershell
-npm i dsh-whale-isle-wallpaper
-```
-
-安装后在 DeepSeek Harness 中点击侧边栏的「鲸屿壁纸」入口；侧边栏收起时也会保留图标。入口不可见时按 `Alt + Shift + W`。
-
-> DSH 官方插件市场正在收录审核中，当前请先通过 npm 安装。
-
-## 🖱️ 快捷键
-
-| 按键 | 作用 |
-| --- | --- |
-| `Alt + Shift + W` | 打开 / 收起鲸屿壁纸 |
-| `Ctrl / ⌘ + Z` | 工作台撤销 |
-| `Ctrl / ⌘ + Shift + Z` | 工作台重做 |
-| 方向键 | 微调选中图层位置 |
-| `Shift + 方向键` | 大步移动选中图层 |
-| `Alt + 拖动` | 临时关闭 5% 网格吸附 |
-| 空格 + 拖动 | 平移工作台画布 |
-| `Delete` / `Backspace` | 删除选中图层 |
-
-## 📦 兼容与数据
+## 兼容性与数据
 
 - 适用于 **DeepSeek Harness 0.3.0-rc.4**。
-- **npm 包不包含大体积预设视频**：10 个动态预设会从本仓库 GitHub Release 的 [`media-v1`](https://github.com/ByteArbor/dsh-whale-isle-wallpaper/releases/tag/media-v1) 按需流式加载，首次播放需要联网；离线压缩包内置全部视频。
-- 视频能否播放取决于当前客户端的媒体解码能力。
-- Wallpaper Engine 的 Scene / Web 项目优先使用可读取的内嵌 MP4，没有可用视频时使用项目封面。插件不会运行完整的 Wallpaper Engine 渲染器，也不会复制 Steam 项目。
-- 清除 DSH 的站点数据可能同时清除导入的壁纸副本，重要文件请保留原稿。
+- npm 包不包含体积较大的 10 个预设视频。它们会从 [GitHub Release 的 media-v1](https://github.com/ByteArbor/dsh-whale-isle-wallpaper/releases/tag/media-v1) 按需加载，首次播放需要网络连接。离线压缩包内含全部预设视频。
+- 视频播放效果取决于 DSH 当前客户端支持的媒体格式。
+- Wallpaper Engine 的场景和网页项目会优先读取可用的内嵌 MP4。没有可用视频时显示项目封面。插件不运行 Wallpaper Engine，也不会复制 Steam 项目文件。
+- DSH WebView 的站点数据清除后，已导入的壁纸副本也可能被清除。请保留原始文件。
 
-## 🛠️ 开发与测试
+## 开发与测试
 
-需要 Node.js 22.14+、npm 和本机 Chrome：
+需要 Node.js 22.14 或更新版本、npm 和 Chrome。
 
 ```powershell
 npm ci
@@ -107,15 +107,26 @@ npm run build
 npm test
 ```
 
-测试覆盖壁纸预设与本地媒体、弹窗视频暂停/恢复、全窗背景与标题栏、拖拽导入、显示设置、样式预设与实景点选、Wallpaper Engine 同步、创作工作台保存/导出，以及插件重复实例的清理逻辑。
+测试覆盖预设与本地媒体、壁纸显示和导入、界面样式、Wallpaper Engine 同步、工作台保存与导出，以及插件重复加载时的清理。
 
-## 🚢 发布与更新
+## 发布
 
-- 首次发布前，需要把 10 个预设视频上传到 GitHub Release `media-v1`（资源文件名保持 `anime-girl.mp4`、`kitten.mp4` 等原名）：设置带 `Contents: Read and write` 权限的 `GITHUB_TOKEN` 后运行 `node scripts/release-media.mjs`。
-- 发布 npm 版本：递增 `package.json` 的 `version`，运行 `npm run check && npm run build && npm test`，然后 `npm publish`。`publishConfig.registry` 已指向 npm 官方源，包体只包含代码、图标与缩略图，不包含大体积预设视频。
-- 上架后的版本更新由插件市场的 **插件市场 → 已安装 → 更新检查 → 后台更新提醒** 提示；选择周期不会自动开启检查，开启后停留在聊天页也能发现新版本。
+首次发布前，将 10 个预设视频上传到 GitHub Release `media-v1`，并保持资源原名。配置具有 `Contents: Read and write` 权限的 `GITHUB_TOKEN` 后运行：
 
-## 📄 许可
+```powershell
+node scripts/release-media.mjs
+```
+
+发布新版本前，更新 `package.json` 中的版本号，再运行检查、构建和测试：
+
+```powershell
+npm run check
+npm run build
+npm test
+npm publish
+```
+
+## 许可
 
 [MIT](LICENSE) © 豆汁 · [ByteArbor](https://github.com/ByteArbor)
 
