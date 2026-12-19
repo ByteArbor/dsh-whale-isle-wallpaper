@@ -65,37 +65,15 @@
 
 ## 🚀 快速开始
 
-### 插件市场（推荐）
-
-在 DeepSeek Harness 中打开 **插件 → 插件市场**，搜索「鲸屿壁纸」并安装。
-
-### npm
+### npm 安装
 
 ```powershell
-dsh plugin --profile desktop add dsh-whale-isle-wallpaper
+npm i dsh-whale-isle-wallpaper
 ```
 
-安装后点击侧边栏的「鲸屿壁纸」入口；侧边栏收起时也会保留图标。入口不可见时按 `Alt + Shift + W`。
+安装后在 DeepSeek Harness 中点击侧边栏的「鲸屿壁纸」入口；侧边栏收起时也会保留图标。入口不可见时按 `Alt + Shift + W`。
 
-<details>
-<summary>离线文件夹安装</summary>
-
-1. 完全退出 DeepSeek Harness，包含托盘进程。
-2. 解压 `dsh-whale-isle-wallpaper-2.0.0.zip`，保留整个 `WhaleGallery` 文件夹和原路径。
-3. 双击 `install.cmd`，然后重新启动 DeepSeek Harness。
-4. 点击侧边栏的「鲸屿壁纸」。
-
-安装脚本默认查找 `D:\Application\deepseek-harness\resources\runtime\cli\bin\dsh.cmd`，也会尝试常见的用户安装目录和 PATH。手动安装可以运行：
-
-```powershell
-dsh plugin --profile desktop add ./dsh-whale-gallery
-```
-
-升级时保持 `WhaleGallery` 文件夹路径不变，退出 DSH 后用新版文件夹覆盖旧版，再重新启动。
-
-</details>
-
-> 如果之前安装过旧包名 `dsh-whale-gallery`，请先用 `dsh plugin --profile desktop remove dsh-whale-gallery` 移除，再安装新包名。
+> DSH 官方插件市场正在收录审核中，当前请先通过 npm 安装。
 
 ## 🖱️ 快捷键
 
