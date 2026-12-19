@@ -22,24 +22,24 @@
 
 <p align="center">
   <a href="docs/media/preview.mp4">
-    <img src="docs/media/preview.gif" alt="鲸屿壁纸功能预览视频" width="100%">
+    <img src="docs/media/preview-poster.jpg" alt="点击播放：鲸屿壁纸功能预览视频" width="100%">
   </a>
 </p>
 
 <p align="center">
-  <sub>动态壁纸切换 · 玻璃界面 · 铺满窗口　—　<a href="docs/media/preview.mp4">▶ 观看完整 MP4（约 16 秒）</a></sub>
+  <sub>点击封面播放 · 00:21　—　动态壁纸切换 · 玻璃界面 · 一起呼吸</sub>
 </p>
 
 ## 🧭 操作视频
 
 <p align="center">
   <a href="docs/media/operation.mp4">
-    <img src="docs/media/operation.gif" alt="鲸屿壁纸操作视频" width="100%">
+    <img src="docs/media/operation-poster.jpg" alt="点击播放：鲸屿壁纸操作视频" width="100%">
   </a>
 </p>
 
 <p align="center">
-  <sub>从壁纸库、显示设置、界面样式到创作工作台　—　<a href="docs/media/operation.mp4">▶ 观看完整 MP4（约 17 秒）</a></sub>
+  <sub>点击封面播放 · 00:27　—　从壁纸库、显示设置、界面样式到创作工作台</sub>
 </p>
 
 ## ✨ 三处主界面
