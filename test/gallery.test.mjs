@@ -9,8 +9,10 @@ import { createServer } from 'node:http'
 test('bundled presets replace legacy wallpapers', async () => {
   const assets = await readdir('lib/assets')
   assert.equal(assets.filter((name) => /-sm\.[a-f0-9]{12}\.webp$/.test(name)).length, 11)
-  // Ten preset videos plus the popup backdrop, and one static preset image.
-  assert.equal(assets.filter((name) => /\.[a-f0-9]{12}\.mp4$/.test(name)).length, 11)
+  // The popup backdrop is always bundled; the ten preset videos are Release assets and
+  // may be absent from a source checkout (npm installs stream them on demand).
+  const videos = assets.filter((name) => /\.[a-f0-9]{12}\.mp4$/.test(name)).length
+  assert.ok(videos === 11 || videos === 1, 'backdrop plus optional preset videos')
   assert.equal(assets.filter((name) => /\.[a-f0-9]{12}\.jpg$/.test(name)).length, 1)
   for (const legacy of ['whale', 'coast', 'mist', 'orbit', 'aurora', 'gate', 'jelly', 'desert'])
     assert.equal(
@@ -55,7 +57,11 @@ test('bundled presets stream through the plugin server', async (t) => {
     'vocaloid',
   ]
   let videos = 0
+  const localVideos =
+    (await readdir('lib/assets')).filter((name) => /\.[a-f0-9]{12}\.mp4$/.test(name)).length === 11
   for (const id of ids) {
+    // Without local videos the server proxies the GitHub Release asset, which needs network.
+    if (id !== 'deepseek' && !localVideos) continue
     const res = await fetch(url + '/whale-gallery/preset/' + id, { method: 'HEAD' })
     assert.equal(res.status, 200, id)
     assert.ok(Number(res.headers.get('content-length')) > 50000, id)
@@ -66,18 +72,20 @@ test('bundled presets stream through the plugin server', async (t) => {
       videos++
     }
   }
-  assert.equal(videos, 10)
-  const range = await fetch(url + '/whale-gallery/preset/anime-girl', {
-    headers: { Range: 'bytes=0-11' },
-  })
-  assert.equal(range.status, 206)
-  assert.match(range.headers.get('content-range') ?? '', /^bytes 0-11\/\d+$/)
-  assert.equal(
-    Buffer.from(await range.arrayBuffer())
-      .subarray(4, 8)
-      .toString('ascii'),
-    'ftyp',
-  )
+  if (localVideos) {
+    assert.equal(videos, 10)
+    const range = await fetch(url + '/whale-gallery/preset/anime-girl', {
+      headers: { Range: 'bytes=0-11' },
+    })
+    assert.equal(range.status, 206)
+    assert.match(range.headers.get('content-range') ?? '', /^bytes 0-11\/\d+$/)
+    assert.equal(
+      Buffer.from(await range.arrayBuffer())
+        .subarray(4, 8)
+        .toString('ascii'),
+      'ftyp',
+    )
+  }
   const image = await fetch(url + '/whale-gallery/preset/deepseek', {
     headers: { Range: 'bytes=0-2' },
   })
