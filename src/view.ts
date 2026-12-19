@@ -92,6 +92,11 @@ export const template = `<dialog aria-label="鲸屿壁纸">
     <div class="wg-stars"></div>
    </div>
    <div class="current-meta"><h2></h2><div class="description"></div></div>
+   <div class="preset-bar" hidden>
+    <span class="preset-summary"></span><span class="spacer"></span>
+    <button class="preset-action" id="presetInstall" type="button"></button>
+    <button class="preset-action" id="presetRemove" type="button">卸载</button>
+   </div>
    <div class="actions">
     <button class="action" id="prev" title="上一张">${icon('left')}<span>上一张</span></button><button class="action" id="next" title="下一张"><span>下一张</span>${icon('right')}</button><button class="action" id="shuffle" title="随机切换">${icon('shuffle')}<span>随机</span></button>
     <button class="action wide" id="preview" title="预览聊天效果">${icon('preview')}<span>预览聊天效果</span></button><button class="action wide" id="frame" title="调整画面">${icon('zoom')}<span>调整画面</span></button>
@@ -130,6 +135,7 @@ export function makeCard(item: Wallpaper, isSaved: boolean): HTMLElement {
   card.innerHTML = `<button class="choose"><img loading="lazy" alt=""><span class="name"></span><small class="dimensions"></small><span class="tick">${icon('check')}</span>
  ${item.isVideo ? '<span class="video">' + icon('play') + '</span>' : ''}</button>
  <button class="favorite round">${icon('heart')}</button>
+ ${item.presetId && item.isVideo ? '<button class="install" type="button" hidden></button>' : ''}
  ${item.source ? '' : '<button class="delete round">' + icon('remove') + '</button>'}`
   find(card, 'img', HTMLImageElement).src = item.thumbnail
   find(card, '.name').textContent = item.name

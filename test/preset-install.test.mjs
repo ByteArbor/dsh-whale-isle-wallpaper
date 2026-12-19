@@ -1,0 +1,218 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { createHash } from 'node:crypto'
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const videoIds = [
+  'anime-girl',
+  'fat-fish',
+  'deepseek-q',
+  'cartoon-3d',
+  'anime',
+  'kitten',
+  'anime-girl-2',
+  'genshin-blade',
+  'genshin-purple',
+  'vocaloid',
+]
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+test('preset videos install into plugin data, verify, stream locally and uninstall', async (t) => {
+  const media = await readFile('test/clip.mp4')
+  const digest = createHash('sha256').update(media).digest('hex')
+  const work = await mkdtemp(join(tmpdir(), 'whale-preset-install-'))
+  t.after(() => rm(work, { recursive: true, force: true }))
+
+  // Mirror the npm layout: host code and static assets exist, preset videos do not.
+  const libDir = join(work, 'package', 'lib')
+  await mkdir(libDir, { recursive: true })
+  await cp('lib/assets', join(libDir, 'assets'), { recursive: true })
+  await cp('lib/index.js', join(libDir, 'index.js'))
+  for (const name of await readdir(join(libDir, 'assets')))
+    if (name.endsWith('.mp4') && !name.startsWith('background.'))
+      await rm(join(libDir, 'assets', name))
+  await writeFile(
+    join(libDir, 'preset-meta.json'),
+    JSON.stringify(
+      Object.fromEntries(videoIds.map((id) => [id, { bytes: media.length, sha256: digest }])),
+    ),
+  )
+
+  const presetDir = join(work, 'data', 'presets')
+  process.env.DSH_WHALE_PRESET_DIR = presetDir
+  delete process.env.DSH_WHALE_MEDIA_PROXY
+  process.env.NO_PROXY = '127.0.0.1,localhost'
+
+  let mode = 'ok'
+  let slowResponse
+  const mediaServer = createServer((req, res) => {
+    if (!/^\/media\/[a-z0-9-]+\.mp4$/.test(req.url ?? '')) {
+      res.writeHead(404).end()
+      return
+    }
+    if (mode === 'slow') {
+      res.writeHead(200, { 'Content-Type': 'video/mp4', 'Content-Length': media.length })
+      res.write(media.subarray(0, 512))
+      slowResponse = res
+      res.on('close', () => {
+        if (slowResponse === res) slowResponse = undefined
+      })
+      return
+    }
+    const payload =
+      mode === 'corrupt'
+        ? Buffer.concat([Buffer.from([media[0] ^ 0xff]), media.subarray(1)])
+        : media
+    res.writeHead(200, { 'Content-Type': 'video/mp4', 'Content-Length': payload.length })
+    res.end(payload)
+  })
+  await new Promise((resolve) => mediaServer.listen(0, '127.0.0.1', resolve))
+  t.after(() => {
+    slowResponse?.destroy()
+    mediaServer.close()
+  })
+  process.env.DSH_WHALE_MEDIA_BASE =
+    'http://127.0.0.1:' + String(mediaServer.address().port) + '/media/'
+
+  const plugin = await import(pathToFileURL(join(libDir, 'index.js')).href)
+  let registration
+  plugin.apply({
+    effect: (fn) => fn(),
+    webServer: {
+      register: (config) => {
+        registration = config
+        return () => {}
+      },
+    },
+  })
+  const hostServer = createServer((req, res) => void registration.handler(req, res))
+  await new Promise((resolve) => hostServer.listen(0, '127.0.0.1', resolve))
+  t.after(() => hostServer.close())
+  const base = 'http://127.0.0.1:' + String(hostServer.address().port)
+
+  const status = async (id) => {
+    const response = await fetch(base + '/whale-gallery/presets')
+    assert.equal(response.status, 200)
+    const body = await response.json()
+    return body.presets.find((preset) => preset.id === id)
+  }
+  const waitFor = async (predicate, label) => {
+    for (let i = 0; i < 120; i++) {
+      const value = await predicate()
+      if (value) return value
+      await wait(100)
+    }
+    throw new Error('Timed out waiting for ' + label)
+  }
+
+  let girl = await status('anime-girl')
+  assert.deepEqual(
+    [girl.installed, girl.bundled, girl.isVideo, girl.bytes, girl.state],
+    [false, false, true, media.length, undefined],
+  )
+  const deepseek = await status('deepseek')
+  assert.deepEqual([deepseek.installed, deepseek.bundled, deepseek.isVideo], [true, true, false])
+  assert.equal(
+    (await fetch(base + '/whale-gallery/preset/anime-girl', { method: 'HEAD' })).status,
+    404,
+  )
+
+  // Install from the mock Release source.
+  let response = await fetch(base + '/whale-gallery/presets/anime-girl/install', {
+    method: 'POST',
+  })
+  assert.equal(response.status, 202)
+  girl = await waitFor(async () => {
+    const value = await status('anime-girl')
+    return value.installed && !value.state ? value : undefined
+  }, 'anime-girl installed')
+  assert.equal(girl.state, undefined)
+  const installedFile = join(presetDir, 'anime-girl.mp4')
+  assert.equal((await stat(installedFile)).size, media.length)
+  assert.equal(
+    createHash('sha256').update(await readFile(installedFile)).digest('hex'),
+    digest,
+  )
+
+  // Range streaming comes from the local installed file.
+  response = await fetch(base + '/whale-gallery/preset/anime-girl', {
+    headers: { Range: 'bytes=0-11' },
+  })
+  assert.equal(response.status, 206)
+  assert.equal(response.headers.get('content-range'), 'bytes 0-11/' + String(media.length))
+  assert.equal(response.headers.get('content-type'), 'video/mp4')
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), media.subarray(0, 12))
+  assert.equal(
+    (await fetch(base + '/whale-gallery/preset/anime-girl', { method: 'HEAD' })).status,
+    200,
+  )
+
+  // Removing the installed copy frees the file and stops serving it.
+  response = await fetch(base + '/whale-gallery/presets/anime-girl', { method: 'DELETE' })
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), { removed: true })
+  assert.equal((await status('anime-girl')).installed, false)
+  await assert.rejects(stat(installedFile))
+  assert.equal(
+    (await fetch(base + '/whale-gallery/preset/anime-girl', { method: 'HEAD' })).status,
+    404,
+  )
+  assert.equal(
+    (await fetch(base + '/whale-gallery/presets/deepseek', { method: 'DELETE' })).status,
+    400,
+  )
+
+  // A corrupted download never becomes installed and leaves no partial file; retry succeeds.
+  mode = 'corrupt'
+  response = await fetch(base + '/whale-gallery/presets/kitten/install', { method: 'POST' })
+  assert.equal(response.status, 202)
+  let kitten = await waitFor(async () => {
+    const value = await status('kitten')
+    return value.state === 'error' ? value : undefined
+  }, 'checksum failure')
+  assert.equal(kitten.error, 'checksum-failed')
+  assert.equal(kitten.installed, false)
+  await assert.rejects(stat(join(presetDir, 'kitten.mp4')))
+  await assert.rejects(stat(join(presetDir, 'kitten.mp4.part')))
+  mode = 'ok'
+  response = await fetch(base + '/whale-gallery/presets/kitten/install', { method: 'POST' })
+  assert.equal(response.status, 202)
+  kitten = await waitFor(async () => {
+    const value = await status('kitten')
+    return value.installed ? value : undefined
+  }, 'kitten retry')
+  assert.equal(kitten.installed, true)
+
+  // Cancelling an in-flight download removes the partial file.
+  mode = 'slow'
+  response = await fetch(base + '/whale-gallery/presets/vocaloid/install', { method: 'POST' })
+  assert.equal(response.status, 202)
+  const downloading = await waitFor(async () => {
+    const value = await status('vocaloid')
+    return value.state === 'downloading' ? value : undefined
+  }, 'vocaloid downloading')
+  assert.equal(downloading.installed, false)
+  response = await fetch(base + '/whale-gallery/presets/vocaloid/cancel', { method: 'POST' })
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), { cancelled: true })
+  const cancelled = await waitFor(async () => {
+    const value = await status('vocaloid')
+    return !value.state ? value : undefined
+  }, 'vocaloid cancelled')
+  assert.equal(cancelled.installed, false)
+  await assert.rejects(stat(join(presetDir, 'vocaloid.mp4.part')))
+
+  assert.equal(
+    (await fetch(base + '/whale-gallery/presets/anime/install', { method: 'GET' })).status,
+    405,
+  )
+  assert.equal(
+    (await fetch(base + '/whale-gallery/presets/not-a-preset/install', { method: 'POST' }))
+      .status,
+    404,
+  )
+})

@@ -12,6 +12,19 @@ export interface Wallpaper {
   collectionKey?: string
   linked?: string
   preset?: string
+  /** Built-in preset identifier; preset videos are installed on demand. */
+  presetId?: string
+}
+
+export interface PresetState {
+  id: string
+  isVideo: boolean
+  bytes: number
+  installed: boolean
+  bundled: boolean
+  state?: 'downloading' | 'verifying' | 'cancelling' | 'error' | undefined
+  received?: number | undefined
+  error?: string | undefined
 }
 
 export interface Preferences {
@@ -48,6 +61,7 @@ const presets: PresetArt[] = [
 ]
 export const builtins: Wallpaper[] = presets.map(({ id, name, isVideo, width, height }) => ({
   id,
+  presetId: id,
   name,
   thumbnail: resolveAsset(id + '-sm.webp'),
   // Preset media is streamed by the plugin server; DSH's asset route only serves images.
