@@ -151,7 +151,7 @@ const fixture = async () => {
       return
     }
     const asset = req.url.match(
-      /^\/plugins\/dsh-whale-gallery\/assets\/([a-z0-9-]+\.[a-f0-9]{12}\.(?:webp|jpe?g))$/,
+      /^\/plugins\/dsh-whale-isle-wallpaper\/assets\/([a-z0-9-]+\.[a-f0-9]{12}\.(?:webp|jpe?g))$/,
     )
     if (asset || req.url === '/client.js') {
       res.setHeader(

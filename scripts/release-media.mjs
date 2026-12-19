@@ -13,7 +13,7 @@ const headers = {
   authorization: 'Bearer ' + token,
   accept: 'application/vnd.github+json',
   'x-github-api-version': '2022-11-28',
-  'user-agent': 'dsh-whale-gallery-release',
+  'user-agent': 'dsh-whale-isle-wallpaper-release',
 }
 const api = 'https://api.github.com/repos/' + repo
 
