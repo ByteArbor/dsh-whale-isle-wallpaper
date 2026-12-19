@@ -33,7 +33,7 @@ try {
     body: JSON.stringify({
       tag_name: tag,
       name: '鲸屿壁纸动态壁纸资源 · media-v1',
-      body: '10 个内置动态壁纸视频资源，供 npm 版鲸屿壁纸按需流式加载。',
+      body: '10 个内置动态壁纸视频资源，供 npm 版鲸屿壁纸按需安装时下载。',
       draft: false,
       prerelease: false,
     }),

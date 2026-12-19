@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 const pkg = JSON.parse(await readFile('package.json', 'utf8'))
 const refs = {}
 const files = {}
+const presetMeta = {}
 await rm('lib/assets', { recursive: true, force: true })
 await mkdir('lib/assets', { recursive: true })
 // DSH serves plugin assets with immutable caching. Change the URL when artwork changes.
@@ -15,7 +16,13 @@ for (const name of (await readdir('art')).sort()) {
   files[name] = filename
   refs[name] = 'plugins/' + pkg.name + '/assets/' + filename
   await writeFile('lib/assets/' + filename, data)
+  if (/^[a-z0-9-]+\.mp4$/.test(name) && name !== 'background.mp4')
+    presetMeta[name.slice(0, -4)] = {
+      bytes: data.length,
+      sha256: createHash('sha256').update(data).digest('hex'),
+    }
 }
+await writeFile('lib/preset-meta.json', JSON.stringify(presetMeta, null, 2) + '\n')
 await build({
   entryPoints: ['src/index.ts'],
   bundle: true,

@@ -10,7 +10,7 @@ test('bundled presets replace legacy wallpapers', async () => {
   const assets = await readdir('lib/assets')
   assert.equal(assets.filter((name) => /-sm\.[a-f0-9]{12}\.webp$/.test(name)).length, 11)
   // The popup backdrop is always bundled; the ten preset videos are Release assets and
-  // may be absent from a source checkout (npm installs stream them on demand).
+  // may be absent from a source checkout (npm installs download them on demand).
   const videos = assets.filter((name) => /\.[a-f0-9]{12}\.mp4$/.test(name)).length
   assert.ok(videos === 11 || videos === 1, 'backdrop plus optional preset videos')
   assert.equal(assets.filter((name) => /\.[a-f0-9]{12}\.jpg$/.test(name)).length, 1)
@@ -93,8 +93,114 @@ test('bundled presets stream through the plugin server', async (t) => {
   assert.equal((await fetch(url + '/whale-gallery/preset/not-a-preset')).status, 404)
 })
 
-const fixture = async () => {
+const presetIds = [
+  'deepseek',
+  'anime-girl',
+  'fat-fish',
+  'deepseek-q',
+  'cartoon-3d',
+  'anime',
+  'kitten',
+  'anime-girl-2',
+  'genshin-blade',
+  'genshin-purple',
+  'vocaloid',
+]
+const fixture = async (options = {}) => {
+  const onDemand = new Set(options.onDemand ?? [])
+  const installDelay = options.installDelay ?? 350
+  const state = new Map()
+  const timers = new Map()
+  const requests = []
+  for (const id of presetIds)
+    state.set(
+      id,
+      onDemand.has(id)
+        ? { installed: false, bundled: false, bytes: 24576 }
+        : { installed: true, bundled: true, bytes: 0 },
+    )
+  const serialize = () =>
+    [...state].map(([id, value]) => ({
+      id,
+      isVideo: id !== 'deepseek',
+      bytes: value.bytes,
+      installed: value.installed,
+      bundled: value.bundled,
+      ...(value.state
+        ? {
+            state: value.state,
+            received: value.received ?? 0,
+            ...(value.error ? { error: value.error } : {}),
+          }
+        : {}),
+    }))
   const server = createServer(async (req, res) => {
+    requests.push((req.method ?? 'GET') + ' ' + (req.url ?? ''))
+    if (req.url === '/whale-gallery/presets' && (req.method ?? 'GET') === 'GET') {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8')
+      res.end(JSON.stringify({ presets: serialize() }))
+      return
+    }
+    const presetAction = /^\/whale-gallery\/presets\/([a-z0-9-]+)(?:\/(install|cancel))?$/.exec(
+      req.url ?? '',
+    )
+    if (presetAction) {
+      const [, id, verb] = presetAction
+      const value = state.get(id)
+      if (!value) {
+        res.writeHead(404).end()
+        return
+      }
+      if (verb === 'install' && req.method === 'POST') {
+        if (value.installed) {
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ installed: true }))
+          return
+        }
+        value.state = 'downloading'
+        value.received = 0
+        const started = Date.now()
+        const timer = setInterval(() => {
+          if (value.installed) return
+          const elapsed = Date.now() - started
+          if (elapsed >= installDelay) {
+            value.state = undefined
+            value.received = value.bytes
+            value.installed = true
+            clearInterval(timer)
+            timers.delete(id)
+          } else value.received = Math.round((value.bytes * elapsed) / installDelay)
+        }, 50)
+        timers.set(id, timer)
+        res.statusCode = 202
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify({ state: 'downloading', received: 0, bytes: value.bytes }))
+        return
+      }
+      if (verb === 'cancel' && req.method === 'POST') {
+        const timer = timers.get(id)
+        if (timer) clearInterval(timer)
+        timers.delete(id)
+        value.state = undefined
+        value.received = 0
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify({ cancelled: true }))
+        return
+      }
+      if (!verb && req.method === 'DELETE') {
+        if (value.bundled) {
+          res.writeHead(409).end()
+          return
+        }
+        value.installed = false
+        value.state = undefined
+        value.received = 0
+        res.end(JSON.stringify({ removed: true }))
+        return
+      }
+      res.writeHead(405).end()
+      return
+    }
     if (req.url === '/') {
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
       res.end(`<!doctype html><html><head><style>body{margin:0}[data-phase]{height:100vh;position:relative;display:grid;place-content:center}</style></head>
@@ -131,6 +237,11 @@ const fixture = async () => {
     }
     const preset = /^\/whale-gallery\/preset\/([a-z0-9-]+)$/.exec(req.url ?? '')
     if (preset) {
+      const value = state.get(preset[1])
+      if (!value || !value.installed) {
+        res.writeHead(404).end()
+        return
+      }
       if (preset[1] === 'deepseek') {
         res.setHeader('Content-Type', 'image/webp')
         res.end(await readFile('test/photo.webp'))
@@ -168,7 +279,15 @@ const fixture = async () => {
     res.writeHead(404).end()
   })
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-  return { url: 'http://127.0.0.1:' + server.address().port, close: () => server.close() }
+  return {
+    url: 'http://127.0.0.1:' + server.address().port,
+    close: () => {
+      for (const timer of timers.values()) clearInterval(timer)
+      server.close()
+    },
+    state,
+    requests,
+  }
 }
 test('gallery with Chromium', async (t) => {
   const host = process.env.DSH_GALLERY_URL
@@ -1060,5 +1179,95 @@ test('gallery with Chromium', async (t) => {
       assert.equal(await gallery.count(), 0)
       assert.equal(await page.locator('.whale-gallery-wall').count(), 0)
     })
+  assert.deepEqual(errors, [])
+})
+
+test('preset videos install on demand from the gallery', async (t) => {
+  const host = await fixture({ onDemand: ['anime-girl', 'anime', 'kitten'] })
+  t.after(() => host.close())
+  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
+  t.after(async () => await browser.close())
+  const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1440, height: 900 } })
+  const errors = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.setDefaultTimeout(12000)
+  const gallery = page.locator('#whale-gallery')
+  const control = (sel) => gallery.locator(sel)
+  const notice = (text) => control('[role=status]').filter({ hasText: text }).waitFor()
+  const openGallery = async () => {
+    await page.locator('.whale-gallery-launch').waitFor({ state: 'attached' })
+    await page.locator('.whale-gallery-launch').click()
+    await control('dialog[open]').waitFor()
+  }
+
+  await page.goto(host.url, { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await openGallery()
+  await page.waitForSelector('.whale-gallery-wall[data-current="deepseek"]')
+
+  const installGirl = control('[data-id=anime-girl] .install')
+  await installGirl.waitFor({ state: 'visible' })
+  assert.equal(await installGirl.getAttribute('data-state'), 'idle')
+  assert.match(await installGirl.getAttribute('title'), /^安装 二次元少女（24 KB/)
+  assert.equal(await control('[data-id=vocaloid] .install').isVisible(), false)
+  assert.equal(await control('[data-id=deepseek] .install').count(), 0)
+
+  // Installing from the card button must not replace the current wallpaper.
+  await installGirl.click()
+  await control('[data-id=anime-girl] .install[data-state=busy]').waitFor()
+  await notice('「二次元少女」已安装')
+  await control('[data-id=anime-girl] .install[data-state=installed]').waitFor()
+  assert.equal(await control('[data-id=anime-girl] .install').isDisabled(), true)
+  assert.equal(await page.locator('.whale-gallery-wall[data-current="anime-girl"]').count(), 0)
+
+  // Applying an installed wallpaper reveals the installed details and the uninstall action.
+  await control('[data-id=anime-girl] .choose').click()
+  await page.waitForSelector('.whale-gallery-wall[data-current="anime-girl"]')
+  await control('.preset-bar:not([hidden])').waitFor()
+  assert.match(await control('.preset-summary').innerText(), /^已安装到本机/)
+  assert.equal(await control('#presetInstall').isVisible(), false)
+  assert.equal(await control('#presetRemove').isVisible(), true)
+
+  // Uninstalling the active wallpaper confirms first, frees the file, and falls back.
+  await control('#presetRemove').click()
+  await control('#confirm[open]').waitFor()
+  assert.equal(await control('#confirm h3').innerText(), '卸载这张动态壁纸？')
+  await control('#remove').click()
+  await notice('已卸载「二次元少女」，释放 24 KB')
+  await page.waitForSelector('.whale-gallery-wall[data-current="deepseek"]')
+  await control('[data-id=anime-girl] .install[data-state=idle]').waitFor()
+  assert.ok(host.requests.includes('DELETE /whale-gallery/presets/anime-girl'))
+
+  // Clicking an uninstalled card installs it and then applies it.
+  await control('[data-id=anime] .choose').click()
+  await control('[data-id=anime] .install[data-state=busy]').waitFor()
+  await page.waitForSelector('.whale-gallery-wall[data-current="anime"]')
+  await notice('已应用「二次元」')
+  assert.ok(host.requests.includes('POST /whale-gallery/presets/anime/install'))
+
+  // Installing can be cancelled while it is in progress.
+  await control('[data-id=kitten] .install').click()
+  await control('[data-id=kitten] .install[data-state=busy]').waitFor()
+  await control('[data-id=kitten] .install').click()
+  await notice('已取消安装「小猫」')
+  await control('[data-id=kitten] .install[data-state=idle]').waitFor()
+  assert.ok(host.requests.includes('POST /whale-gallery/presets/kitten/cancel'))
+
+  // A remembered preset that is not installed shows "尚未安装" instead of failing,
+  // and installing it resumes display automatically.
+  await page.evaluate(() => {
+    const key = 'dsh-whale-gallery:v1'
+    const value = JSON.parse(localStorage.getItem(key))
+    value.current = 'anime-girl'
+    value.isEnabled = true
+    localStorage.setItem(key, JSON.stringify(value))
+  })
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await openGallery()
+  await control('.mode').filter({ hasText: '尚未安装' }).waitFor()
+  assert.equal(await control('#enabled').isChecked(), false)
+  await control('[data-id=anime-girl] .install').click()
+  await page.waitForSelector('.whale-gallery-wall[data-current="anime-girl"]')
+  await notice('已应用「二次元少女」')
+  assert.equal(await control('#enabled').isChecked(), true)
   assert.deepEqual(errors, [])
 })

@@ -15,4 +15,4 @@
 - [ ] 仓库创建满 1 天后提交（仓库创建时间：2026-12-19T12:36Z；请在 2026-12-20T12:36Z 之后提交本 PR）
 - [ ] 已在仓库添加 `dsh-plugin` topic
 
-> 说明：10 个预设动态壁纸视频以 `media-v1` GitHub Release 资源托管，npm 包按需从同仓库 Release 流式加载；详细见仓库 README。
+> 说明：10 个预设动态壁纸视频以 `media-v1` GitHub Release 资源托管；在壁纸库中按需安装到本机后离线播放，详细见仓库 README。

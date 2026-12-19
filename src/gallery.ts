@@ -1,4 +1,4 @@
-import type { Wallpaper } from './library'
+import type { PresetState, Wallpaper } from './library'
 import {
   builtins,
   loadPreferences,
@@ -42,6 +42,9 @@ export class Gallery {
   private isBusy = false
   private warning = ''
   private disposed = false
+  private presets = new Map<string, PresetState>()
+  private polling = false
+  private applyAfterInstall: string | undefined
   constructor() {
     this.host.id = 'whale-gallery'
     this.root.innerHTML = '<style>' + styles + css + stars + '</style>' + template
@@ -98,14 +101,258 @@ export class Gallery {
     } catch {
       this.warning = '本地存储不可用，暂时只能使用内置壁纸'
     }
-    if (this.lifetime.signal.aborted) return
+    if (this.stopped()) return
+    try {
+      await this.fetchPresets()
+    } catch {
+      this.warning = '无法读取动态壁纸状态，请稍后重新打开壁纸库'
+    }
+    if (this.stopped()) return
     this.render()
-    if (this.prefs.isEnabled && !this.revision) await this.select(this.current())
+    if (this.prefs.isEnabled && !this.revision) {
+      const current = this.current()
+      if (this.ready(current)) await this.select(current)
+      else this.notify('「' + current.name + '」尚未安装，点击“安装”后即可显示', 'info')
+    }
   }
   private current(): Wallpaper {
     const item = this.items.find((entry) => entry.id === this.prefs.current) ?? builtins[0]
     if (!item) throw new Error('Empty gallery')
     return item
+  }
+  private presetOf(item: Wallpaper): PresetState | undefined {
+    return item.presetId ? this.presets.get(item.presetId) : undefined
+  }
+  private ready(item: Wallpaper): boolean {
+    const preset = this.presetOf(item)
+    return !preset || preset.installed || !preset.isVideo
+  }
+  private sizeLabel(bytes: number): string {
+    if (!bytes) return ''
+    if (bytes >= 1024 * 1024 * 1024) return (bytes / 1024 / 1024 / 1024).toFixed(1) + ' GB'
+    if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB'
+    return String(Math.max(1, Math.round(bytes / 1024))) + ' KB'
+  }
+  private stopped(): boolean {
+    return this.disposed || this.lifetime.signal.aborted
+  }
+  private hasActivePreset(): boolean {
+    for (const preset of this.presets.values())
+      if (
+        preset.state === 'downloading' ||
+        preset.state === 'verifying' ||
+        preset.state === 'cancelling'
+      )
+        return true
+    return false
+  }
+  private presetError(code: string | undefined): string {
+    if (code === 'checksum-failed' || code === 'verify-failed') return '文件校验失败，请重试'
+    if (code === 'download-failed' || code === 'server-range') return '下载失败，请检查网络或代理后重试'
+    return '安装失败，请重试'
+  }
+  private async fetchPresets(): Promise<void> {
+    const response = await fetch(new URL('whale-gallery/presets', document.baseURI).href, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
+    if (!response.ok) throw new Error('preset-status ' + String(response.status))
+    const data: unknown = await response.json()
+    if (!data || typeof data !== 'object' || !Array.isArray((data as { presets?: unknown }).presets))
+      throw new Error('preset-status malformed')
+    const previous = this.presets
+    const next = new Map<string, PresetState>()
+    for (const value of (data as { presets: unknown[] }).presets) {
+      if (!value || typeof value !== 'object') continue
+      const preset = value as Partial<PresetState>
+      if (typeof preset.id !== 'string' || typeof preset.installed !== 'boolean') continue
+      next.set(preset.id, {
+        id: preset.id,
+        isVideo: !!preset.isVideo,
+        bytes: typeof preset.bytes === 'number' ? preset.bytes : 0,
+        installed: preset.installed,
+        bundled: !!preset.bundled,
+        state: preset.state,
+        received: typeof preset.received === 'number' ? preset.received : 0,
+        error: typeof preset.error === 'string' ? preset.error : undefined,
+      })
+    }
+    this.presets = next
+    this.updatePresetUi()
+    for (const [id, now] of next) {
+      const before = previous.get(id)
+      if (!before) continue
+      const wasActive =
+        before.state === 'downloading' ||
+        before.state === 'verifying' ||
+        before.state === 'cancelling'
+      const finished = !before.installed && now.installed && !now.state
+      if (finished) {
+        const item = this.items.find((entry) => entry.presetId === id)
+        if (!item) continue
+        const wanted = this.applyAfterInstall === item.id
+        if (wanted) this.applyAfterInstall = undefined
+        this.notify('「' + item.name + '」已安装')
+        if (
+          !this.pending &&
+          this.ready(item) &&
+          (wanted || (this.prefs.current === item.id && this.prefs.isEnabled))
+        )
+          void this.select(item, '已应用「' + item.name + '」')
+      } else if (wasActive && now.state === 'error') {
+        if (this.applyAfterInstall === id) this.applyAfterInstall = undefined
+        this.notify(this.presetError(now.error), 'error')
+      }
+    }
+  }
+  private async pollPresets(): Promise<void> {
+    if (this.polling) return
+    this.polling = true
+    try {
+      while (!this.stopped() && this.hasActivePreset()) {
+        await new Promise<void>((resolve) => {
+          window.setTimeout(resolve, 500)
+        })
+        if (this.stopped()) break
+        try {
+          await this.fetchPresets()
+        } catch {
+          this.notify('无法更新安装进度，请稍后重试', 'error')
+          break
+        }
+      }
+    } finally {
+      this.polling = false
+    }
+  }
+  private async installPreset(item: Wallpaper): Promise<void> {
+    if (!item.presetId) return
+    try {
+      const response = await fetch(
+        new URL('whale-gallery/presets/' + item.presetId + '/install', document.baseURI).href,
+        { method: 'POST', credentials: 'same-origin', cache: 'no-store' },
+      )
+      if (!response.ok) throw new Error('install ' + String(response.status))
+      this.notify('正在安装「' + item.name + '」…', 'info')
+      await this.fetchPresets()
+      if (this.hasActivePreset()) void this.pollPresets()
+    } catch {
+      this.notify('无法开始安装，请检查插件服务是否正常', 'error')
+    }
+  }
+  private async cancelPreset(item: Wallpaper): Promise<void> {
+    if (!item.presetId) return
+    try {
+      await fetch(
+        new URL('whale-gallery/presets/' + item.presetId + '/cancel', document.baseURI).href,
+        { method: 'POST', credentials: 'same-origin', cache: 'no-store' },
+      )
+      await this.fetchPresets()
+      if (this.hasActivePreset()) void this.pollPresets()
+      this.notify('已取消安装「' + item.name + '」', 'info')
+    } catch {
+      this.notify('取消安装失败，请重试', 'error')
+    }
+  }
+  private paintInstallButton(button: HTMLButtonElement, item: Wallpaper): void {
+    const preset = this.presetOf(item)
+    if (!preset || (preset.bundled && preset.installed)) {
+      button.hidden = true
+      return
+    }
+    button.hidden = false
+    button.disabled = false
+    const percent = preset.bytes
+      ? Math.min(100, Math.max(0, Math.round(((preset.received ?? 0) / preset.bytes) * 100)))
+      : 0
+    button.style.setProperty('--preset-progress', String(percent) + '%')
+    if (preset.state === 'downloading' || preset.state === 'cancelling') {
+      const cancelling = preset.state === 'cancelling'
+      button.dataset.state = 'busy'
+      button.innerHTML =
+        icon('download') + '<span>' + (cancelling ? '取消中' : String(percent) + '%') + '</span>'
+      button.title = cancelling
+        ? '正在取消安装'
+        : '取消安装 ' + item.name + '（' + String(percent) + '%）'
+      button.setAttribute('aria-label', button.title)
+      button.disabled = cancelling
+    } else if (preset.state === 'verifying') {
+      button.dataset.state = 'busy'
+      button.innerHTML = '<span>校验中</span>'
+      button.title = '正在校验 ' + item.name
+      button.setAttribute('aria-label', button.title)
+      button.disabled = true
+    } else if (preset.state === 'error') {
+      button.dataset.state = 'error'
+      button.innerHTML = icon('download') + '<span>重试</span>'
+      button.title = '重新安装 ' + item.name + '（' + this.presetError(preset.error) + '）'
+      button.setAttribute('aria-label', '重新安装 ' + item.name)
+    } else if (preset.installed) {
+      button.dataset.state = 'installed'
+      button.innerHTML = icon('check') + '<span>已安装</span>'
+      button.title = item.name + ' 已安装到本机'
+      button.setAttribute('aria-label', button.title)
+      button.disabled = true
+    } else {
+      button.dataset.state = 'idle'
+      button.innerHTML = icon('download') + '<span>安装</span>'
+      button.title =
+        '安装 ' + item.name + '（' + this.sizeLabel(preset.bytes) + '，需联网下载）'
+      button.setAttribute('aria-label', button.title)
+    }
+  }
+  private refreshPresetBar(): void {
+    const bar = find(this.root, '.preset-bar')
+    const item = this.current()
+    const preset = this.presetOf(item)
+    if (!preset) {
+      bar.hidden = true
+      return
+    }
+    const visible = !(preset.bundled && preset.installed) && !this.workspace
+    bar.hidden = !visible
+    if (!visible) return
+    const percent = preset.bytes
+      ? Math.min(100, Math.max(0, Math.round(((preset.received ?? 0) / preset.bytes) * 100)))
+      : 0
+    const summary = find(bar, '.preset-summary')
+    const install = find(bar, '#presetInstall', HTMLButtonElement)
+    const remove = find(bar, '#presetRemove', HTMLButtonElement)
+    install.hidden = false
+    if (preset.state === 'downloading') {
+      summary.textContent = '正在下载 ' + String(percent) + '% · ' + this.sizeLabel(preset.bytes)
+      install.disabled = false
+      install.textContent = '取消安装'
+    } else if (preset.state === 'cancelling') {
+      summary.textContent = '正在取消安装…'
+      install.disabled = true
+      install.textContent = '取消中…'
+    } else if (preset.state === 'verifying') {
+      summary.textContent = '正在校验安装文件…'
+      install.disabled = true
+      install.textContent = '校验中…'
+    } else if (preset.state === 'error') {
+      summary.textContent = '安装失败'
+      install.disabled = false
+      install.textContent = '重试安装'
+    } else if (preset.installed) {
+      summary.textContent = '已安装到本机 · ' + this.sizeLabel(preset.bytes)
+      install.hidden = true
+    } else {
+      summary.textContent = '内置动态壁纸 · ' + this.sizeLabel(preset.bytes)
+      install.disabled = false
+      install.textContent = '安装'
+    }
+    remove.hidden = !preset.installed || !!preset.state
+  }
+  private updatePresetUi(): void {
+    for (const card of this.root.querySelectorAll<HTMLElement>('article[data-id]')) {
+      const item = this.items.find((entry) => entry.id === card.dataset.id)
+      const button = card.querySelector<HTMLButtonElement>('.install')
+      if (!item || !button) continue
+      this.paintInstallButton(button, item)
+    }
+    this.refreshPresetBar()
   }
   private readonly search = (): HTMLInputElement => find(this.root, '#searchWall', HTMLInputElement)
   private visible(tab = this.tab): Wallpaper[] {
@@ -159,7 +406,7 @@ export class Gallery {
     find(this.root, '.grid').replaceChildren(
       ...items.map((item) => {
         const card = makeCard(item, this.prefs.favorites.includes(item.id))
-        if (!item.source || item.isVideo) {
+        if (this.ready(item) && (!item.source || item.isVideo)) {
           const target = find(card, '.choose')
           card.onpointerenter = () => {
             void this.hover.show(target, item, this.db, false)
@@ -186,7 +433,8 @@ export class Gallery {
   }
   private refresh(): void {
     const item = this.current()
-    const enabled = this.prefs.isEnabled
+    const ready = this.ready(item)
+    const enabled = this.prefs.isEnabled && ready
     const cover = find(this.root, '.cover')
     if (cover.dataset.id !== item.id) {
       const art = new Image()
@@ -213,7 +461,13 @@ export class Gallery {
         reveal()
     }
     find(this.root, 'h2').textContent = item.name
-    find(this.root, '.mode').textContent = this.pending ? '正在载入…' : enabled ? '正在使用' : '已关闭壁纸'
+    find(this.root, '.mode').textContent = this.pending
+      ? '正在载入…'
+      : !ready
+        ? '尚未安装'
+        : enabled
+          ? '正在使用'
+          : '已关闭壁纸'
     this.dialog.classList.toggle('off', !enabled)
     const type =
       (item.origin ? item.origin + (item.preset ? ' · ' + item.preset : '') : undefined) ??
@@ -235,6 +489,7 @@ export class Gallery {
     find(this.root, '#full').setAttribute('aria-pressed', String(this.prefs.isFull))
     find(this.root, '#chatOnly').setAttribute('aria-pressed', String(!this.prefs.isFull))
     this.appearance.apply(item.id, enabled)
+    this.updatePresetUi()
     this.live()
   }
   private bindCinema(node: HTMLVideoElement): void {
@@ -305,10 +560,16 @@ export class Gallery {
     }
     const item = this.current()
     const container = find(this.root, '.live-cover')
-    if (!item.source || item.isVideo) void this.feature.show(container, item, this.db, false)
+    if (this.ready(item) && (!item.source || item.isVideo))
+      void this.feature.show(container, item, this.db, false)
     else this.feature.clear()
   }
   private async select(item: Wallpaper, notice?: string): Promise<boolean> {
+    if (!this.ready(item)) {
+      this.notify('「' + item.name + '」尚未安装，请先点击“安装”', 'info')
+      this.refresh()
+      return false
+    }
     const revision = ++this.revision
     this.pending = item.id
     find(this.root, '.mode').textContent = '正在载入…'
@@ -333,8 +594,10 @@ export class Gallery {
     }
   }
   private move(step: number, isAutomatic = false): void {
-    const group = this.visible()
-    const items = isAutomatic || !group.length ? this.items : group
+    const available = this.items.filter((entry) => this.ready(entry))
+    const group = this.visible().filter((entry) => this.ready(entry))
+    const items = isAutomatic || !group.length ? available : group
+    if (!items.length) return
     const at = items.findIndex((entry) => entry.id === (this.pending || this.prefs.current))
     const skip = step || 1 + Math.floor(Math.random() * (items.length - 1))
     const next = items[at < 0 ? 0 : (at + skip + items.length) % items.length]
@@ -342,7 +605,14 @@ export class Gallery {
   }
   private schedule(): void {
     clearTimeout(this.timer)
-    if (!this.prefs.interval || !this.prefs.isEnabled || document.hidden || this.dialog.open) return
+    if (
+      !this.prefs.interval ||
+      !this.prefs.isEnabled ||
+      !this.ready(this.current()) ||
+      document.hidden ||
+      this.dialog.open
+    )
+      return
     this.timer = window.setTimeout(() => {
       this.move(1, true)
     }, this.prefs.interval * 60000)
@@ -370,8 +640,25 @@ export class Gallery {
     const item = this.items.find((entry) => entry.id === id)
     if (!item) return
     if (button.classList.contains('choose')) {
+      if (!this.ready(item)) {
+        this.applyAfterInstall = item.id
+        void this.installPreset(item)
+        return
+      }
       const active = this.prefs.current === item.id && this.wall.element.dataset.current === item.id
       void this.select(item, active ? '「' + item.name + '」正在使用' : '已应用「' + item.name + '」')
+    }
+    if (button.classList.contains('install')) {
+      const preset = this.presetOf(item)
+      if (!preset) return
+      if (preset.state === 'downloading') void this.cancelPreset(item)
+      else if (
+        !preset.installed &&
+        preset.state !== 'verifying' &&
+        preset.state !== 'cancelling'
+      )
+        void this.installPreset(item)
+      return
     }
     if (button.classList.contains('favorite')) {
       const list = this.prefs.favorites
@@ -383,6 +670,7 @@ export class Gallery {
     }
     if (button.classList.contains('delete') && !item.source) {
       this.target = item
+      find(this.confirm, 'h3').textContent = '移除这张壁纸？'
       find(this.confirm, 'p').textContent = '“' + item.name + '” 将从本地壁纸库移除，电脑上的源文件会保留。'
       this.confirm.showModal()
     }
@@ -390,7 +678,12 @@ export class Gallery {
   private async remove(): Promise<void> {
     const item = this.target
     this.confirm.close()
-    if (!this.db || !item || item.source) return
+    if (!item) return
+    if (item.presetId) {
+      await this.uninstallPreset(item)
+      return
+    }
+    if (!this.db || item.source) return
     try {
       await updateLibrary(this.db, item)
       this.appearance.remove(item.id)
@@ -407,6 +700,33 @@ export class Gallery {
       this.notify('已移除「' + item.name + '」')
     } catch {
       this.notify('移除失败，请重试', 'error')
+    }
+  }
+  private async uninstallPreset(item: Wallpaper): Promise<void> {
+    if (!item.presetId) return
+    const preset = this.presetOf(item)
+    const size = this.sizeLabel(preset?.bytes ?? 0)
+    if (this.prefs.current === item.id) {
+      const fallback = builtins.find((entry) => !entry.isVideo) ?? builtins[0]
+      if (fallback) {
+        this.prefs.current = fallback.id
+        if (this.prefs.isEnabled) await this.select(fallback)
+      }
+    }
+    try {
+      const response = await fetch(
+        new URL('whale-gallery/presets/' + item.presetId, document.baseURI).href,
+        { method: 'DELETE', credentials: 'same-origin', cache: 'no-store' },
+      )
+      if (!response.ok) throw new Error('remove ' + String(response.status))
+      this.appearance.remove(item.id)
+      deleteFrame(item.id)
+      this.persist()
+      await this.fetchPresets()
+      this.render()
+      this.notify('已卸载「' + item.name + '」' + (size ? '，释放 ' + size : ''))
+    } catch {
+      this.notify('卸载失败，请重试', 'error')
     }
   }
   private leave(): void {
@@ -548,6 +868,28 @@ export class Gallery {
     })
     click('remove', () => {
       void this.remove()
+    })
+    click('presetInstall', () => {
+      const item = this.current()
+      const preset = this.presetOf(item)
+      if (!preset) return
+      if (preset.state === 'downloading') void this.cancelPreset(item)
+      else if (
+        !preset.installed &&
+        preset.state !== 'verifying' &&
+        preset.state !== 'cancelling'
+      )
+        void this.installPreset(item)
+    })
+    click('presetRemove', () => {
+      const item = this.current()
+      const preset = this.presetOf(item)
+      if (!preset?.installed || preset.bundled || preset.state) return
+      this.target = item
+      find(this.confirm, 'h3').textContent = '卸载这张动态壁纸？'
+      find(this.confirm, 'p').textContent =
+        '“' + item.name + '”将从本机移除（释放 ' + this.sizeLabel(preset.bytes) + '），之后可随时重新安装。'
+      this.confirm.showModal()
     })
     click('reset', () => {
       this.prefs.visibility = 66
@@ -753,6 +1095,20 @@ export class Gallery {
     this.live()
     this.schedule()
     if (this.warning) this.notify(this.warning, 'info')
+    void this.fetchPresets()
+      .then(() => {
+        if (this.disposed || !this.dialog.open) return
+        if (this.hasActivePreset()) void this.pollPresets()
+        const current = this.current()
+        if (
+          this.prefs.isEnabled &&
+          !this.pending &&
+          this.ready(current) &&
+          this.wall.element.dataset.current !== current.id
+        )
+          void this.select(current)
+      })
+      .catch(() => undefined)
   }
   dispose(): void {
     if (this.disposed) return
