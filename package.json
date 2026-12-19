@@ -1,0 +1,82 @@
+{
+  "name": "dsh-whale-gallery",
+  "version": "2.0.0",
+  "description": "鲸屿壁纸 · DeepSeek Harness 本地壁纸、Steam 壁纸同步、动态预览、界面样式与创作工作台。",
+  "type": "module",
+  "license": "MIT",
+  "author": "豆汁",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ByteArbor/dsh-whale-isle-wallpaper.git"
+  },
+  "homepage": "https://github.com/ByteArbor/dsh-whale-isle-wallpaper#readme",
+  "bugs": {
+    "url": "https://github.com/ByteArbor/dsh-whale-isle-wallpaper/issues"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "wallpaper",
+    "theme"
+  ],
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./assets/*": "./lib/assets/*",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*": "./locale/*",
+    "./icon": "./icon.png"
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.4 <0.3.1-0"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/client.js",
+    "lib/assets/*.webp",
+    "lib/assets/*.jpg",
+    "lib/assets/*.png",
+    "lib/assets/background.*.mp4",
+    "cordis.patch.yml",
+    "locale",
+    "icon.png",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "lint": "eslint src test build.mjs",
+    "check": "tsc --noEmit && npm run lint",
+    "test": "node --test test/*.test.mjs",
+    "format": "prettier --write src test locale build.mjs eslint.config.mjs package.json tsconfig.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "typescript-eslint": "^8.50.0",
+    "typescript": "~5.9.3",
+    "prettier": "^3.7.4",
+    "esbuild": "^0.27.0",
+    "playwright-core": "^1.57.0",
+    "globals": "^16.5.0"
+  },
+  "icon": "./icon.png"
+}

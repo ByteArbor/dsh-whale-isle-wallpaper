@@ -1,0 +1,75 @@
+.wg-stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.wg-stars > i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    0 0 6px currentColor,
+    0 0 16px currentColor;
+  opacity: 0.6;
+  animation: wg-float ease-in-out infinite alternate;
+}
+.wg-stars[data-motion='星芒'] > i:nth-child(5n)::before,
+.wg-stars[data-motion='星芒'] > i:nth-child(5n)::after {
+  content: '';
+  position: absolute;
+  left: -140%;
+  top: 35%;
+  height: 30%;
+  width: 380%;
+  border-radius: 100%;
+  background: currentColor;
+}
+.wg-stars[data-motion='星芒'] > i:nth-child(5n)::after {
+  transform: rotate(90deg);
+}
+.wg-stars[data-motion='光斑'] > i {
+  filter: blur(3px);
+  animation-name: wg-haze;
+}
+.wg-stars[data-motion='初雪'] > i {
+  animation: wg-snow linear infinite;
+}
+@keyframes wg-snow {
+  0% {
+    translate: -3vw -100vh;
+  }
+  100% {
+    translate: 3vw 100vh;
+  }
+}
+@keyframes wg-float {
+  0% {
+    translate: -6px 19px;
+    opacity: 0.13;
+  }
+  55% {
+    opacity: 0.92;
+  }
+  100% {
+    translate: 15px -30px;
+    opacity: 0.24;
+  }
+}
+@keyframes wg-haze {
+  0% {
+    translate: 16px 20px;
+    opacity: 0.06;
+  }
+  100% {
+    translate: -30px -45px;
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg-stars > i {
+    animation: none !important;
+  }
+}

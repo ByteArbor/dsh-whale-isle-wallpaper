@@ -1,0 +1,153 @@
+.whale-gallery-launch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 3px 10px 5px;
+  flex: 1;
+  min-width: 28px;
+  min-height: 34px;
+  cursor: pointer;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--dsw-alias-text-primary, inherit);
+  border: 0;
+  font: inherit;
+  font-weight: 500;
+  -webkit-app-region: no-drag;
+}
+.wg-retired {
+  display: none !important;
+}
+.whale-gallery-launch[data-wide='true'] {
+  justify-content: flex-start;
+  padding-inline: 12px;
+}
+.whale-gallery-launch[data-wide='false'] {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+.whale-gallery-mark {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  border: 1px solid #ffffffaa;
+  border-radius: 6px;
+  background: #fafdff;
+}
+.whale-gallery-launch:hover {
+  background: var(--dsw-alias-interactive-bg-hover, #8882);
+}
+[data-phase]:has(> .whale-gallery-wall[data-current]) {
+  isolation: isolate;
+}
+.whale-gallery-wall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+  opacity: var(--wg-visible);
+  transition: opacity 0.2s;
+}
+.whale-gallery-wall > img,
+.whale-gallery-wall > video {
+  display: block;
+  position: absolute;
+  inset: calc(-2 * var(--wg-blur));
+  width: calc(100% + 4 * var(--wg-blur));
+  height: calc(100% + 4 * var(--wg-blur));
+  max-width: none;
+  object-fit: cover;
+  filter: blur(var(--wg-blur));
+}
+[data-phase='hero'] > .whale-gallery-wall:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 55% 25% at 50% 50%, var(--dsw-alias-bg-base) 0%, transparent 100%);
+  opacity: 0.43;
+}
+[data-phase='active'] > .whale-gallery-wall {
+  opacity: calc(var(--wg-visible) * 0.44);
+}
+body[data-ds-dark-theme] [data-phase='active'] > .whale-gallery-wall {
+  opacity: calc(var(--wg-visible) * 0.37);
+}
+@media (prefers-reduced-motion: reduce) {
+  .whale-gallery-wall {
+    transition: none;
+  }
+}
+/*
+ * One continuous image behind the grid and the left column. The Windows caption strip and the
+ * native caption buttons both paint --dsw-specific-sidebar-fill, which Backdrop tints while the
+ * full-window wallpaper is active.
+ *
+ * Electron draws the native titleBarOverlay colour *over* the page. When Backdrop hands DSH's
+ * preload a translucent sidebar fill, forwarding that rgba colour to the native overlay tints the
+ * caption buttons a second time and leaves a visible seam beside the web-painted caption strip.
+ * DSH measures the overlay colour from a hidden probe span; neutralise just that probe while the
+ * full-window wallpaper is active so the native overlay stays transparent and the tinted strip
+ * underneath shows through unchanged. The probe's text colour (the caption symbol colour) is
+ * deliberately left alone.
+ */
+body:has(.whale-gallery-wall[data-current][data-full]) > span[style*='--dsw-specific-sidebar-fill'] {
+  background-color: transparent !important;
+}
+/* One continuous image behind the grid and the left column. */
+:has(> .whale-gallery-wall[data-full][data-current]) {
+  isolation: isolate;
+  --wg-base: var(--dsw-alias-bg-base, #f8f9fc);
+}
+:has(> .whale-gallery-wall[data-full][data-current]) > :has(> [data-slot='sidebar']),
+:has(> .whale-gallery-wall[data-full][data-current]) > :has([data-slot='main']),
+:has(> .whale-gallery-wall[data-full][data-current])
+  :is([data-slot='sidebar'], [data-slot='main'], [data-phase='hero'], [data-phase='settling']) {
+  background: transparent !important;
+}
+:has(> .whale-gallery-wall[data-full][data-current]) [data-slot='sidebar'] > div {
+  background: color-mix(in srgb, var(--wg-base) 31%, transparent) !important;
+  backdrop-filter: blur(9px);
+  border-inline-end: 1px solid #ffffff33;
+}
+:has(> .whale-gallery-wall[data-full][data-current]) [data-phase='active'] {
+  background: color-mix(in srgb, var(--wg-base) 55%, transparent) !important;
+}
+/*
+ * An active conversation normally fades the transcript into an opaque bg-base mask behind the
+ * composer seat. Over the full-window wallpaper that strip reads as a black shadow below the
+ * input. The active phase already carries a translucent tint, so let the wallpaper (and the
+ * composer's own glass surface) show through instead of layering an opaque base on top.
+ */
+:has(> .whale-gallery-wall[data-full][data-current]) [class*='composerSeat'] {
+  background: transparent !important;
+}
+/*
+ * The Windows caption strip normally paints the opaque sidebar fill above the frame. With the
+ * wallpaper behind it that solid tint reads as a dark shadow across the top of the window. Give
+ * the strip the same light glass tint as the sidebar instead, so the wallpaper continues behind
+ * the menu labels and native caption buttons.
+ */
+:has(> .whale-gallery-wall[data-full][data-current])::before {
+  background: color-mix(in srgb, var(--wg-base) 31%, transparent) !important;
+  backdrop-filter: blur(9px);
+}
+/*
+ * Windows rounds the content column (and a fullscreen right panel) into the opaque sidebar
+ * fill. With the wallpaper showing through both translucent columns that corner exposes the
+ * frame tint instead, leaving a visible arc against the sidebar. Square the junction while the
+ * full-window wallpaper is active so the glass surfaces meet on one continuous edge.
+ */
+:has(> .whale-gallery-wall[data-full][data-current]) > :has([data-slot='main']),
+:has(> .whale-gallery-wall[data-full][data-current])
+  [data-rightbar-col]
+  [data-sidebar-right-panel='fullscreen']
+  [data-dockkit-column='0'][data-dockkit-pane] {
+  border-radius: 0 !important;
+}
+:has(> .whale-gallery-wall[data-full][data-current]) [data-slot='sidebar'] [class*='scrollFade'] {
+  display: none !important;
+}

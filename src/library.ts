@@ -1,0 +1,214 @@
+export interface Wallpaper {
+  id: string
+  name: string
+  thumbnail: string
+  width: number
+  height: number
+  isVideo: boolean
+  source?: string
+  created?: number
+  project?: boolean
+  origin?: string
+  collectionKey?: string
+  linked?: string
+  preset?: string
+}
+
+export interface Preferences {
+  current: string
+  favorites: string[]
+  isEnabled: boolean
+  visibility: number
+  blur: number
+  interval: number
+  isFull: boolean
+  isBackdropPaused: boolean
+  panelOpacity: number
+}
+const key = 'dsh-whale-gallery:v1'
+interface PresetArt {
+  id: string
+  name: string
+  isVideo: boolean
+  width: number
+  height: number
+}
+const presets: PresetArt[] = [
+  { id: 'deepseek', name: '大肥鱼 DeepSeek', isVideo: false, width: 1920, height: 1080 },
+  { id: 'anime-girl', name: '二次元少女', isVideo: true, width: 2560, height: 1440 },
+  { id: 'fat-fish', name: '大肥鱼蓝瞳', isVideo: true, width: 720, height: 720 },
+  { id: 'deepseek-q', name: 'DeepSeek Q版', isVideo: true, width: 3840, height: 2160 },
+  { id: 'cartoon-3d', name: '3D卡通', isVideo: true, width: 3840, height: 2160 },
+  { id: 'anime', name: '二次元', isVideo: true, width: 2854, height: 2160 },
+  { id: 'kitten', name: '小猫', isVideo: true, width: 3840, height: 2160 },
+  { id: 'anime-girl-2', name: '二次元少女2', isVideo: true, width: 2560, height: 1440 },
+  { id: 'genshin-blade', name: '原神 · 太刀 · 星空', isVideo: true, width: 3840, height: 2160 },
+  { id: 'genshin-purple', name: '剑 · 原神 · 紫色', isVideo: true, width: 3847, height: 2160 },
+  { id: 'vocaloid', name: 'VOCALOID · 二次元', isVideo: true, width: 2560, height: 1440 },
+]
+export const builtins: Wallpaper[] = presets.map(({ id, name, isVideo, width, height }) => ({
+  id,
+  name,
+  thumbnail: resolveAsset(id + '-sm.webp'),
+  // Preset media is streamed by the plugin server; DSH's asset route only serves images.
+  source: new URL('whale-gallery/preset/' + id, document.baseURI).href,
+  width,
+  height,
+  isVideo,
+}))
+export const intervals = [0, 1, 5, 15, 30, 60]
+export function loadPreferences(): Preferences {
+  const defaults: Preferences = {
+    current: builtins[0]?.id ?? '',
+    favorites: [],
+    isEnabled: true,
+    visibility: 66,
+    blur: 0,
+    interval: 0,
+    isFull: true,
+    isBackdropPaused: false,
+    panelOpacity: 90,
+  }
+  try {
+    const data: unknown = JSON.parse(localStorage.getItem(key) ?? 'null')
+    if (!data || typeof data !== 'object') return defaults
+    if ('favorites' in data && Array.isArray(data.favorites))
+      defaults.favorites = data.favorites.filter((id: unknown): id is string => typeof id === 'string')
+    if ('current' in data && typeof data.current === 'string') defaults.current = data.current
+    if ('isEnabled' in data && typeof data.isEnabled === 'boolean') defaults.isEnabled = data.isEnabled
+    if ('isFull' in data && typeof data.isFull === 'boolean') defaults.isFull = data.isFull
+    if ('isBackdropPaused' in data && typeof data.isBackdropPaused === 'boolean')
+      defaults.isBackdropPaused = data.isBackdropPaused
+    if ('panelOpacity' in data && typeof data.panelOpacity === 'number')
+      defaults.panelOpacity = Math.min(100, Math.max(0, data.panelOpacity))
+    if ('visibility' in data && typeof data.visibility === 'number')
+      defaults.visibility = Math.max(10, Math.min(100, data.visibility))
+    if ('blur' in data && typeof data.blur === 'number')
+      defaults.blur = Math.max(0, Math.min(20, data.blur))
+    if ('interval' in data && typeof data.interval === 'number' && intervals.includes(data.interval))
+      defaults.interval = data.interval
+  } catch {
+    /* Missing or unavailable storage falls back to bundled art. */
+  }
+  return defaults
+}
+export function savePreferences(value: Preferences): boolean {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+    return true
+  } catch {
+    return false
+  }
+}
+const catalog = 'catalog'
+const media = 'media'
+export function openLibrary(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('dsh-whale-gallery', 1)
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore(catalog, { keyPath: 'id' })
+      request.result.createObjectStore(media)
+    }
+    request.onsuccess = () => {
+      resolve(request.result)
+    }
+    request.onerror = () => {
+      reject(request.error ?? new Error('壁纸库无法打开'))
+    }
+  })
+}
+function isLocalItem(value: unknown): value is Wallpaper {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'id' in value &&
+    typeof value.id === 'string' &&
+    /^\d+(-\d+){3}$/.test(value.id) &&
+    'name' in value &&
+    typeof value.name === 'string' &&
+    'thumbnail' in value &&
+    typeof value.thumbnail === 'string' &&
+    value.thumbnail.startsWith('data:image/webp;') &&
+    'width' in value &&
+    typeof value.width === 'number' &&
+    'height' in value &&
+    typeof value.height === 'number' &&
+    'isVideo' in value &&
+    typeof value.isVideo === 'boolean' &&
+    'created' in value &&
+    typeof value.created === 'number' &&
+    !('source' in value)
+  )
+}
+export function readLibrary(db: IDBDatabase): Promise<Wallpaper[]> {
+  return new Promise((resolve, reject) => {
+    const request: IDBRequest<unknown[]> = db.transaction(catalog).objectStore(catalog).getAll()
+    request.onsuccess = () => {
+      resolve(request.result.filter(isLocalItem).sort((a, b) => (b.created ?? 0) - (a.created ?? 0)))
+    }
+    request.onerror = () => {
+      reject(request.error ?? new Error('无法读取壁纸库'))
+    }
+  })
+}
+export function readFile(db: IDBDatabase, id: string): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const request: IDBRequest<unknown> = db.transaction(media).objectStore(media).get(id)
+    request.onsuccess = () => {
+      if (request.result instanceof Blob) resolve(request.result)
+      else reject(new Error('找不到原图'))
+    }
+    request.onerror = () => {
+      reject(request.error ?? new Error('读取失败'))
+    }
+  })
+}
+export function linkedURL(id: string | undefined): string {
+  return id && /^[0-9a-f]{32}$/.test(id) ? new URL('whale-gallery/media/' + id, document.baseURI).href : ''
+}
+// Metadata and media always commit together, even on quota failure.
+export function updateLibrary(
+  db: IDBDatabase,
+  entry: Wallpaper,
+  file?: File,
+  project?: unknown,
+  isLink = false,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction([catalog, media], 'readwrite')
+    tx.oncomplete = () => {
+      resolve()
+    }
+    tx.onabort = () => {
+      reject(tx.error ?? new Error('存储失败'))
+    }
+    try {
+      if (file || isLink) {
+        if (file) tx.objectStore(media).put(file, entry.id)
+        if (project) tx.objectStore(media).put(project, 'project:' + entry.id)
+        tx.objectStore(catalog).put(entry)
+      } else {
+        tx.objectStore(media).delete(entry.id)
+        tx.objectStore(media).delete('project:' + entry.id)
+        tx.objectStore(catalog).delete(entry.id)
+      }
+    } catch (error) {
+      tx.abort()
+      reject(error instanceof Error ? error : new Error('存储失败'))
+    }
+  })
+}
+export function readProject(db: IDBDatabase, id: string): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const request: IDBRequest<unknown> = db
+      .transaction(media)
+      .objectStore(media)
+      .get('project:' + id)
+    request.onsuccess = () => {
+      resolve(request.result)
+    }
+    request.onerror = () => {
+      reject(new Error('工程读取失败'))
+    }
+  })
+}
