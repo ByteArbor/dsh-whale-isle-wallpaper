@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <sub>动态壁纸切换 · 玻璃界面 · 铺满窗口　—　<a href="docs/media/preview.mp4">▶ 观看高清 MP4（约 16 秒）</a></sub>
+  <sub>动态壁纸切换 · 玻璃界面 · 铺满窗口　—　<a href="docs/media/preview.mp4">▶ 观看完整 MP4（约 16 秒）</a></sub>
 </p>
 
 ## 🧭 操作视频
@@ -39,7 +39,7 @@
 </p>
 
 <p align="center">
-  <sub>从壁纸库、显示设置、界面样式到创作工作台　—　<a href="docs/media/operation.mp4">▶ 观看高清 MP4（约 17 秒）</a></sub>
+  <sub>从壁纸库、显示设置、界面样式到创作工作台　—　<a href="docs/media/operation.mp4">▶ 观看完整 MP4（约 17 秒）</a></sub>
 </p>
 
 ## ✨ 三处主界面
