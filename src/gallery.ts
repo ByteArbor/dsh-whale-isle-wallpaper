@@ -107,13 +107,17 @@ export class Gallery {
     if (!item) throw new Error('Empty gallery')
     return item
   }
+  private readonly search = (): HTMLInputElement => find(this.root, '#searchWall', HTMLInputElement)
   private visible(tab = this.tab): Wallpaper[] {
-    if (tab === 'works') return this.items.filter((item) => item.project)
-    if (tab === 'collected') return this.items.filter((item) => item.collectionKey)
-    if (tab === 'saved') return this.items.filter((item) => this.prefs.favorites.includes(item.id))
-    if (tab === 'local')
-      return this.items.filter((item) => !item.source && !item.project && !item.collectionKey)
-    return this.items
+    const query = this.search().value.trim().toLowerCase()
+    return this.items.filter((item) => {
+      if (query && !item.name.toLowerCase().includes(query)) return false
+      if (tab === 'works') return !!item.project
+      if (tab === 'collected') return !!item.collectionKey
+      if (tab === 'saved') return this.prefs.favorites.includes(item.id)
+      if (tab === 'local') return !item.source && !item.project && !item.collectionKey
+      return true
+    })
   }
   private clearNotice(): void {
     clearTimeout(this.toast)
@@ -169,13 +173,15 @@ export class Gallery {
     )
     find(this.root, '.empty').textContent = items.length
       ? ''
-      : this.tab === 'saved'
-        ? '点击壁纸右上角的心形，收藏喜欢的壁纸。'
-        : this.tab === 'works'
-          ? '点击「制作壁纸」，保存的作品会出现在这里。'
-          : this.tab === 'collected'
-            ? '点击「收录壁纸」，从文件夹或壁纸引擎中添加。'
-            : '拖入图片或视频，或点击右上角「导入壁纸」。'
+      : this.search().value.trim()
+        ? '当前分类中没有匹配的壁纸，试试其他名称或分类。'
+        : this.tab === 'saved'
+          ? '点击壁纸右上角的心形，收藏喜欢的壁纸。'
+          : this.tab === 'works'
+            ? '点击「制作壁纸」，保存的作品会出现在这里。'
+            : this.tab === 'collected'
+              ? '点击「添加壁纸」，从文件夹或壁纸引擎中添加。'
+              : '拖入图片或视频，或点击右上角「添加壁纸」。'
     this.refresh()
   }
   private refresh(): void {
@@ -439,6 +445,7 @@ export class Gallery {
       accept: async (items) => {
         if (ctrl.signal.aborted || !items[0]) return
         this.items = [...items, ...this.items]
+        this.search().value = ''
         this.tab = items[0].project ? 'works' : 'collected'
         this.leave()
         this.render()
@@ -466,6 +473,28 @@ export class Gallery {
     const click = (id: string, fn: () => void): void => {
       find(this.root, '#' + id).onclick = fn
     }
+    click('create', () => {
+      this.enter('studio')
+    })
+    click('openTheme', () => {
+      this.enter('theme')
+    })
+    this.search().oninput = () => {
+      this.render()
+      find(this.root, '.scroll').scrollTop = 0
+    }
+    const density = (dense: boolean): void => {
+      find(this.root, '.grid').classList.toggle('dense', dense)
+      find(this.root, '#dense').setAttribute('aria-pressed', String(dense))
+      find(this.root, '#normal').setAttribute('aria-pressed', String(!dense))
+    }
+    density(false)
+    click('dense', () => {
+      density(true)
+    })
+    click('normal', () => {
+      density(false)
+    })
     for (const id of ['studio', 'theme', 'collect', 'frame', 'sync'])
       click(id, () => {
         this.enter(id)
@@ -699,6 +728,7 @@ export class Gallery {
       const first = added[0]
       if (first) {
         this.items = [...added, ...this.items]
+        this.search().value = ''
         this.tab = 'local'
         this.render()
         find(this.root, '.scroll').scrollTop = 0

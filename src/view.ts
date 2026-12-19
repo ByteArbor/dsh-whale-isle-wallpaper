@@ -5,6 +5,7 @@ const paths = {
   picture: 'M3 4h18v16H3zM3 17l5-5 4 4 4-5 5 6M11 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0',
   text: 'M4 7V4h16v3M12 4v16m-4 0h8',
   circle: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+  diamond: 'M12 2 22 12 12 22 2 12Z',
   square: 'M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3Z',
   sun: 'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
   star: 'm12 2 3 7 7 .5-5.5 5 1.8 7L12 18l-6.3 3.5 1.8-7-5.5-5L9 9z',
@@ -47,7 +48,7 @@ const paths = {
 export function icon(name: keyof typeof paths): string {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="${paths[name]}"/></svg>`
 }
-function button(id: string, iconName: keyof typeof paths, label: string): string {
+export function button(id: string, iconName: keyof typeof paths, label: string): string {
   return `<button class="round" id="${id}" aria-label="${label}" title="${label}">${icon(iconName)}</button>`
 }
 export const logo = `<img class="logo brand" src="${resolveAsset('whale-logo.png')}" alt="鲸屿壁纸">`
@@ -55,11 +56,13 @@ export const template = `<dialog aria-label="鲸屿壁纸">
  <video class="ocean" loop muted playsinline preload="none"></video><div class="bloom"></div>
  <section class="panel">
  <header class="topbar">
-  <div class="identity">${logo}<div class="identity-text"><h1>鲸屿壁纸</h1><p>为每次对话，换一片喜欢的风景</p></div></div>
+  <div class="identity">${logo}<div class="identity-text"><h1>鲸屿壁纸</h1></div></div>
+  <label class="library-search">${icon('search')}<input type="search" id="searchWall" placeholder="搜索壁纸" aria-label="搜索壁纸"></label>
   <span class="spacer"></span>
+  <button class="primary" id="create">${icon('pen')}制作壁纸</button>
   <input id="files" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.avif,.mp4,.webm" hidden>
   <details class="menu" id="addMenu">
-   <summary class="primary" title="导入或收录壁纸">${icon('plus')}<span>添加壁纸</span>${icon('chevron')}</summary>
+   <summary class="soft" title="导入或收录壁纸" aria-label="添加壁纸">${icon('plus')}<span>添加壁纸</span>${icon('chevron')}</summary>
    <div class="menu-panel">
     <button class="menu-item" id="import">${icon('plus')}<span><b>导入本地文件</b><small>选择图片、GIF、MP4 或 WebM，也可以直接拖入</small></span></button>
     <button class="menu-item" id="collect">${icon('box')}<span><b>收录文件夹或壁纸引擎</b><small>从本地目录或已启用的壁纸引擎批量挑选</small></span></button>
@@ -77,23 +80,23 @@ export const template = `<dialog aria-label="鲸屿壁纸">
  </header>
  <div class="workspace">
   <main class="library">
-   <div class="bar" aria-label="壁纸分类">
+   <div class="library-head"><div class="bar" aria-label="壁纸分类">
     <button data-tab="all">全部<small></small></button><button data-tab="saved">收藏<small></small></button><button data-tab="local">本地<small></small></button><button data-tab="collected">收录<small></small></button><button data-tab="works">作品<small></small></button>
-   </div>
+   </div><span class="spacer"></span><div class="density">${button('normal', 'picture', '大图浏览')}${button('dense', 'grid', '紧凑浏览')}</div></div>
    <div class="scroll"><div class="grid"></div><div class="empty"></div></div>
   </main>
   <aside class="current-panel" aria-label="当前壁纸与显示设置">
-   <div class="eyebrow">当前壁纸</div>
+   <div class="eyebrow">当前壁纸<span class="spacer"></span><span class="mode"></span></div>
    <div class="stage">
     <div class="cover"></div><div class="live-cover"></div><div class="stage-shade"></div>
     <div class="wg-stars"></div>
-    <div class="stage-badge"><span class="mode"></span></div>
    </div>
    <div class="current-meta"><h2></h2><div class="description"></div></div>
    <div class="actions">
     <button class="action" id="prev" title="上一张">${icon('left')}<span>上一张</span></button><button class="action" id="next" title="下一张"><span>下一张</span>${icon('right')}</button><button class="action" id="shuffle" title="随机切换">${icon('shuffle')}<span>随机</span></button>
     <button class="action wide" id="preview" title="预览聊天效果">${icon('preview')}<span>预览聊天效果</span></button><button class="action wide" id="frame" title="调整画面">${icon('zoom')}<span>调整画面</span></button>
    </div>
+   <button class="style-entry" id="openTheme">${icon('style')}界面样式<span class="spacer"></span><small>材质、字体与光效</small>${icon('right')}</button>
    <div class="settings">
     <div class="setting-row">
      <label class="toggle"><input type="checkbox" id="enabled"><i></i><span>显示壁纸</span></label>
@@ -124,12 +127,13 @@ export const template = `<dialog aria-label="鲸屿壁纸">
 export function makeCard(item: Wallpaper, isSaved: boolean): HTMLElement {
   const card = document.createElement('article')
   card.dataset.id = item.id
-  card.innerHTML = `<button class="choose"><img loading="lazy" alt=""><span class="name"></span><span class="tick">${icon('check')}</span>
+  card.innerHTML = `<button class="choose"><img loading="lazy" alt=""><span class="name"></span><small class="dimensions"></small><span class="tick">${icon('check')}</span>
  ${item.isVideo ? '<span class="video">' + icon('play') + '</span>' : ''}</button>
  <button class="favorite round">${icon('heart')}</button>
  ${item.source ? '' : '<button class="delete round">' + icon('remove') + '</button>'}`
   find(card, 'img', HTMLImageElement).src = item.thumbnail
   find(card, '.name').textContent = item.name
+  find(card, '.dimensions').textContent = String(item.width) + ' × ' + String(item.height)
   const choice = find(card, '.choose')
   choice.title = item.name
   choice.setAttribute('aria-label', '应用 ' + item.name)

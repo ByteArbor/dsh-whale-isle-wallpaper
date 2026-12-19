@@ -6,25 +6,51 @@ import { newArt, makeLayer, draw, dimensions, hitTest } from './canvas'
 import { linkedURL, readFile, readProject, updateLibrary } from './library'
 import { inspect, maxBytes } from './media'
 
-const basePanel = `<details class="studio-section" open><summary>背景与颜色</summary><div class="section-body"><div class="tools studio-presets" aria-label="渐变预设">
- <button style="--palette:#1e3a8a,#a78bfa" data-palette="night">深夜紫</button><button style="--palette:#065f68,#8fdac9" data-palette="sea">薄荷海</button><button style="--palette:#903e49,#ffd39c" data-palette="落日粉">海岛落日</button><button style="--palette:#123951,#55a9e9" data-palette="海岸蓝">极光蓝</button>
- </div><div class="tools"><button class="soft" id="photo">更换底图</button><button class="soft" id="gradient">纯渐变</button></div>
-<div class="tools studio-presets" aria-label="渐变预设">${palettes.map(([name,from,to])=>`<button style="--palette:${from},${to}" data-palette="${name}">${name}</button>`).join('')}</div>
-<label class="field">渐变方式<select data-key="fill"><option value="linear">线性</option><option value="radial">径向</option><option value="solid">纯色</option></select></label>
-<div class="pair">${field('top', '起色')}${field('bottom', '终色')}</div>${range('angle', '角度', 0, 360, '°')}
+const tools = [
+  ['文字', 'text'],
+  ['图片', 'picture'],
+  ['光晕', 'sun'],
+  ['圆形', 'circle'],
+  ['方块', 'square'],
+  ['星形', 'star'],
+  ['三角形', 'triangle'],
+  ['菱形', 'diamond'],
+] as const
+const palettes = [
+  ['深海', '#122950', '#3a8db7'],
+  ['薄荷', '#006465', '#9ce5c1'],
+  ['落日', '#933655', '#ffc588'],
+  ['暮色', '#182453', '#a875b7'],
+] as const
+const basePanel = `<details class="studio-section" open><summary>背景与颜色</summary><div class="section-body">
+ <div class="tools"><button class="soft" id="photo">更换底图</button><button class="soft" id="gradient">纯渐变</button></div>
+ <div class="tools studio-presets" aria-label="渐变预设">${palettes.map(([name, from, to]) => `<button style="--palette:${from},${to}" data-palette="${name}">${name}</button>`).join('')}</div>
+ <label class="field">渐变方式<select data-key="fill"><option value="linear">线性</option><option value="radial">径向</option><option value="solid">纯色</option></select></label>
+ <div class="pair">${field('top', '起色')}${field('bottom', '终色')}</div>${range('angle', '角度', 0, 360, '°')}
  <label class="field studio-check"><input data-key="transparent" type="checkbox">透明底色（保留图片和星光）</label>
- <div class="photoOpts"><h4>底图调整</h4>${range('alpha', '不透明度', 0, 100, '%')}${range('zoom', '缩放', 50, 400, '%')}${range('x', '横向焦点', 0, 100, '%')}${range('y', '纵向焦点', 0, 100, '%')}${range('exposure', '亮度', 10, 200, '%')}${range('saturation', '饱和度', 0, 200, '%')}${range('contrast','对比度',0,200,'%')}${range('hue','色相',-180,180,'°')}${range('blur', '柔焦', 0, 60, 'px')}</div></div></details>
-<details class="studio-section"><summary>星光效果</summary><div class="section-body">${field('glow', '星光颜色')}${range('particles', '数量', 0, 500)}${range('starSize','大小',20,300,'%')}${range('seed','分布',1,100)}</div></details>`
+ <div class="photoOpts"><h4>底图调整</h4>${range('alpha', '不透明度', 0, 100, '%')}${range('zoom', '缩放', 50, 400, '%')}${range('x', '横向焦点', 0, 100, '%')}${range('y', '纵向焦点', 0, 100, '%')}${range('exposure', '亮度', 10, 200, '%')}${range('saturation', '饱和度', 0, 200, '%')}${range('contrast', '对比度', 0, 200, '%')}${range('hue', '色相', -180, 180, '°')}${range('blur', '柔焦', 0, 60, 'px')}</div></div></details>
+<details class="studio-section"><summary>星光效果</summary><div class="section-body">${field('glow', '星光颜色')}${range('particles', '数量', 0, 500)}${range('starSize', '大小', 20, 300, '%')}${range('seed', '分布', 1, 100)}</div></details>`
 function layerPanel(layer: Layer): string {
   const isText = layer.kind === '文字'
-  return `<h3>${isText ? '文字排版' : '图层属性'}</h3>
- ${isText ? '<textarea maxlength="500" data-key="text" rows="3" aria-label="文字内容" placeholder="输入文字，按回车换行"></textarea>' + fontControls + range('lineHeight', '行间距', 90, 220, '%') + `<label class="field">文字对齐<select data-key="align"><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option></select></label>` : field('ink', layer.kind === '图片' ? '光色' : '颜色')}
- ${layer.kind !== '文字' && layer.kind !== '图片' ? `<label class="studio-check field">渐变填充 <input data-key="hasGradient" type="checkbox"></label><div class="pair">${field('ink', '起始颜色')}${field('end', '结束颜色')}</div>${range('gradientAngle', '渐变角度', 0, 360, '°')}` : ''}
- ${range('size', isText ? '字号' : '尺寸', 8, isText ? 400 : 2200, 'px')}
- ${range('opacity', '不透明度', 0, 100, '%')}${field('glowColor', '发光颜色')}${range('glow', '发光强度', 0, 100, 'px')}${range('angle', '旋转', -180, 180, '°')}
- ${range('x', '横坐标', 0, 100, '%')}${range('y', '纵坐标', 0, 100, '%')}
- ${layer.kind === '图片' ? `<div class="pair"><label class="studio-check field">水平翻转<input data-key="flipX" type="checkbox"></label><label class="studio-check field">垂直翻转<input data-key="flipY" type="checkbox"></label></div>` : field('edge', '描边颜色') + range('stroke', '描边宽度', 0, 24, 'px')}
- <label class="field">混合模式<select data-key="blend"><option value="source-over">正常</option><option value="multiply">正片叠底</option><option value="screen">滤色</option><option value="overlay">叠加</option><option value="soft-light">柔光</option><option value="difference">差值</option></select></label>`
+  const image = layer.kind === '图片'
+  const shape = !image && !isText && layer.kind !== '光晕'
+  const type = `<textarea maxlength="500" data-key="text" rows="3" aria-label="文字内容" placeholder="输入文字，按回车换行"></textarea>
+    ${fontControls}${range('lineHeight', '行高', 90, 220, '%')}
+    <label class="field">文字对齐<select data-key="align"><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option></select></label>`
+  const fill = `<label class="field">填充<select data-key="fill"><option value="solid">纯色</option><option value="linear">线性渐变</option><option value="radial">径向渐变</option></select></label>
+    <div class="pair">${field('ink', '起色')}${field('end', '终色')}</div>${range('gradientAngle', '渐变角度', 0, 360, '°')}`
+  return `${isText ? type : shape ? fill : image ? '' : field('ink', '光晕颜色')}
+    ${layer.kind === '星形' ? range('points', '角数', 3, 12) : ''}
+    ${layer.kind === '方块' ? range('corner', '圆角', 0, 50, '%') : ''}
+    ${range('size', isText ? '字号' : '尺寸', 8, isText ? 400 : 2200, 'px')}
+    ${isText ? '' : range('stretch', '纵向拉伸', 10, 300, '%')}
+    ${image ? `<div class="pair">${field('flipX', '水平翻转', 'checkbox')}${field('flipY', '垂直翻转', 'checkbox')}</div>` : ''}
+    <h3>位置与旋转</h3>
+    ${range('x', '横坐标', 0, 100, '%')}${range('y', '纵坐标', 0, 100, '%')}${range('angle', '旋转', -180, 180, '°')}
+    <h3>外观</h3>
+    <label class="field">混合模式<select data-key="blend"><option value="source-over">正常</option><option value="multiply">正片叠底</option><option value="screen">滤色</option><option value="overlay">叠加</option><option value="soft-light">柔光</option><option value="difference">差值</option></select></label>
+    ${range('opacity', '不透明度', 0, 100, '%')}${field('glowColor', '发光颜色')}${range('glow', '发光强度', 0, 100, 'px')}
+    ${image ? '' : field('edge', '描边颜色') + range('stroke', '描边宽度', 0, 24, 'px')}`
 }
 function projectData(raw: unknown): raw is Project {
   return (
@@ -40,9 +66,9 @@ function projectData(raw: unknown): raw is Project {
     Array.isArray(raw.art.layers)
   )
 }
-async function captureVideo(file: Blob, signal: AbortSignal): Promise<ImageBitmap> {
-  if (file.size > maxBytes) throw new Error('单个文件不能超过 200 MB')
-  const url = URL.createObjectURL(file)
+async function captureVideo(file: Blob | string, signal: AbortSignal): Promise<Blob> {
+  signal.throwIfAborted()
+  const url = typeof file === 'string' ? file : URL.createObjectURL(file)
   const video = document.createElement('video')
   video.muted = true
   video.playsInline = true
@@ -77,12 +103,23 @@ async function captureVideo(file: Blob, signal: AbortSignal): Promise<ImageBitma
     })
     signal.throwIfAborted()
     if (!video.videoWidth || !video.videoHeight) throw new Error('视频首帧读取失败')
-    return await createImageBitmap(video)
+    const canvas = document.createElement('canvas')
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('无法读取视频')
+    ctx.drawImage(video, 0, 0)
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((data) => {
+        if (data) resolve(data)
+        else reject(new Error('视频截帧失败'))
+      })
+    })
   } finally {
     video.pause()
     video.removeAttribute('src')
     video.load()
-    URL.revokeObjectURL(url)
+    if (typeof file !== 'string') URL.revokeObjectURL(url)
   }
 }
 function pack(art: Art, files: Blob[]): Project {
@@ -119,17 +156,17 @@ export async function studio(work: Workspace): Promise<void> {
  <div class="studio-layout">
  <aside class="studio-tools">
   <div class="studio-add"><div class="studio-section-heading">添加图层</div>
-   <div class="studio-add-grid">${tools.map(([name,symbol])=>`<button class="studio-add-button" data-add="${name}">${icon(symbol)}${name}</button>`).join('')}</div>
+   <div class="studio-add-grid">${tools.map(([name, symbol]) => `<button class="studio-add-button" data-add="${name}">${icon(symbol)}${name}</button>`).join('')}</div>
   </div>
   <div class="stack">
    <div class="studio-section-heading"><span>图层 <span class="studio-count" id="layerCount">0</span></span>
-    <div class="layer-actions">${button('up','up','上移')}${button('down','down','下移')}${button('copy','copy','复制')}${button('cut','remove','删除')}</div>
+    <div class="layer-actions">${button('up', 'up', '上移')}${button('down', 'down', '下移')}${button('copy', 'copy', '复制')}${button('cut', 'remove', '删除')}</div>
    </div>
    <div id="layers"></div>
   </div>
   <div class="studio-alignment">
    <div class="studio-section-heading">对齐到画布</div>
-   <div class="align-grid">${['左对齐','水平居中','右对齐','顶对齐','垂直居中','底对齐'].map((label,i)=>`<button data-align="${String(i)}" title="${label}" aria-label="${label}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${i%3===1?'M11 2h2v20h-2zM4 6h16v4H4zM7 14h10v4H7z':'M3 2h2v20H3zM7 6h14v4H7zM7 14h9v4H7z'}"/></svg></button>`).join('')}</div>
+   <div class="align-grid">${['左对齐', '水平居中', '右对齐', '顶对齐', '垂直居中', '底对齐'].map((label, i) => `<button data-align="${String(i)}" title="${label}" aria-label="${label}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${i % 3 === 1 ? 'M11 2h2v20h-2zM4 6h16v4H4zM7 14h10v4H7z' : 'M3 2h2v20H3zM7 6h14v4H7zM7 14h9v4H7z'}"/></svg></button>`).join('')}</div>
    <label class="studio-check"><input data-key="guides" type="checkbox">中心辅助线</label>
    <label class="studio-check" title="按住 Alt 可临时关闭吸附"><input data-key="snap" type="checkbox">吸附到 5% 网格</label>
   </div>
@@ -194,7 +231,11 @@ export async function studio(work: Workspace): Promise<void> {
       const project = await readProject(db, item.id)
       if (!projectData(project)) throw new Error('工程缺失')
       for (const file of project.files) await addImage(file)
-      art = { ...newArt(), ...project.art, layers: project.art.layers.map(layer => ({ ...makeLayer(layer.kind, layer.file), ...layer })) }
+      art = {
+        ...newArt(),
+        ...project.art,
+        layers: project.art.layers.map((layer) => ({ ...makeLayer(layer.kind, layer.file), ...layer })),
+      }
       title.value = item.name + ' · 副本'
       selected = art.layers.length - 1
     } else if (!item.isVideo) {
@@ -204,13 +245,9 @@ export async function studio(work: Workspace): Promise<void> {
     } else {
       notify('正在读取视频首帧…', 'info')
       const source = item.source ?? linkedURL(item.linked)
-      const videoFile = source
-        ? await (await fetch(source, { signal })).blob()
-        : await readFile(db, item.id)
-      const image = await captureVideo(videoFile, signal)
-      images.push(image)
-      art.photo = files.push(videoFile) - 1
-      notify('已从视频首帧开始创作')
+      const frame = await captureVideo(source || (await readFile(db, item.id)), signal)
+      art.photo = await addImage(frame)
+      notify('已将视频首帧设为静态底图')
     }
   } catch {
     if (!signal.aborted) notify('无法读取原始素材，已打开空白画布', 'info')
@@ -255,7 +292,9 @@ export async function studio(work: Workspace): Promise<void> {
       const row = document.createElement('div')
       const choose = document.createElement('button')
       choose.className = 'studio-layer-name'
-      choose.innerHTML = `<span class="studio-layer-icon">${layer ? (layer.kind === '文字' ? 'T' : layer.kind === '图片' ? '▧' : layer.kind === '方块' ? '▱' : layer.kind === '圆形' ? '◯' : '✳') : '▤'}</span>`
+      const symbol = tools.find(([name]) => name === layer?.kind)?.[1] ?? 'layers'
+      choose.innerHTML = `<span class="studio-layer-icon">${icon(symbol)}</span>`
+      choose.setAttribute('aria-pressed', String(selected === i))
       const label = document.createElement('span')
       label.className = 'studio-layer-label'
       label.textContent = layer
@@ -269,19 +308,31 @@ export async function studio(work: Workspace): Promise<void> {
         selected = i
         display()
       }
-      row.setAttribute('aria-pressed', String(selected === i))
       row.classList.toggle('is-selected', selected === i)
       row.append(choose)
       if (layer) {
-        const hide = document.createElement('button')
-        hide.className = 'studio-layer-toggle'
-        hide.textContent = layer.hidden ? '显示' : '隐藏'
-        hide.onclick = () => {
-          layer.hidden = !layer.hidden
-          commit()
-          display()
+        for (const key of ['locked', 'hidden'] as const) {
+          const action = document.createElement('button')
+          action.className = 'studio-layer-toggle'
+          action.innerHTML =
+            key === 'locked' ? icon(layer.locked ? 'lock' : 'unlock') : icon(layer.hidden ? 'hide' : 'eye')
+          action.title =
+            key === 'locked'
+              ? layer.locked
+                ? '解锁图层'
+                : '锁定图层'
+              : layer.hidden
+                ? '显示图层'
+                : '隐藏图层'
+          action.setAttribute('aria-label', action.title)
+          action.setAttribute('aria-pressed', String(layer[key]))
+          action.onclick = () => {
+            layer[key] = !layer[key]
+            commit()
+            display()
+          }
+          row.append(action)
         }
-        row.append(hide)
       }
       list.append(row)
     }
@@ -289,9 +340,18 @@ export async function studio(work: Workspace): Promise<void> {
   function display(): void {
     refreshNames()
     const layer = art.layers[selected]
-    for (const id of ['copy', 'cut', 'up', 'down']) btn(id).disabled = !layer
-    btn('up').disabled = !layer || selected === art.layers.length - 1
-    btn('down').disabled = selected < 1
+    const editable = !!layer && !layer.locked
+    btn('copy').disabled = !layer
+    btn('cut').disabled = !editable
+    btn('up').disabled = !editable || selected === art.layers.length - 1
+    btn('down').disabled = !editable || selected < 1
+    for (const node of root.querySelectorAll<HTMLButtonElement>('[data-align]'))
+      node.disabled = !editable || layer.hidden
+    find(root, '#inspectorTitle').textContent = layer
+      ? layer.kind + (layer.locked ? ' · 已锁定' : '属性')
+      : '画布属性'
+    btn('base').hidden = !layer
+    props.inert = !!layer?.locked
     format.value = art.size
     if (!format.value) format.value = 'custom'
     const [width, height] = art.size.split('x')
@@ -312,9 +372,7 @@ export async function studio(work: Workspace): Promise<void> {
       find(props, '.photoOpts').hidden = art.photo < 0
       for (const palette of root.querySelectorAll<HTMLButtonElement>('[data-palette]'))
         palette.onclick = () => {
-          const name = palette.dataset.palette
-          if (!name || !(name in palettes)) return
-          const colors = palettes.find(([name])=>name===palette.dataset.palette)
+          const colors = palettes.find(([name]) => name === palette.dataset.palette)
           if (!colors) return
           art.top = colors[1]
           art.bottom = colors[2]
@@ -338,6 +396,31 @@ export async function studio(work: Workspace): Promise<void> {
       }
     }
     paint()
+  }
+  for (const node of root.querySelectorAll<HTMLButtonElement>('[data-align]')) {
+    node.onclick = () => {
+      const layer = art.layers[selected]
+      const hit = hits.find((h) => h.index === selected)
+      if (!layer || !hit) return
+      const matrix = hit.matrix.inverse()
+      const marginX = Math.min(
+        50,
+        ((Math.abs(matrix.a) * hit.width + Math.abs(matrix.c) * hit.height) * 50) / canvas.width,
+      )
+      const marginY = Math.min(
+        50,
+        ((Math.abs(matrix.b) * hit.width + Math.abs(matrix.d) * hit.height) * 50) / canvas.height,
+      )
+      const alignment = Number(node.dataset.align)
+      if (alignment < 3) layer.x = alignment === 0 ? marginX : alignment === 1 ? 50 : 100 - marginX
+      else layer.y = alignment === 3 ? marginY : alignment === 4 ? 50 : 100 - marginY
+      commit()
+      display()
+    }
+  }
+  canvas.ondblclick = () => {
+    selected = -1
+    display()
   }
   function add(layer: Layer): void {
     selected = art.layers.push(layer) - 1
@@ -401,7 +484,8 @@ export async function studio(work: Workspace): Promise<void> {
   }
   btn('copy').onclick = () => {
     const layer = art.layers[selected]
-    if (layer) add({ ...layer, x: Math.min(100, layer.x + 4), y: Math.min(100, layer.y + 5) })
+    if (layer)
+      add({ ...layer, locked: false, x: Math.min(100, layer.x + 4), y: Math.min(100, layer.y + 5) })
   }
   btn('cut').onclick = () => {
     art.layers.splice(selected, 1)
@@ -438,8 +522,12 @@ export async function studio(work: Workspace): Promise<void> {
     setCanvasSize(width, height)
   }
   format.onchange = () => {
-    const [width, height] =
-      format.value === 'custom' ? dimensions(art) : format.value.split('x').map(Number)
+    if (format.value === 'custom') {
+      lockRatio.checked = false
+      widthInput.select()
+      return
+    }
+    const [width, height] = format.value.split('x').map(Number)
     if (width && height) setCanvasSize(width, height)
   }
   widthInput.onchange = () => {
@@ -535,6 +623,7 @@ export async function studio(work: Workspace): Promise<void> {
         e.preventDefault()
       }
       const layer = art.layers[selected]
+      if (layer?.locked) return
       if (layer && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
         e.preventDefault()
         const step = e.shiftKey ? 5 : 0.5
@@ -542,6 +631,7 @@ export async function studio(work: Workspace): Promise<void> {
         if (e.key === 'ArrowRight') layer.x = Math.min(100, layer.x + step)
         if (e.key === 'ArrowUp') layer.y = Math.max(0, layer.y - step)
         if (e.key === 'ArrowDown') layer.y = Math.min(100, layer.y + step)
+        commit()
         display()
       }
       if (layer && ['Delete', 'Backspace'].includes(e.key)) {

@@ -19,7 +19,11 @@ export interface Layer {
   edge: string
   end: string
   gradientAngle: number
-  hasGradient: boolean
+  fill: string
+  corner: number
+  points: number
+  stretch: number
+  locked: boolean
   glowColor: string
   blend: string
   flipX: boolean
@@ -48,9 +52,13 @@ export function makeLayer(kind: string, file = -1): Layer {
     edge: '#29365a',
     end: '#7dd3fc',
     gradientAngle: 135,
-    hasGradient: false,
+    fill: 'solid',
+    corner: 11,
+    points: 5,
+    stretch: 100,
+    locked: false,
     glowColor: '#fff2c2',
-    blend: 'source-over',
+    blend: kind === '光晕' ? 'screen' : 'source-over',
     flipX: false,
     flipY: false,
     align: 'center',
@@ -76,6 +84,11 @@ export interface Art {
   transparent: boolean
   guides: boolean
   snap: boolean
+  fill: string
+  contrast: number
+  hue: number
+  starSize: number
+  seed: number
 }
 export interface Project {
   art: Art
@@ -118,6 +131,11 @@ export function newArt(): Art {
     transparent: false,
     guides: false,
     snap: true,
+    fill: 'linear',
+    contrast: 100,
+    hue: 0,
+    starSize: 100,
+    seed: 1,
     layers: [],
   }
 }
@@ -139,10 +157,13 @@ function drawBase(
     const c = Math.cos(theta),
       s = Math.sin(theta)
     const span = (Math.abs(c * w) + Math.abs(s * h)) / 2
-    const g = ctx.createLinearGradient(w / 2 - c * span, h / 2 - s * span, w / 2 + c * span, h / 2 + s * span)
+    const g =
+      art.fill === 'radial'
+        ? ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.hypot(w, h) / 2)
+        : ctx.createLinearGradient(w / 2 - c * span, h / 2 - s * span, w / 2 + c * span, h / 2 + s * span)
     g.addColorStop(0, art.top)
     g.addColorStop(1, art.bottom)
-    ctx.fillStyle = g
+    ctx.fillStyle = art.fill === 'solid' ? art.top : g
     ctx.fillRect(0, 0, w, h)
   }
   if (img) {
@@ -150,7 +171,7 @@ function drawBase(
     const width = img.width * f,
       height = img.height * f
     ctx.save()
-    ctx.filter = `brightness(${String(art.exposure)}%) saturate(${String(art.saturation)}%) blur(${String(art.blur * scale)}px)`
+    ctx.filter = `brightness(${String(art.exposure)}%) contrast(${String(art.contrast)}%) hue-rotate(${String(art.hue)}deg) saturate(${String(art.saturation)}%) blur(${String(art.blur * scale)}px)`
     ctx.globalAlpha = art.alpha / 100
     ctx.drawImage(img, ((w - width) * art.x) / 100, ((h - height) * art.y) / 100, width, height)
     ctx.restore()
@@ -159,16 +180,17 @@ function drawBase(
   ctx.fillStyle = art.glow
   ctx.shadowColor = art.glow
   ctx.shadowBlur = 10 * scale
+  const r = art.starSize / 100
   for (let i = 1; i <= art.particles; i++) {
-    const x = w * (Math.sin(17 * i) * 0.47 + 0.5),
-      y = h * ((i * 13.8131) % 1)
+    const x = w * (Math.sin(17 * i + art.seed - 1) * 0.47 + 0.5),
+      y = h * ((i * (13.8131 + (art.seed - 1) * 0.0473)) % 1)
     ctx.globalAlpha = 0.3 + (i % 7) / 12
     ctx.beginPath()
-    ctx.arc(x, y, 0.85 + (i % 5) * 0.46, 0, 2 * Math.PI)
+    ctx.arc(x, y, (0.85 + (i % 5) * 0.46) * r, 0, 2 * Math.PI)
     ctx.fill()
     if (i % 6 === 0) {
-      ctx.fillRect(x - 9, y - 0.65, 18, 1.3)
-      ctx.fillRect(x - 0.65, y - 9, 1.3, 18)
+      ctx.fillRect(x - 9 * r, y - 0.65 * r, 18 * r, 1.3 * r)
+      ctx.fillRect(x - 0.65 * r, y - 9 * r, 1.3 * r, 18 * r)
     }
   }
   ctx.restore()
@@ -180,12 +202,20 @@ function drawLayer(
 ): [number, number] {
   const n = layer.size
   ctx.globalAlpha = layer.opacity / 100
-  const theta = (layer.gradientAngle * Math.PI) / 180
-  const distance = (Math.abs(Math.cos(theta)) + Math.abs(Math.sin(theta))) * n / 2
-  const gradient = ctx.createLinearGradient(-Math.cos(theta) * distance, -Math.sin(theta) * distance, Math.cos(theta) * distance, Math.sin(theta) * distance)
-  gradient.addColorStop(0, layer.ink)
-  gradient.addColorStop(1, layer.end)
-  ctx.fillStyle = layer.hasGradient ? gradient : layer.ink
+  ctx.fillStyle = layer.ink
+  if (layer.fill !== 'solid') {
+    const theta = (layer.gradientAngle * Math.PI) / 180
+    const c = Math.cos(theta),
+      s = Math.sin(theta)
+    const distance = ((Math.abs(c) + Math.abs(s)) * n) / 2
+    const gradient =
+      layer.fill === 'radial'
+        ? ctx.createRadialGradient(0, 0, 0, 0, 0, n / 2)
+        : ctx.createLinearGradient(-c * distance, -s * distance, c * distance, s * distance)
+    gradient.addColorStop(0, layer.ink)
+    gradient.addColorStop(1, layer.end)
+    ctx.fillStyle = gradient
+  }
   ctx.shadowColor = layer.glowColor
   ctx.shadowBlur = (layer.glow * ctx.canvas.width) / 1600
   ctx.strokeStyle = layer.edge
@@ -193,8 +223,7 @@ function drawLayer(
   if (layer.kind === '文字') {
     ctx.font = `${layer.italic ? 'italic ' : ''}${String(layer.weight * 100)} ${String(n)}px ${fontName(layer.font)}`
     ctx.letterSpacing = String(layer.spacing) + 'px'
-    ctx.textAlign =
-      layer.align === 'left' ? 'left' : layer.align === 'right' ? 'right' : 'center'
+    ctx.textAlign = layer.align === 'left' ? 'left' : layer.align === 'right' ? 'right' : 'center'
     ctx.textBaseline = 'middle'
     const lines = layer.text.split('\n')
     let width = n
@@ -219,11 +248,21 @@ function drawLayer(
     grad.addColorStop(0, layer.ink)
     grad.addColorStop(1, layer.ink + '00')
     ctx.fillStyle = grad
-    ctx.globalCompositeOperation = 'screen'
   }
   ctx.beginPath()
-  if (layer.kind === '方块') ctx.roundRect(-n / 2, -n / 2, n, n, n / 9)
-  else ctx.arc(0, 0, n / 2, 0, Math.PI * 2)
+  if (layer.kind === '方块') ctx.roundRect(-n / 2, -n / 2, n, n, (n * layer.corner) / 100)
+  else if (layer.kind === '星形' || layer.kind === '三角形' || layer.kind === '菱形') {
+    const count = layer.kind === '星形' ? layer.points * 2 : layer.kind === '菱形' ? 4 : 3
+    for (let i = 0; i < count; i++) {
+      const radius = n * (layer.kind === '星形' && i % 2 ? 0.23 : 0.5)
+      const theta = (2 * i * Math.PI) / count - Math.PI / 2
+      const x = Math.cos(theta) * radius
+      const y = Math.sin(theta) * radius
+      if (!i) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    }
+    ctx.closePath()
+  } else ctx.arc(0, 0, n / 2, 0, Math.PI * 2)
   ctx.fill()
   if (layer.stroke) ctx.stroke()
   return [n, n]
@@ -253,9 +292,10 @@ export function draw(
     ctx.globalCompositeOperation = compositeMode(layer.blend)
     ctx.translate((w * layer.x) / 100, (h * layer.y) / 100)
     ctx.rotate((layer.angle * Math.PI) / 180)
-    ctx.scale(layer.flipX ? -1 : 1, layer.flipY ? -1 : 1)
+    ctx.scale(layer.flipX ? -1 : 1, ((layer.flipY ? -1 : 1) * layer.stretch) / 100)
     const [lw, lh] = drawLayer(ctx, layer, images[layer.file])
-    hits.unshift({ index: i, matrix: ctx.getTransform().inverse(), width: lw, height: lh })
+    if (!layer.locked)
+      hits.unshift({ index: i, matrix: ctx.getTransform().inverse(), width: lw, height: lh })
     ctx.restore()
     if (i === selected && !isFinal) {
       ctx.save()
@@ -264,7 +304,8 @@ export function draw(
       ctx.lineWidth = 2
       ctx.strokeStyle = '#ffffffca'
       ctx.setLineDash([10, 6])
-      ctx.strokeRect(-lw / 2 - 10, -lh / 2 - 10, lw + 20, lh + 20)
+      const boxHeight = (lh * layer.stretch) / 100
+      ctx.strokeRect(-lw / 2 - 10, -boxHeight / 2 - 10, lw + 20, boxHeight + 20)
       ctx.restore()
     }
   }
