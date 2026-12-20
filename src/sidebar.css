@@ -1,0 +1,1642 @@
+/* 鲸屿壁纸 · 工作区右侧栏 */
+:host(.wg-embedded) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.wg-shell[open] {
+  position: relative !important;
+  inset: auto !important;
+  display: flex;
+  flex: 1 1 auto;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #071321 !important;
+  box-shadow: none !important;
+  container-type: inline-size;
+  flex-direction: column;
+  color: var(--wg-ink);
+  font-family:
+    'Segoe UI Variable', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+}
+.wg-shell .panel {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(95% 35% at 0% 0%, rgba(66, 139, 207, 0.17), transparent 65%),
+    radial-gradient(70% 40% at 100% 0%, rgba(89, 95, 170, 0.11), transparent 65%),
+    linear-gradient(180deg, #0a182a 0%, #071321 40%, #06101d 100%);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.wg-shell .topbar {
+  position: relative;
+  z-index: 8;
+  display: flex;
+  flex: none;
+  height: 56px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 14px;
+  border-bottom: 1px solid var(--wg-line);
+  background: rgba(7, 17, 31, 0.7);
+  backdrop-filter: blur(18px);
+}
+.wg-shell .identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+}
+.wg-shell .topbar .logo.brand {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 9px;
+  object-fit: cover;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(84, 168, 224, 0.18);
+}
+.wg-shell .identity-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+.wg-shell .identity-text h1 {
+  margin: 0;
+  color: #f4f9ff;
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+}
+.wg-shell .identity-kicker {
+  color: var(--wg-faint);
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+.wg-shell .topbar .round {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: inset 0 0 0 1px var(--wg-line);
+  color: var(--wg-muted);
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.wg-shell .topbar .round:hover {
+  background: var(--wg-accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(155, 217, 255, 0.3);
+  color: #fff;
+}
+.wg-shell .topbar .round svg {
+  width: 16px;
+  height: 16px;
+}
+.wg-shell .workspace {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 12px 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(122, 147, 191, 0.45) transparent;
+}
+.wg-shell .workspace::-webkit-scrollbar {
+  width: 6px;
+}
+.wg-shell .workspace::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgba(130, 160, 205, 0.3);
+}
+.wg-shell .current-panel {
+  display: flex;
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  overflow: visible;
+  border: 1px solid var(--wg-line);
+  border-radius: 16px;
+  background:
+    radial-gradient(100% 80% at 100% 0%, rgba(84, 157, 221, 0.09), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.058), rgba(255, 255, 255, 0.025));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 8px 24px rgba(0, 8, 20, 0.1);
+}
+.wg-shell .current-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 22px;
+}
+.wg-shell .current-head .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #c7d9ee;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.12em;
+}
+.wg-shell .current-head .mode {
+  font-size: 11px;
+  font-weight: 500;
+  color: #d9eafb;
+}
+.wg-shell .stage {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: clamp(150px, 28cqw, 232px);
+  aspect-ratio: auto;
+  overflow: hidden;
+  border: 1px solid var(--wg-line-strong);
+  border-radius: 13px;
+  background: #101c30;
+  box-shadow: 0 8px 22px rgba(3, 12, 27, 0.32);
+  isolation: isolate;
+}
+.wg-shell .stage-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  display: inline-flex;
+  height: 24px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 7px;
+  background: rgba(4, 12, 25, 0.5);
+  backdrop-filter: blur(10px);
+  color: #edf7ff;
+  font-size: 10.5px;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+.wg-shell .stage-tag svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0.85;
+}
+.wg-shell .stage-shade {
+  background:
+    linear-gradient(0deg, rgba(3, 11, 25, 0.5), transparent 52%),
+    linear-gradient(90deg, rgba(3, 11, 25, 0.24), transparent 56%);
+}
+.wg-shell .stage .wg-stars {
+  opacity: 0.6;
+}
+.wg-shell .current-meta {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.wg-shell .current-meta h2 {
+  margin: 0;
+  overflow: hidden;
+  color: #f5faff;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg-shell .current-meta .description {
+  margin: 0;
+  overflow: hidden;
+  color: var(--wg-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg-shell .preset-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(95, 182, 240, 0.07);
+  box-shadow: inset 0 0 0 1px var(--wg-line);
+  color: var(--wg-muted);
+  font-size: 11px;
+}
+.wg-shell .actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.wg-shell .action {
+  grid-column: auto;
+  height: 32px;
+  min-width: 0;
+  gap: 4px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.042);
+  box-shadow: inset 0 0 0 1px var(--wg-line);
+  color: #d8e8fb;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.wg-shell .action.wide {
+  grid-column: auto;
+}
+.wg-shell .action svg {
+  width: 13px;
+  height: 13px;
+}
+.wg-shell .action span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wg-shell .settings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 9px;
+  border-top: 1px solid var(--wg-line);
+}
+.wg-shell .setting-row {
+  display: flex;
+  min-height: 26px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wg-shell .toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #e0edfc;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.wg-shell .toggle i {
+  display: flex;
+  width: 32px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  padding: 2px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 0.18s ease;
+}
+.wg-shell .toggle i:before {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f4f9ff;
+  box-shadow: 0 1px 3px rgba(2, 8, 20, 0.4);
+  content: '';
+  transition: transform 0.16s ease;
+}
+.wg-shell .toggle input:checked + i {
+  background: var(--wg-accent);
+}
+.wg-shell .toggle input:checked + i:before {
+  background: var(--wg-accent-ink);
+  transform: translateX(14px);
+}
+.wg-shell .scope {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--wg-line);
+  border-radius: 8px;
+  background: var(--wg-well);
+}
+.wg-shell .scope button {
+  height: 23px;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: var(--wg-muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.wg-shell .scope [aria-pressed='true'] {
+  background: var(--wg-accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(155, 217, 255, 0.26);
+  color: #eefaff;
+}
+.wg-shell .range {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+  color: var(--wg-muted);
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wg-shell .range input {
+  width: 100%;
+  min-width: 0;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--wg-accent);
+  cursor: pointer;
+}
+.wg-shell .range output {
+  color: #d7e7fa;
+  font-size: 11px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.wg-shell .rotation-row {
+  margin-top: 1px;
+}
+.wg-shell .rotation {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--wg-muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.wg-shell .rotation svg {
+  width: 13px;
+  height: 13px;
+}
+.wg-shell .rotation select {
+  height: 26px;
+  min-width: 66px;
+  padding: 0 6px;
+  border: 1px solid var(--wg-line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--wg-ink);
+  font-size: 11px;
+  cursor: pointer;
+}
+.wg-shell #reset {
+  display: inline-flex;
+  height: 26px;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: 7px;
+  color: var(--wg-accent);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.wg-shell #reset:hover {
+  background: var(--wg-accent-soft);
+}
+.wg-shell .library {
+  display: flex;
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 9px;
+}
+.wg-shell .library-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wg-shell .library-search {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--wg-line);
+  border-radius: 10px;
+  background: var(--wg-well);
+  color: var(--wg-muted);
+}
+.wg-shell .library-search:focus-within {
+  border-color: var(--wg-accent-line, var(--wg-accent));
+}
+.wg-shell .library-search svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.wg-shell .library-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--wg-ink);
+  font-size: 12.5px;
+  cursor: text;
+}
+.wg-shell .library-search input::placeholder {
+  color: var(--wg-muted);
+}
+.wg-shell .density {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+.wg-shell .density button {
+  width: 30px;
+  height: 32px;
+  border-radius: 9px;
+}
+.wg-shell .density button svg {
+  width: 15px;
+  height: 15px;
+}
+.wg-shell .bar {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  align-self: stretch;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  overflow-x: auto;
+  border: 1px solid var(--wg-line);
+  border-radius: 11px;
+  background: rgba(3, 10, 20, 0.3);
+  scrollbar-width: none;
+}
+.wg-shell .bar::-webkit-scrollbar {
+  display: none;
+}
+.wg-shell .bar button {
+  display: inline-flex;
+  flex: 1 1 auto;
+  height: 30px;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 6px;
+  border-radius: 8px;
+  color: var(--wg-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.wg-shell .bar button small {
+  display: inline-grid;
+  min-width: 16px;
+  height: 16px;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--wg-faint);
+  font-size: 9.5px;
+  line-height: 1;
+}
+.wg-shell .bar button:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--wg-ink);
+}
+.wg-shell .bar [aria-pressed='true'] {
+  background: var(--wg-accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(155, 217, 255, 0.3);
+  color: #f2fbff;
+}
+.wg-shell .bar [aria-pressed='true'] small {
+  background: rgba(155, 217, 255, 0.2);
+  color: #d6efff;
+}
+.wg-shell .scroll {
+  flex: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+.wg-shell .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(145px, 100%), 1fr));
+  gap: 9px;
+  align-content: start;
+}
+.wg-shell .grid.dense {
+  grid-template-columns: repeat(auto-fill, minmax(min(108px, 100%), 1fr));
+  gap: 7px;
+}
+.wg-shell article {
+  position: relative;
+  aspect-ratio: 16 / 10;
+}
+.wg-shell .choose,
+.wg-shell .choose img,
+.wg-shell .choose:after {
+  border-radius: 11px;
+}
+.wg-shell .choose {
+  box-shadow: 0 3px 12px rgba(4, 15, 32, 0.28);
+}
+.wg-shell .choose:after {
+  background: linear-gradient(0deg, rgba(2, 9, 22, 0.88), rgba(2, 9, 22, 0.3) 42%, transparent 70%);
+}
+.wg-shell .name {
+  right: 8px;
+  bottom: 21px;
+  left: 8px;
+  font-size: 12px;
+  font-weight: 550;
+}
+.wg-shell .dimensions {
+  bottom: 8px;
+  left: 8px;
+  font-size: 9.5px;
+}
+.wg-shell .choose[aria-pressed='true'] .name {
+  right: 30px;
+}
+.wg-shell .tick {
+  right: 6px;
+  bottom: 6px;
+  width: 18px;
+  height: 18px;
+}
+.wg-shell .tick svg {
+  width: 12px;
+  height: 12px;
+}
+.wg-shell .video {
+  top: 6px;
+  left: 6px;
+  width: 22px;
+  height: 22px;
+}
+.wg-shell .video svg {
+  width: 11px;
+  height: 11px;
+}
+.wg-shell article .round {
+  top: 6px;
+  right: 6px;
+  width: 25px;
+  height: 25px;
+}
+.wg-shell article .round svg {
+  width: 14px;
+  height: 14px;
+}
+.wg-shell article .delete {
+  right: 35px;
+}
+.wg-shell .install {
+  top: 6px;
+  right: 35px;
+  height: 24px;
+  padding: 0 7px;
+  font-size: 10px;
+}
+.wg-shell .grid.dense .dimensions {
+  display: none;
+}
+.wg-shell .grid.dense .name {
+  bottom: 7px;
+  font-size: 11px;
+}
+.wg-shell .empty:not(:empty) {
+  margin-top: 2px;
+  padding: 30px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.wg-shell .off .stage {
+  filter: saturate(0.62) brightness(0.76);
+}
+.wg-shell [role='status']:not(:empty) {
+  bottom: 64px;
+  max-width: calc(100% - 24px);
+  padding: 8px 13px 8px 9px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.wg-shell .notice-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* 右侧栏内的应用工作台、画面调整等子页面 */
+.wg-shell.embedded.designing:not(.peeking) .lab {
+  display: flex !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0;
+  padding: 0 14px 14px !important;
+  overflow: auto;
+  flex-direction: column;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #071321 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.wg-shell.embedded.designing:not(.peeking) .lab.theme-workspace {
+  padding: 0 !important;
+  overflow: hidden;
+  background:
+    radial-gradient(95% 35% at 0% 0%, rgba(66, 139, 207, 0.15), transparent 65%),
+    linear-gradient(180deg, #0a182a 0%, #071321 42%, #06101d 100%) !important;
+}
+.wg-shell .lab header {
+  height: 58px;
+  margin-bottom: 10px;
+}
+.wg-shell .lab .logo.brand {
+  width: 52px;
+  height: 34px;
+  border-radius: 9px;
+}
+.wg-shell .lab h1 {
+  font-size: 16px;
+}
+.wg-shell .lab .columns {
+  gap: 12px;
+}
+.wg-shell .lab .sample,
+.wg-shell .lab .board,
+.wg-shell .lab .frame-board {
+  min-height: 160px;
+  margin-bottom: 8px;
+}
+
+@container (max-width: 760px) {
+  .wg-shell .lab .columns {
+    display: block;
+    overflow: visible;
+  }
+  .wg-shell .lab .desk,
+  .wg-shell .lab .inspector {
+    overflow: visible;
+  }
+  .wg-shell .lab .inspector {
+    margin-top: 12px;
+  }
+  .wg-shell .lab .sample,
+  .wg-shell .lab .board,
+  .wg-shell .lab .frame-board {
+    height: 220px;
+  }
+  .wg-shell .lab .studio-layout {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: auto;
+  }
+  .wg-shell .lab .studio-tools,
+  .wg-shell .lab .studio-controls {
+    max-height: 240px;
+  }
+  .wg-shell .lab .sources {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .wg-shell .lab .sources button {
+    padding: 11px;
+    font-size: 12.5px;
+  }
+}
+@container (max-width: 360px) {
+  .wg-shell .create-label,
+  .wg-shell .identity-kicker {
+    display: none;
+  }
+  .wg-shell #create {
+    width: 32px;
+    padding: 0;
+  }
+  .wg-shell .workspace {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+  .wg-shell .current-panel {
+    padding: 10px;
+  }
+}
+
+/* ===== 设计稿 v2：全窗口背景视频、标题栏/应用栏、两栏壁纸库 ===== */
+.wg-shell > .wg-window-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.wg-shell::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(4, 13, 26, 0.6) 0%, rgba(4, 14, 28, 0.32) 26%, rgba(4, 13, 26, 0.58) 100%),
+    linear-gradient(90deg, rgba(4, 12, 24, 0.44) 0%, rgba(4, 12, 24, 0.14) 48%, rgba(4, 12, 24, 0.28) 100%);
+  backdrop-filter: blur(1.4px) saturate(0.93);
+  content: '';
+  pointer-events: none;
+}
+.wg-shell > .panel,
+.wg-shell > .lab {
+  z-index: 2;
+}
+.wg-shell .panel {
+  position: relative;
+  background: transparent;
+  backdrop-filter: none;
+}
+.wg-shell > .lab {
+  position: relative;
+}
+.wg-shell .panel > header.topbar {
+  display: flex;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 14px;
+  border-bottom: 1px solid rgba(176, 212, 255, 0.12);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 58%), rgba(8, 20, 35, 0.7);
+  backdrop-filter: blur(18px) saturate(1.08);
+}
+.wg-shell .topbar .logo.brand {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 5px;
+  object-fit: cover;
+  background: #fff;
+  box-shadow: none;
+}
+.wg-shell .topbar .identity {
+  gap: 8px;
+}
+.wg-shell .topbar .identity-text {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+.wg-shell .topbar .identity-text h1 {
+  color: #dcecff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.wg-shell .topbar .identity-kicker {
+  margin-left: 2px;
+  color: rgba(190, 211, 238, 0.5);
+  font-size: 10px;
+  letter-spacing: 0.13em;
+}
+.wg-shell .topbar .round {
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #b6cbe5;
+}
+.wg-shell .panel > header.appbar {
+  display: flex;
+  height: 64px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 20px;
+}
+.wg-shell .appbar-title {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 12px;
+}
+.wg-shell .appbar-title h1 {
+  margin: 0;
+  color: #f4faff;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.wg-shell .appbar-title p {
+  margin: 0;
+  overflow: hidden;
+  color: #8ca2bf;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg-shell .appbar-title p b {
+  color: #bfd7f0;
+  font-weight: 500;
+}
+.wg-shell .appbar-title p span {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 7px 2px;
+  border-radius: 50%;
+  background: #6a85a5;
+  vertical-align: middle;
+}
+.wg-shell .appbar-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.wg-shell .appbar-actions .primary {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #b9e5ff 0%, #98d5fc 100%);
+  box-shadow:
+    0 8px 20px rgba(77, 164, 224, 0.23),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  color: #0a2237;
+  font-size: 12px;
+  font-weight: 650;
+}
+.wg-shell .appbar-actions .primary:hover {
+  filter: brightness(1.05);
+}
+.wg-shell .appbar-actions .primary svg {
+  width: 15px;
+  height: 15px;
+}
+.wg-shell .appbar-actions .round,
+.wg-shell .appbar-actions .menu > summary {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  gap: 0;
+  padding: 0;
+  border: 1px solid rgba(176, 212, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: none;
+  color: #b6cbe5;
+}
+.wg-shell .appbar-actions .round:hover,
+.wg-shell .appbar-actions .menu > summary:hover {
+  border-color: rgba(160, 217, 255, 0.3);
+  background: rgba(155, 217, 255, 0.13);
+  color: #eefaff;
+}
+.wg-shell .appbar-actions .round svg,
+.wg-shell .appbar-actions .menu > summary svg {
+  width: 17px;
+  height: 17px;
+}
+.wg-shell .appbar .menu-panel {
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(320px, 86cqw);
+}
+.wg-shell.designing .appbar,
+.wg-shell.designing .topbar {
+  display: none !important;
+}
+
+/* 左栏：当前壁纸卡片 */
+.wg-shell .current-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0;
+  padding: 14px;
+  border: 1px solid rgba(198, 226, 255, 0.18);
+  border-radius: 22px;
+  background:
+    radial-gradient(90% 46% at 100% 0%, rgba(98, 168, 231, 0.12), transparent 64%),
+    linear-gradient(180deg, rgba(17, 39, 63, 0.68) 0%, rgba(7, 21, 38, 0.86) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 24px 56px rgba(0, 6, 18, 0.36),
+    0 0 42px rgba(48, 125, 190, 0.09);
+  backdrop-filter: blur(20px) saturate(1.1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(130, 161, 205, 0.34) transparent;
+}
+.wg-shell .current-panel,
+.wg-shell .library {
+  flex: none;
+}
+.wg-shell .current-head {
+  flex: none;
+  min-height: 20px;
+  margin: 0;
+}
+.wg-shell .current-head .eyebrow {
+  color: #d6e7fa;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+.wg-shell .current-head .mode {
+  font-size: 11px;
+}
+.wg-shell .stage {
+  flex: none;
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid rgba(213, 235, 255, 0.22);
+  border-radius: 18px;
+  background: #0c1e34;
+  box-shadow:
+    0 20px 40px rgba(12, 63, 112, 0.4),
+    0 10px 24px rgba(0, 5, 17, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.wg-shell .stage-shade {
+  background: linear-gradient(
+    180deg,
+    rgba(3, 11, 24, 0.3) 0%,
+    transparent 26%,
+    transparent 78%,
+    rgba(2, 8, 19, 0.34) 100%
+  );
+}
+.wg-shell .stage-tag {
+  top: 10px;
+  left: 10px;
+  height: 24px;
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(3, 13, 28, 0.52);
+  color: #eaf5ff;
+  font-size: 11px;
+}
+.wg-shell .stage-res {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: inline-flex;
+  height: 24px;
+  align-items: center;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 7px;
+  background: rgba(3, 13, 28, 0.52);
+  backdrop-filter: blur(9px);
+  color: #cfeaff;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+.wg-shell .current-meta {
+  display: flex;
+  flex: none;
+  min-width: 0;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+.wg-shell .current-meta-copy {
+  min-width: 0;
+}
+.wg-shell .current-meta h2 {
+  color: #f6fbff;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+.wg-shell .current-meta .description {
+  margin: 4px 0 0;
+  color: #90a7c3;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.wg-shell .now-fav {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(176, 212, 255, 0.14);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: none;
+  color: #bfd5ed;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+.wg-shell .now-fav svg {
+  width: 15px;
+  height: 15px;
+  fill: transparent;
+}
+.wg-shell .now-fav:hover {
+  border-color: rgba(155, 217, 255, 0.3);
+  background: rgba(155, 217, 255, 0.13);
+  color: #f2fbff;
+}
+.wg-shell .now-fav[aria-pressed='true'] {
+  border-color: rgba(255, 192, 212, 0.28);
+  background: rgba(255, 190, 212, 0.1);
+  color: #ffd1dc;
+}
+.wg-shell .now-fav[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.wg-shell .actions {
+  display: flex;
+  flex: none;
+  grid-template-columns: none;
+  gap: 0;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(176, 212, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(2, 10, 21, 0.34);
+}
+.wg-shell .action {
+  display: inline-flex;
+  flex: 1 1 0;
+  height: 36px;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #b7cde6;
+  font-size: 12px;
+}
+.wg-shell .action + .action {
+  border-left: 1px solid rgba(176, 212, 255, 0.09);
+}
+.wg-shell .action:hover {
+  background: rgba(155, 217, 255, 0.11);
+  color: #f3fbff;
+}
+.wg-shell .action svg {
+  width: 13px;
+  height: 13px;
+}
+.wg-shell .settings {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px 9px;
+  border: 1px solid rgba(176, 212, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(3, 12, 24, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+.wg-shell .display-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wg-shell .display-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #c6daef;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+.wg-shell .display-title svg {
+  width: 13px;
+  height: 13px;
+  color: #8dccf2;
+}
+.wg-shell #reset {
+  display: inline-flex;
+  height: auto;
+  align-items: center;
+  padding: 4px 2px;
+  background: transparent;
+  color: #99d8ff;
+  font-size: 12px;
+}
+.wg-shell .settings .setting-row {
+  gap: 10px;
+}
+.wg-shell .slider-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.wg-shell .range {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+  align-items: stretch;
+  color: #97aec9;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wg-shell .range > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wg-shell .range input {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  accent-color: #94d6ff;
+  cursor: pointer;
+}
+.wg-shell .range output {
+  color: #d2e5fa;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.wg-shell .settings .rotation-row {
+  margin-top: 0;
+}
+.wg-shell .rotation-row .rotation {
+  gap: 5px;
+  font-size: 12px;
+}
+.wg-shell .privacy-note {
+  display: inline-flex;
+  flex: none;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding: 5px 9px 5px 8px;
+  border: 1px solid rgba(176, 212, 255, 0.08);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.032);
+  color: #7f97b5;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.wg-shell .privacy-note svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+/* 右栏：壁纸库，对齐设计稿的搜索、下划线分类与卡片 */
+.wg-shell .library {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.wg-shell .library-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+.wg-shell .library-search {
+  flex: 1 1 auto;
+  height: 40px;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid rgba(176, 212, 255, 0.13);
+  border-radius: 12px;
+  background: rgba(3, 11, 22, 0.42);
+}
+.wg-shell .library-search svg {
+  width: 16px;
+  height: 16px;
+}
+.wg-shell .library-search input {
+  font-size: 12px;
+}
+.wg-shell .library-search input::placeholder {
+  color: #7c94b2;
+}
+.wg-shell .density {
+  display: flex;
+  gap: 4px;
+}
+.wg-shell .density button {
+  display: grid;
+  width: 38px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(176, 212, 255, 0.11);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: none;
+  color: #7f99b8;
+}
+.wg-shell .density button svg {
+  width: 16px;
+  height: 16px;
+}
+.wg-shell .density button[aria-pressed='true'],
+.wg-shell .density button:hover {
+  border-color: rgba(155, 217, 255, 0.3);
+  background: rgba(145, 213, 255, 0.13);
+  color: #e9f9ff;
+}
+.wg-shell .bar {
+  display: flex;
+  flex: none;
+  width: 100%;
+  height: 43px;
+  align-items: flex-end;
+  gap: 18px;
+  margin-top: 2px;
+  padding: 0;
+  overflow-x: auto;
+  border: 0;
+  border-bottom: 1px solid rgba(176, 212, 255, 0.12);
+  border-radius: 0;
+  background: transparent;
+  scrollbar-width: none;
+}
+.wg-shell .bar button {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 43px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 0 1px;
+  border-radius: 0;
+  background: transparent;
+  color: #8fa8c5;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.wg-shell .bar button:hover {
+  background: transparent;
+  color: #e4f2ff;
+}
+.wg-shell .bar button[aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
+  color: #f4fbff;
+  font-weight: 600;
+}
+.wg-shell .bar button[aria-pressed='true']::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #d5f4ff, #8ed5ff);
+  box-shadow: 0 0 12px rgba(126, 207, 255, 0.45);
+  content: '';
+}
+.wg-shell .bar button small {
+  display: inline-grid;
+  min-width: 17px;
+  height: 17px;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #8fa8c5;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+}
+.wg-shell .bar button[aria-pressed='true'] small {
+  background: rgba(145, 213, 255, 0.13);
+  color: #c8edff;
+}
+.wg-shell .scroll {
+  padding-top: 14px;
+}
+.wg-shell .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(148px, 100%), 1fr));
+  gap: 15px 12px;
+}
+.wg-shell .grid.dense {
+  grid-template-columns: repeat(auto-fill, minmax(min(108px, 100%), 1fr));
+  gap: 12px 10px;
+}
+.wg-shell article {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  aspect-ratio: auto;
+}
+.wg-shell .choose {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: #0c1d31;
+  box-shadow: 0 7px 18px rgba(0, 5, 15, 0.22);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.wg-shell .choose:hover {
+  border-color: rgba(155, 217, 255, 0.34);
+  box-shadow: 0 11px 26px rgba(0, 6, 18, 0.36);
+}
+.wg-shell .choose[aria-pressed='true'] {
+  border-color: #9edcff;
+  box-shadow:
+    0 0 0 1px #9edcff,
+    0 12px 30px rgba(45, 133, 202, 0.26);
+}
+.wg-shell .choose img,
+.wg-shell .choose video,
+.wg-shell .choose:after {
+  border-radius: 0;
+}
+.wg-shell .choose:after {
+  background: linear-gradient(
+    180deg,
+    rgba(3, 11, 23, 0.16) 0%,
+    transparent 35%,
+    rgba(3, 10, 22, 0.66) 100%
+  );
+}
+.wg-shell .name {
+  position: static;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  overflow: hidden;
+  padding: 0 2px;
+  color: #e5f1fe;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg-shell .dimensions {
+  position: static;
+  bottom: auto;
+  left: auto;
+  padding: 0 2px;
+  color: #7e97b5;
+  font-size: 11px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.wg-shell article:has(.choose[aria-pressed='true']) .name {
+  color: #fff;
+}
+.wg-shell .tick {
+  right: 8px;
+  bottom: 8px;
+  width: 20px;
+  height: 20px;
+}
+.wg-shell .video {
+  top: 8px;
+  left: 8px;
+  width: 22px;
+  height: 22px;
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(4, 14, 28, 0.5);
+  backdrop-filter: blur(8px);
+}
+.wg-shell article .round {
+  top: 7px;
+  right: 7px;
+  width: 25px;
+  height: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(4, 14, 28, 0.46);
+  backdrop-filter: blur(8px);
+  box-shadow: none;
+  color: rgba(247, 252, 255, 0.9);
+}
+.wg-shell article .round:hover {
+  background: rgba(7, 24, 45, 0.75);
+  color: #fff;
+}
+.wg-shell article .delete {
+  top: 7px;
+  right: 37px;
+}
+.wg-shell .install {
+  top: 7px;
+  right: 37px;
+}
+.wg-shell .grid.dense .dimensions {
+  display: none;
+}
+.wg-shell .grid.dense .name {
+  bottom: auto;
+  font-size: 11px;
+}
+
+@container (min-width: 980px) {
+  .wg-shell .workspace {
+    display: grid;
+    grid-template-columns: 432px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 20px;
+    padding: 0 20px 20px;
+    overflow: hidden;
+    align-items: stretch;
+  }
+  .wg-shell .current-panel {
+    height: 100%;
+    min-height: 0;
+    align-self: stretch;
+    overflow: auto;
+  }
+  .wg-shell .library {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .wg-shell .library .scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    margin: 0;
+    padding-right: 5px;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(130, 161, 205, 0.34) transparent;
+  }
+}
+
+/* The library window plays a full-size background video. Blurred backdrop layers over that
+   video repaint every frame in Electron and can flicker or leave parts partially painted. Use
+   the translucent surfaces above without backdrop-filter while the library/studio is visible. */
+.wg-shell:not(.designing) .panel,
+.wg-shell:not(.designing) .panel *,
+.wg-shell:not(.designing)::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 下拉选择做成轻量文字控件，不再用明显的边框和底色。 */
+.wg-shell .rotation select {
+  height: 24px;
+  padding: 0 18px 0 5px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393aac5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right 4px center / 11px,
+    transparent;
+  color: #cfe2f7;
+  font-size: 12px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.wg-shell .rotation select:hover {
+  background-color: rgba(155, 217, 255, 0.09);
+  color: #f2fbff;
+}
+.wg-shell .rotation select:focus-visible {
+  border-color: transparent;
+  outline: 2px solid rgba(155, 217, 255, 0.5);
+  outline-offset: 1px;
+}
+
+/* 进入编辑器/制作台时，底层壁纸视频被内容完全覆盖，停止解码并隐藏背景层。 */
+.wg-shell.designing > .wg-window-bg,
+.wg-shell.designing::after {
+  display: none;
+}
+
+/* 独立窗口的壁纸库两栏版式：左侧当前壁纸与显示设置，右侧可滚动的壁纸网格。 */
+@container (min-width: 980px) {
+  .wg-shell .workspace {
+    display: grid;
+    grid-template-columns: minmax(360px, 0.92fr) minmax(0, 1.08fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+    overflow: hidden;
+    align-items: stretch;
+  }
+  .wg-shell .current-panel {
+    height: 100%;
+    min-height: 0;
+    align-self: stretch;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(122, 147, 191, 0.4) transparent;
+  }
+  .wg-shell .stage {
+    height: clamp(170px, 22cqw, 270px);
+  }
+  .wg-shell .library {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .wg-shell .library .scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(122, 147, 191, 0.4) transparent;
+  }
+  .wg-shell .library .scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .wg-shell .library .scroll::-webkit-scrollbar-thumb {
+    border-radius: 99px;
+    background: rgba(130, 160, 205, 0.3);
+  }
+  .wg-shell .grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(148px, 100%), 1fr));
+  }
+  .wg-shell .grid.dense {
+    grid-template-columns: repeat(auto-fill, minmax(min(108px, 100%), 1fr));
+  }
+}

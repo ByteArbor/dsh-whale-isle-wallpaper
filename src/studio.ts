@@ -1,57 +1,27 @@
 import type { Workspace } from './controls'
-import { bindFields, field, fontControls, heading, range } from './controls'
-import { find, button, icon } from './view'
+import { bindFields } from './controls'
+import { find, icon } from './view'
 import type { Art, Layer, Project } from './canvas'
-import { newArt, makeLayer, draw, dimensions, hitTest } from './canvas'
+import { newArt, makeLayer, draw, dimensions, hitTest, photoSize, positionPhoto } from './canvas'
 import { linkedURL, readFile, readProject, updateLibrary } from './library'
 import { inspect, maxBytes } from './media'
+import { StudioFonts } from './studioFonts'
+import {
+  studioLayout,
+  layerIcon,
+  palettes,
+  filters,
+  assets,
+  templates,
+  applyTextStyle,
+  textStyles,
+  letterTitle,
+  basePanel,
+  layerPanel,
+  effectsPanel,
+  motionPanel,
+} from './studioView'
 
-const tools = [
-  ['文字', 'text'],
-  ['图片', 'picture'],
-  ['光晕', 'sun'],
-  ['圆形', 'circle'],
-  ['方块', 'square'],
-  ['星形', 'star'],
-  ['三角形', 'triangle'],
-  ['菱形', 'diamond'],
-] as const
-const palettes = [
-  ['深海', '#122950', '#3a8db7'],
-  ['薄荷', '#006465', '#9ce5c1'],
-  ['落日', '#933655', '#ffc588'],
-  ['暮色', '#182453', '#a875b7'],
-] as const
-const basePanel = `<details class="studio-section" open><summary>背景与颜色</summary><div class="section-body">
- <div class="tools"><button class="soft" id="photo">更换底图</button><button class="soft" id="gradient">纯渐变</button></div>
- <div class="tools studio-presets" aria-label="渐变预设">${palettes.map(([name, from, to]) => `<button style="--palette:${from},${to}" data-palette="${name}">${name}</button>`).join('')}</div>
- <label class="field">渐变方式<select data-key="fill"><option value="linear">线性</option><option value="radial">径向</option><option value="solid">纯色</option></select></label>
- <div class="pair">${field('top', '起色')}${field('bottom', '终色')}</div>${range('angle', '角度', 0, 360, '°')}
- <label class="field studio-check"><input data-key="transparent" type="checkbox">透明底色（保留图片和星光）</label>
- <div class="photoOpts"><h4>底图调整</h4>${range('alpha', '不透明度', 0, 100, '%')}${range('zoom', '缩放', 50, 400, '%')}${range('x', '横向焦点', 0, 100, '%')}${range('y', '纵向焦点', 0, 100, '%')}${range('exposure', '亮度', 10, 200, '%')}${range('saturation', '饱和度', 0, 200, '%')}${range('contrast', '对比度', 0, 200, '%')}${range('hue', '色相', -180, 180, '°')}${range('blur', '柔焦', 0, 60, 'px')}</div></div></details>
-<details class="studio-section"><summary>星光效果</summary><div class="section-body">${field('glow', '星光颜色')}${range('particles', '数量', 0, 500)}${range('starSize', '大小', 20, 300, '%')}${range('seed', '分布', 1, 100)}</div></details>`
-function layerPanel(layer: Layer): string {
-  const isText = layer.kind === '文字'
-  const image = layer.kind === '图片'
-  const shape = !image && !isText && layer.kind !== '光晕'
-  const type = `<textarea maxlength="500" data-key="text" rows="3" aria-label="文字内容" placeholder="输入文字，按回车换行"></textarea>
-    ${fontControls}${range('lineHeight', '行高', 90, 220, '%')}
-    <label class="field">文字对齐<select data-key="align"><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option></select></label>`
-  const fill = `<label class="field">填充<select data-key="fill"><option value="solid">纯色</option><option value="linear">线性渐变</option><option value="radial">径向渐变</option></select></label>
-    <div class="pair">${field('ink', '起色')}${field('end', '终色')}</div>${range('gradientAngle', '渐变角度', 0, 360, '°')}`
-  return `${isText ? type : shape ? fill : image ? '' : field('ink', '光晕颜色')}
-    ${layer.kind === '星形' ? range('points', '角数', 3, 12) : ''}
-    ${layer.kind === '方块' ? range('corner', '圆角', 0, 50, '%') : ''}
-    ${range('size', isText ? '字号' : '尺寸', 8, isText ? 400 : 2200, 'px')}
-    ${isText ? '' : range('stretch', '纵向拉伸', 10, 300, '%')}
-    ${image ? `<div class="pair">${field('flipX', '水平翻转', 'checkbox')}${field('flipY', '垂直翻转', 'checkbox')}</div>` : ''}
-    <h3>位置与旋转</h3>
-    ${range('x', '横坐标', 0, 100, '%')}${range('y', '纵坐标', 0, 100, '%')}${range('angle', '旋转', -180, 180, '°')}
-    <h3>外观</h3>
-    <label class="field">混合模式<select data-key="blend"><option value="source-over">正常</option><option value="multiply">正片叠底</option><option value="screen">滤色</option><option value="overlay">叠加</option><option value="soft-light">柔光</option><option value="difference">差值</option></select></label>
-    ${range('opacity', '不透明度', 0, 100, '%')}${field('glowColor', '发光颜色')}${range('glow', '发光强度', 0, 100, 'px')}
-    ${image ? '' : field('edge', '描边颜色') + range('stroke', '描边宽度', 0, 24, 'px')}`
-}
 function projectData(raw: unknown): raw is Project {
   return (
     !!raw &&
@@ -137,7 +107,7 @@ function pack(art: Art, files: Blob[]): Project {
 }
 async function png(art: Art, images: ImageBitmap[], title: string): Promise<File> {
   const canvas = document.createElement('canvas')
-  draw(canvas, art, images, -1, true)
+  draw(canvas, art, images, true)
   return await new Promise((resolve, reject) => {
     canvas.toBlob((data) => {
       if (data) resolve(new File([data], title + '.png', { type: 'image/png' }))
@@ -147,40 +117,19 @@ async function png(art: Art, images: ImageBitmap[], title: string): Promise<File
 }
 export async function studio(work: Workspace): Promise<void> {
   const { root, item, signal, db, notify } = work
-  root.innerHTML =
-    heading(
-      '壁纸工作台',
-      `<button class="soft" id="export">${icon('download')}导出 PNG</button><button class="primary" id="saveArt">另存并应用</button>`,
-    ) +
-    `
- <div class="studio-layout">
- <aside class="studio-tools">
-  <div class="studio-add"><div class="studio-section-heading">添加图层</div>
-   <div class="studio-add-grid">${tools.map(([name, symbol]) => `<button class="studio-add-button" data-add="${name}">${icon(symbol)}${name}</button>`).join('')}</div>
-  </div>
-  <div class="stack">
-   <div class="studio-section-heading"><span>图层 <span class="studio-count" id="layerCount">0</span></span>
-    <div class="layer-actions">${button('up', 'up', '上移')}${button('down', 'down', '下移')}${button('copy', 'copy', '复制')}${button('cut', 'remove', '删除')}</div>
-   </div>
-   <div id="layers"></div>
-  </div>
-  <div class="studio-alignment">
-   <div class="studio-section-heading">对齐到画布</div>
-   <div class="align-grid">${['左对齐', '水平居中', '右对齐', '顶对齐', '垂直居中', '底对齐'].map((label, i) => `<button data-align="${String(i)}" title="${label}" aria-label="${label}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${i % 3 === 1 ? 'M11 2h2v20h-2zM4 6h16v4H4zM7 14h10v4H7z' : 'M3 2h2v20H3zM7 6h14v4H7zM7 14h9v4H7z'}"/></svg></button>`).join('')}</div>
-   <label class="studio-check"><input data-key="guides" type="checkbox">中心辅助线</label>
-   <label class="studio-check" title="按住 Alt 可临时关闭吸附"><input data-key="snap" type="checkbox">吸附到 5% 网格</label>
-  </div>
- </aside>
- <main class="desk studio-desk">
- <div class="studio-toolbar"><input id="title" type="text" aria-label="作品名称" placeholder="作品名称" maxlength="48"><label class="studio-size-label">画布<select id="format" aria-label="常用画布尺寸"><option value="1920x1080">1920 × 1080 · 16:9</option><option value="2560x1440">2560 × 1440 · 2K</option><option value="3840x2160">3840 × 2160 · 4K</option><option value="3440x1440">3440 × 1440 · 超宽</option><option value="1440x1440">1440 × 1440 · 方形</option><option value="1080x1920">1080 × 1920 · 手机</option><option value="custom">自定义</option></select></label><label class="studio-dimension">宽 <input id="width" type="number" min="500" max="3840" step="1" aria-label="画布宽度"> px</label><span class="studio-size-mark">×</span><label class="studio-dimension">高 <input id="height" type="number" min="500" max="3840" step="1" aria-label="画布高度"> px</label><label class="studio-check studio-lock"><input id="lockRatio" type="checkbox" checked><span>锁定比例</span></label></div>
- <div class="studio-canvas-area"><div class="board"><canvas tabindex="0" aria-label="壁纸画布。点击选择图层，拖动调整位置"></canvas></div><div class="studio-canvas-foot"><span id="canvasSummary"></span><span class="spacer"></span><button class="zoom-control" id="zoomOut" aria-label="缩小画布">−</button><output id="zoomValue">100%</output><button class="zoom-control" id="zoomIn" aria-label="放大画布">＋</button><button class="zoom-control" id="zoomFit">适应画布</button></div></div>
- <div class="studio-status"><span id="hint">拖动图层 · 空格平移 · Alt 自由移动</span><button id="undo" class="soft" title="Ctrl + Z">${icon('undo')}撤销</button><button id="redo" class="soft" title="Ctrl + Shift + Z">${icon('redo')}重做</button></div>
- </main>
- <aside class="studio-controls">
-  <div class="studio-inspector-head">${icon('style')}<strong id="inspectorTitle">画布属性</strong><span class="spacer"></span><button class="studio-add-background" id="base">背景设置</button></div>
-  <div id="props" class="studio-properties"></div>
- </aside>
- </div><input hidden id="bitmap" type="file" accept=".png,.webp,.jpg,.jpeg,.avif,.gif">`
+  root.classList.add('studio-workspace')
+  root.innerHTML = studioLayout
+  const fonts = new StudioFonts(root, signal)
+  const sheet = find(root, '.studio-sheet')
+  const selection = find(root, '.studio-selection')
+  const board = find(root, '.board')
+  const help = find(root, '#studioHelp', HTMLDialogElement)
+  const fontFile = find(root, '#fontFile', HTMLInputElement)
+  const thumbnails: string[] = []
+  let inspector = '样式'
+  let frameId = 0
+  let isPlaying = false
+  const win = root.ownerDocument.defaultView ?? window
   const title = find(root, '#title', HTMLInputElement)
   const format = find(root, '#format', HTMLSelectElement)
   const widthInput = find(root, '#width', HTMLInputElement)
@@ -208,6 +157,8 @@ export async function studio(work: Workspace): Promise<void> {
   signal.addEventListener(
     'abort',
     () => {
+      root.classList.remove('studio-workspace')
+      win.cancelAnimationFrame(frameId)
       images.forEach((img) => {
         img.close()
       })
@@ -221,6 +172,20 @@ export async function studio(work: Workspace): Promise<void> {
       img.close()
       signal.throwIfAborted()
     }
+    const thumb = document.createElement('canvas')
+    thumb.width = 88
+    thumb.height = 60
+    const scale = Math.max(88 / img.width, 60 / img.height)
+    thumb
+      .getContext('2d')
+      ?.drawImage(
+        img,
+        (88 - img.width * scale) / 2,
+        (60 - img.height * scale) / 2,
+        img.width * scale,
+        img.height * scale,
+      )
+    thumbnails.push(thumb.toDataURL('image/webp'))
     images.push(img)
     return files.push(file) - 1
   }
@@ -231,10 +196,25 @@ export async function studio(work: Workspace): Promise<void> {
       const project = await readProject(db, item.id)
       if (!projectData(project)) throw new Error('工程缺失')
       for (const file of project.files) await addImage(file)
+      if (project.fonts instanceof Map)
+        for (const [name, file] of project.fonts) {
+          try {
+            await fonts.load(name, file)
+          } catch {
+            if (!signal.aborted) notify('部分字体载入失败，已使用系统回退字体', 'info')
+          }
+        }
       art = {
         ...newArt(),
         ...project.art,
         layers: project.art.layers.map((layer) => ({ ...makeLayer(layer.kind, layer.file), ...layer })),
+      }
+      // Older projects stored a focal point in the photo's unused margins.
+      const photo = images[art.photo]
+      if (photo && !Object.hasOwn(project.art, 'panX') && 'x' in art && 'y' in art) {
+        const [width, height] = photoSize(art, photo)
+        art.panX = ((100 - width) * (Number(art.x) - 50)) / 100
+        art.panY = ((100 - height) * (Number(art.y) - 50)) / 100
       }
       title.value = item.name + ' · 副本'
       selected = art.layers.length - 1
@@ -242,6 +222,12 @@ export async function studio(work: Workspace): Promise<void> {
       const source = item.source ?? linkedURL(item.linked)
       const photo = source ? await (await fetch(source, { signal })).blob() : await readFile(db, item.id)
       art.photo = await addImage(photo)
+      if (item.id === 'deepseek') {
+        art.zoom = 112
+        art.panX = 5
+        art.particles = 0
+        selected = art.layers.push(letterTitle()) - 1
+      }
     } else {
       notify('正在读取视频首帧…', 'info')
       const source = item.source ?? linkedURL(item.linked)
@@ -255,15 +241,64 @@ export async function studio(work: Workspace): Promise<void> {
     root.inert = false
   }
   if (signal.aborted) return
+
   before = structuredClone(art)
-  function paint(): void {
-    hits = draw(canvas, art, images, selected)
-    canvas.style.transform = `translate(${String(canvasPanX)}px, ${String(canvasPanY)}px) scale(${String(canvasZoom / 100)})`
+  const initial = JSON.stringify(art)
+  const initialName = title.value
+  function updateState(): void {
+    const hasChanges = title.value !== initialName || JSON.stringify(art) !== initial
+    const state = find(root, '#studioState')
+    state.textContent = hasChanges ? '未保存' : item.project ? '已载入' : '新作品'
+    state.classList.toggle('is-dirty', hasChanges)
+  }
+  title.oninput = updateState
+  function updateView(): void {
+    sheet.style.transform = `translate(${String(canvasPanX)}px, ${String(canvasPanY)}px) scale(${String(canvasZoom / 100)})`
     zoomValue.value = String(canvasZoom) + '%'
+    btn('zoomIn').disabled = canvasZoom >= 300
+    btn('zoomOut').disabled = canvasZoom <= 25
+  }
+  function showSelection(): void {
+    const hit = hits.find((h) => h.index === selected)
+    const layer = art.layers[selected]
+    selection.hidden = !hit || !layer || layer.locked || isPlaying
+    if (!hit || !layer || selection.hidden) return
+    const matrix = hit.matrix.inverse()
+    selection.style.left = String(layer.x) + '%'
+    selection.style.top = String(layer.y) + '%'
+    selection.style.width = `calc(${String((100 * hit.width * Math.hypot(matrix.a, matrix.b)) / canvas.width)}% + 12px)`
+    selection.style.height = `calc(${String((100 * hit.height * Math.hypot(matrix.c, matrix.d)) / canvas.height)}% + 8px)`
+    selection.style.transform = `translate(-50%, -50%) rotate(${String(layer.angle)}deg)`
+  }
+  function availableMotion(): string {
+    if (art.motion === '闪烁' || (art.motion === '推进' && art.photo >= 0)) return art.motion
+    if (art.layers.some((layer) => !layer.hidden)) return art.motion === '推进' ? '漂浮' : art.motion
+    return art.photo >= 0 ? '推进' : '闪烁'
+  }
+  function paint(): void {
+    const phase = isPlaying ? (win.performance.now() * Math.PI * 2) / (art.duration * 1000) : undefined
+    hits = draw(canvas, isPlaying ? { ...art, motion: availableMotion() } : art, images, false, phase)
+    showSelection()
     canvasSummary.textContent =
       art.size.split('x').join(' × ') + ' px' + (art.transparent ? ' · 透明 PNG' : '')
     btn('undo').disabled = !past.length
     btn('redo').disabled = !future.length
+  }
+  function preview(play: boolean): void {
+    win.cancelAnimationFrame(frameId)
+    isPlaying = play
+    if (play) canvas.focus({ preventScroll: true })
+    btn('previewMotion').innerHTML = play ? icon('pause') + '停止预览' : icon('play') + '预览动效'
+    btn('previewMotion').setAttribute('aria-pressed', String(play))
+    const tick = (): void => {
+      if (signal.aborted) return
+      if (!root.hidden && root.isConnected && root.clientWidth) paint()
+      if (isPlaying) frameId = win.requestAnimationFrame(tick)
+    }
+    tick()
+  }
+  btn('previewMotion').onclick = () => {
+    preview(!isPlaying)
   }
   function commit(): void {
     if (JSON.stringify(art) === JSON.stringify(before)) return
@@ -271,6 +306,7 @@ export async function studio(work: Workspace): Promise<void> {
     if (past.length > 60) past.shift()
     future.length = 0
     before = structuredClone(art)
+    updateState()
     paint()
   }
   function history(from: Art[], to: Art[]): void {
@@ -281,113 +317,315 @@ export async function studio(work: Workspace): Promise<void> {
     art = previous
     before = structuredClone(art)
     selected = Math.min(selected, art.layers.length - 1)
+    if (selected < 0 && inspector === '元素') inspector = '样式'
+    updateState()
+    display()
+  }
+
+  function select(index: number): void {
+    selected = index
+    inspector = selected < 0 ? '样式' : '元素'
+    props.scrollTop = 0
     display()
   }
   function refreshNames(): void {
     const list = find(root, '#layers')
+    const scroll = list.scrollTop
     list.replaceChildren()
-    find(root, '#layerCount').textContent = String(art.layers.length)
+    find(root, '#layerCount').textContent = String(art.layers.length + 1)
     for (let i = art.layers.length - 1; i >= -1; i--) {
       const layer = art.layers[i]
       const row = document.createElement('div')
       const choose = document.createElement('button')
+      const isHidden = layer ? layer.hidden : art.hideBase
+      const isLocked = layer ? layer.locked : art.lockBase
       choose.className = 'studio-layer-name'
-      const symbol = tools.find(([name]) => name === layer?.kind)?.[1] ?? 'layers'
-      choose.innerHTML = `<span class="studio-layer-icon">${icon(symbol)}</span>`
+      choose.classList.toggle('is-hidden', isHidden)
       choose.setAttribute('aria-pressed', String(selected === i))
-      const label = document.createElement('span')
-      label.className = 'studio-layer-label'
-      label.textContent = layer
+      choose.innerHTML =
+        '<span class="studio-layer-icon"></span><span class="studio-layer-label"><b></b><small></small></span>'
+      const mark = find(choose, '.studio-layer-icon')
+      const thumbnail = thumbnails[layer ? layer.file : art.photo]
+      if (thumbnail) mark.style.backgroundImage = 'url("' + thumbnail + '")'
+      else mark.innerHTML = layerIcon(layer?.kind ?? '')
+      find(choose, 'b').textContent =
+        layer?.kind === '文字' ? layer.text.split('\n')[0] || '文字' : (layer?.kind ?? '背景')
+      const source = files[art.photo]
+      find(choose, 'small').textContent = layer
         ? layer.kind === '文字'
-          ? layer.text.split('\n')[0] || '文字'
-          : layer.kind
-        : '背景'
-      choose.append(label)
-      if (layer?.hidden) choose.classList.add('is-hidden')
+          ? '文字 · ' +
+            (layer.align === 'left' ? '左对齐' : layer.align === 'right' ? '右对齐' : '居中排版')
+          : layer.kind + ' · ' + String(layer.opacity) + '%'
+        : art.photo < 0
+          ? '背景填充'
+          : '底图 · ' + (source instanceof File ? source.name : item.name)
       choose.onclick = () => {
-        selected = i
-        display()
+        select(i)
       }
       row.classList.toggle('is-selected', selected === i)
       row.append(choose)
-      if (layer) {
-        for (const key of ['locked', 'hidden'] as const) {
-          const action = document.createElement('button')
-          action.className = 'studio-layer-toggle'
-          action.innerHTML =
-            key === 'locked' ? icon(layer.locked ? 'lock' : 'unlock') : icon(layer.hidden ? 'hide' : 'eye')
-          action.title =
-            key === 'locked'
-              ? layer.locked
-                ? '解锁图层'
-                : '锁定图层'
-              : layer.hidden
-                ? '显示图层'
-                : '隐藏图层'
-          action.setAttribute('aria-label', action.title)
-          action.setAttribute('aria-pressed', String(layer[key]))
-          action.onclick = () => {
-            layer[key] = !layer[key]
-            commit()
-            display()
-          }
-          row.append(action)
+      for (const key of ['locked', 'hidden'] as const) {
+        const action = document.createElement('button')
+        action.className = 'studio-layer-toggle'
+        action.innerHTML =
+          key === 'locked' ? icon(isLocked ? 'lock' : 'unlock') : icon(isHidden ? 'hide' : 'eye')
+        action.title =
+          key === 'locked' ? (isLocked ? '解锁图层' : '锁定图层') : isHidden ? '显示图层' : '隐藏图层'
+        action.setAttribute('aria-label', action.title)
+        action.setAttribute('aria-pressed', String(key === 'locked' ? isLocked : isHidden))
+        action.onclick = () => {
+          if (layer) layer[key] = !layer[key]
+          else if (key === 'locked') art.lockBase = !art.lockBase
+          else art.hideBase = !art.hideBase
+          commit()
+          display()
         }
+        row.append(action)
       }
       list.append(row)
     }
+    list.scrollTop = scroll
+  }
+  function actions(
+    container: HTMLElement,
+    key: string,
+    click: (value: string) => void,
+    current?: string,
+  ): void {
+    for (const node of container.querySelectorAll<HTMLButtonElement>('[data-' + key + ']')) {
+      const value = node.getAttribute('data-' + key) ?? ''
+      if (current !== undefined) node.setAttribute('aria-pressed', String(value === current))
+      node.onclick = () => {
+        click(value)
+      }
+    }
+  }
+  function changed(): void {
+    commit()
+    display()
+  }
+  function syncText(layer: Layer): void {
+    fonts.update(layer)
+    const text = find(props, 'textarea', HTMLTextAreaElement)
+    text.rows = Math.min(5, Math.max(1, layer.text.split('\n').length))
+    find(props, '#inkHex').textContent = layer.ink.toUpperCase()
+    for (const node of props.querySelectorAll<HTMLElement>('[data-weight]'))
+      node.setAttribute('aria-pressed', String(Number(node.dataset.weight) === layer.weight))
+    for (const node of props.querySelectorAll<HTMLElement>('[data-style]')) {
+      const style = textStyles[Number(node.dataset.style)]
+      node.setAttribute(
+        'aria-pressed',
+        String(style?.font === layer.font && style.size === layer.size && style.weight === layer.weight),
+      )
+      find(node, 'b').textContent = layer.text.split('\n')[0] || '星海来信'
+    }
+    for (const key of ['glow', 'stroke'] as const)
+      find(props, '[data-switch=' + key + ']', HTMLInputElement).checked = layer[key] > 0
+  }
+  function bindText(layer: Layer): void {
+    fonts.bind(layer, (name) => {
+      layer.font = name
+      changed()
+    })
+    btn('importFont').onclick = () => {
+      fontFile.click()
+    }
+    actions(props, 'style', (value) => {
+      applyTextStyle(layer, Number(value))
+      changed()
+    })
+    actions(props, 'weight', (value) => {
+      layer.weight = Number(value)
+      changed()
+    })
+    actions(
+      props,
+      'fill',
+      (value) => {
+        layer.fill = value
+        changed()
+      },
+      layer.fill,
+    )
+    for (const key of ['glow', 'stroke'] as const) {
+      const toggle = find(props, '[data-switch=' + key + ']', HTMLInputElement)
+      toggle.onchange = () => {
+        layer[key] = toggle.checked ? (key === 'glow' ? 18 : 2) : 0
+        changed()
+      }
+    }
+    syncText(layer)
+  }
+  fontFile.onchange = async () => {
+    const file = fontFile.files?.[0]
+    fontFile.value = ''
+    const layer = art.layers[selected]
+    if (!file || !layer || layer.locked || layer.kind !== '文字') return
+    try {
+      const family = await fonts.load(file.name.replace(/\.[^.]+$/, ''), file)
+      if (art.layers[selected] !== layer || !canMove(layer)) return
+      layer.font = family
+      changed()
+      notify('已导入 ' + family)
+    } catch {
+      if (!signal.aborted) notify('字体导入失败，请选择 20 MB 以内的 TTF、OTF 或 WOFF 字体', 'error')
+    }
+  }
+  function constrainPhoto(): void {
+    const image = images[art.photo]
+    if (image) positionPhoto(art, image, art.panX, art.panY)
+  }
+  function bindBase(): void {
+    btn('photo').onclick = () => {
+      isPhoto = true
+      bitmap.multiple = false
+      bitmap.click()
+    }
+    btn('gradient').onclick = () => {
+      art.photo = -1
+      art.transparent = false
+      art.hideBase = false
+      art.fill = 'linear'
+      changed()
+    }
+    btn('centerPhoto').onclick = () => {
+      Object.assign(art, { zoom: 100, panX: 0, panY: 0 })
+      changed()
+    }
+    actions(
+      props,
+      'palette',
+      (value) => {
+        const colors = palettes.find(([name]) => name === value)
+        if (!colors) return
+        art.top = colors[1]
+        art.bottom = colors[2]
+        art.transparent = false
+        art.hideBase = false
+        if (art.fill === 'solid') art.fill = 'linear'
+        art.photo = -1
+        changed()
+      },
+      art.photo < 0 ? (palettes.find(([, a, b]) => a === art.top && b === art.bottom)?.[0] ?? '') : '',
+    )
+  }
+  function bindInspector(): void {
+    const layer = art.layers[selected]
+    find(root, '[data-inspector=元素]', HTMLButtonElement).disabled = !art.layers.length
+    actions(
+      root,
+      'inspector',
+      (value) => {
+        if (value === '元素' && !layer) {
+          select(art.layers.length - 1)
+          return
+        }
+        inspector = value
+        props.scrollTop = 0
+        display()
+      },
+      inspector,
+    )
+    const isLayer = inspector === '元素' && !!layer
+    const scroll = props.scrollTop
+    props.inert = isLayer ? layer.locked : inspector !== '动效' && art.lockBase
+    props.innerHTML = isLayer
+      ? layerPanel(layer)
+      : inspector === '特效'
+        ? effectsPanel
+        : inspector === '动效'
+          ? motionPanel
+          : basePanel
+    const photoControls = props.querySelector<HTMLElement>('.photoOpts')
+    if (photoControls) photoControls.hidden = art.photo < 0
+    if (inspector === '样式') bindBase()
+    if (inspector === '特效')
+      actions(
+        props,
+        'filter',
+        (value) => {
+          const filter = filters[Number(value)]
+          if (!filter) return
+          const [, exposure, saturation, contrast, hue, blur] = filter
+          Object.assign(art, { exposure, saturation, contrast, hue, blur })
+          changed()
+        },
+        String(
+          filters.findIndex(
+            ([, e, s, c, h, b]) =>
+              e === art.exposure &&
+              s === art.saturation &&
+              c === art.contrast &&
+              h === art.hue &&
+              b === art.blur,
+          ),
+        ),
+      )
+    if (inspector === '动效') {
+      const hasLayers = art.layers.some((entry) => !entry.hidden)
+      for (const option of props.querySelectorAll<HTMLButtonElement>('[data-motion]')) {
+        const motion = option.dataset.motion
+        option.disabled =
+          motion === '推进' ? art.photo < 0 || art.hideBase : motion === '闪烁' ? art.hideBase : !hasLayers
+      }
+      actions(
+        props,
+        'motion',
+        (value) => {
+          art.motion = value
+          changed()
+          preview(true)
+        },
+        availableMotion(),
+      )
+    }
+    const target = isLayer ? layer : art
+    bindFields(props, target, (key) => {
+      if (!isLayer && ['zoom', 'panX', 'panY', 'keepCover'].includes(key)) {
+        constrainPhoto()
+        for (const prop of ['zoom', 'panX', 'panY'] as const) {
+          const input = find(props, '[data-key=' + prop + ']', HTMLInputElement)
+          input.value = String(art[prop])
+          if (input.parentElement) find(input.parentElement, 'output').textContent = input.value + '%'
+        }
+      }
+      if (isLayer && layer.kind === '文字') syncText(layer)
+      if (['text', 'align', 'opacity'].includes(key)) refreshNames()
+      updateState()
+      paint()
+    })
+    if (isLayer && layer.kind === '文字') bindText(layer)
+    props.onchange = (event) => {
+      const input = event.target
+      if (
+        (input instanceof HTMLInputElement || input instanceof win.HTMLInputElement) &&
+        input.type === 'number' &&
+        !input.validity.valid
+      ) {
+        display()
+        return
+      }
+      commit()
+    }
+    props.scrollTop = scroll
   }
   function display(): void {
     refreshNames()
     const layer = art.layers[selected]
-    const editable = !!layer && !layer.locked
+    const isEditable = !!layer && !layer.locked
     btn('copy').disabled = !layer
-    btn('cut').disabled = !editable
-    btn('up').disabled = !editable || selected === art.layers.length - 1
-    btn('down').disabled = !editable || selected < 1
+    btn('cut').disabled = !isEditable
+    btn('up').disabled = !isEditable || selected === art.layers.length - 1
+    btn('down').disabled = !isEditable || selected < 1
     for (const node of root.querySelectorAll<HTMLButtonElement>('[data-align]'))
-      node.disabled = !editable || layer.hidden
-    find(root, '#inspectorTitle').textContent = layer
-      ? layer.kind + (layer.locked ? ' · 已锁定' : '属性')
-      : '画布属性'
-    btn('base').hidden = !layer
-    props.inert = !!layer?.locked
+      node.disabled = !isEditable || layer.hidden
     format.value = art.size
     if (!format.value) format.value = 'custom'
     const [width, height] = art.size.split('x')
     widthInput.value = width ?? ''
     heightInput.value = height ?? ''
-    props.innerHTML = layer ? layerPanel(layer) : basePanel
-    if (!layer) {
-      btn('photo').onclick = () => {
-        isPhoto = true
-        bitmap.click()
-      }
-      btn('gradient').onclick = () => {
-        art.photo = -1
-        art.transparent = false
-        commit()
-        display()
-      }
-      find(props, '.photoOpts').hidden = art.photo < 0
-      for (const palette of root.querySelectorAll<HTMLButtonElement>('[data-palette]'))
-        palette.onclick = () => {
-          const colors = palettes.find(([name]) => name === palette.dataset.palette)
-          if (!colors) return
-          art.top = colors[1]
-          art.bottom = colors[2]
-          art.transparent = false
-          if (art.fill === 'solid') art.fill = 'linear'
-          art.photo = -1
-          commit()
-          display()
-        }
-    }
-    bindFields(props, layer ?? art, (key) => {
-      if (key === 'text') refreshNames()
-      paint()
-    })
-    props.onchange = commit
+    sheet.style.setProperty('--ratio', String(Number(width) / Number(height)))
+    bindInspector()
     for (const control of root.querySelectorAll<HTMLInputElement>('.studio-alignment [data-key]')) {
       control.checked = Boolean(Reflect.get(art, control.dataset.key ?? ''))
       control.onchange = () => {
@@ -418,15 +656,18 @@ export async function studio(work: Workspace): Promise<void> {
       display()
     }
   }
-  canvas.ondblclick = () => {
-    selected = -1
-    display()
+  board.ondblclick = () => {
+    const layer = art.layers[selected]
+    if (layer?.kind === '文字' && !layer.locked) {
+      select(selected)
+      find(props, 'textarea', HTMLTextAreaElement).select()
+    }
   }
-  function add(layer: Layer): void {
-    selected = art.layers.push(layer) - 1
+  function add(...layers: Layer[]): void {
+    const index = art.layers.push(...layers) - 1
     commit()
-    display()
-    find(root, '.studio-controls').scrollTop = 0
+    select(index)
+    find(root, '#layers').scrollTop = 0
   }
   function move(step: number): void {
     const pos = selected + step
@@ -439,33 +680,90 @@ export async function studio(work: Workspace): Promise<void> {
       display()
     }
   }
-  async function upload(file: File): Promise<void> {
-    const shouldReplace = isPhoto
+  async function upload(file: File, replace: boolean, x = 50, y = 50): Promise<void> {
     try {
       const id = await addImage(file)
-      if (shouldReplace) {
-        art.photo = id
-        selected = -1
+      if (replace) {
+        Object.assign(art, { photo: id, zoom: 100, panX: 0, panY: 0, hideBase: false })
         commit()
-        display()
-      } else add(makeLayer('图片', id))
+        select(-1)
+      } else {
+        const image = images[id]
+        const layer = makeLayer('图片', id)
+        if (image)
+          layer.size = Math.min(layer.size, Math.max(8, Math.round((550 * image.width) / image.height)))
+        add({ ...layer, x, y })
+      }
     } catch {
       if (!signal.aborted) notify('无法载入图片，请检查格式或大小', 'error')
     }
   }
-  bitmap.onchange = () => {
-    const file = bitmap.files?.[0]
-    if (file) void upload(file)
+  bitmap.onchange = async () => {
+    const chosen = [...(bitmap.files ?? [])]
+    const replace = isPhoto
     bitmap.value = ''
+    for (const file of chosen) await upload(file, replace)
   }
-  for (const node of root.querySelectorAll<HTMLElement>('[data-add]'))
-    node.onclick = () => {
-      const kind = node.dataset.add ?? '文字'
-      if (kind === '图片') {
-        isPhoto = false
-        bitmap.click()
-      } else add(makeLayer(kind))
+  board.ondragover = (event) => {
+    event.preventDefault()
+    board.classList.add('is-over')
+  }
+  board.ondragleave = (event) => {
+    if (!(event.relatedTarget instanceof Node) || !board.contains(event.relatedTarget))
+      board.classList.remove('is-over')
+  }
+  const clamp = (n: number): number => Math.min(100, Math.max(0, n))
+  board.ondrop = async (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    board.classList.remove('is-over')
+    const rect = canvas.getBoundingClientRect()
+    const x = clamp((100 * (event.clientX - rect.left)) / rect.width)
+    const y = clamp((100 * (event.clientY - rect.top)) / rect.height)
+    for (const file of [...(event.dataTransfer?.files ?? [])]) await upload(file, false, x, y)
+  }
+  function showShelf(name: string): void {
+    for (const node of root.querySelectorAll<HTMLElement>('[data-shelf-body]'))
+      node.hidden = node.dataset.shelfBody !== name
+    for (const node of root.querySelectorAll<HTMLElement>('[data-shelf]'))
+      node.setAttribute('aria-pressed', String(node.dataset.shelf === name))
+  }
+  const search = find(root, '#assetSearch', HTMLInputElement)
+  let category = '全部'
+  function filterAssets(value: string): void {
+    category = value
+    for (const node of root.querySelectorAll<HTMLElement>('[data-category]'))
+      node.setAttribute('aria-pressed', String(node.dataset.category === value))
+    for (const node of root.querySelectorAll<HTMLElement>('[data-asset]')) {
+      const asset = assets[Number(node.dataset.asset)]
+      node.hidden =
+        !asset || (category !== '全部' && asset[1] !== category) || !asset[0].includes(search.value.trim())
     }
+  }
+  search.oninput = () => {
+    filterAssets(category)
+  }
+  actions(root, 'category', filterAssets)
+  actions(root, 'shelf', showShelf)
+  actions(root, 'asset', (value) => {
+    const asset = assets[Number(value)]
+    if (asset) add({ ...asset[2] })
+  })
+  actions(root, 'template', (value) => {
+    const template = templates[Number(value)]
+    if (template) add(...template.create())
+  })
+  actions(root, 'add', (kind) => {
+    if (kind === '图片') {
+      isPhoto = false
+      bitmap.multiple = true
+      bitmap.click()
+    } else if (kind === '贴纸') {
+      showShelf('素材')
+      search.value = ''
+      filterAssets('贴纸')
+    } else add(makeLayer(kind))
+  })
   btn('undo').onclick = () => {
     history(past, future)
   }
@@ -473,8 +771,7 @@ export async function studio(work: Workspace): Promise<void> {
     history(future, past)
   }
   btn('base').onclick = () => {
-    selected = -1
-    display()
+    select(-1)
   }
   btn('up').onclick = () => {
     move(1)
@@ -489,14 +786,13 @@ export async function studio(work: Workspace): Promise<void> {
   }
   btn('cut').onclick = () => {
     art.layers.splice(selected, 1)
-    selected--
     commit()
-    display()
+    select(selected - 1)
   }
   function setCanvasSize(width: number, height: number): void {
     art.size = String(width) + 'x' + String(height)
-    display()
-    commit()
+    constrainPhoto()
+    changed()
   }
   function editCanvasDimension(axis: 'width' | 'height'): void {
     const input = axis === 'width' ? widthInput : heightInput
@@ -537,8 +833,8 @@ export async function studio(work: Workspace): Promise<void> {
     editCanvasDimension('height')
   }
   function setZoom(value: number): void {
-    canvasZoom = Math.max(25, Math.min(200, value))
-    paint()
+    canvasZoom = Math.max(25, Math.min(300, value))
+    updateView()
   }
   btn('zoomOut').onclick = () => {
     setZoom(canvasZoom - 10)
@@ -547,12 +843,11 @@ export async function studio(work: Workspace): Promise<void> {
     setZoom(canvasZoom + 10)
   }
   btn('zoomFit').onclick = () => {
-    canvasZoom = 100
     canvasPanX = 0
     canvasPanY = 0
-    paint()
+    setZoom(100)
   }
-  find(root, '.board').addEventListener(
+  board.addEventListener(
     'wheel',
     (event) => {
       if (!event.ctrlKey && !event.metaKey) return
@@ -561,93 +856,187 @@ export async function studio(work: Workspace): Promise<void> {
     },
     { passive: false },
   )
-  canvas.onpointerdown = (e) => {
-    if (e.button !== 0 && e.button !== 1) return
-    if (isSpaceHeld || e.button === 1) {
-      const startX = e.clientX
-      const startY = e.clientY
-      const originX = canvasPanX
-      const originY = canvasPanY
-      canvas.setPointerCapture(e.pointerId)
-      canvas.onpointermove = (ev) => {
-        canvasPanX = originX + ev.clientX - startX
-        canvasPanY = originY + ev.clientY - startY
-        paint()
-      }
-      canvas.onlostpointercapture = () => {
-        canvas.onpointermove = null
-      }
-      return
+  function shift(layer: Layer | undefined, x: number, y: number): void {
+    if (layer) {
+      layer.x = clamp(x)
+      layer.y = clamp(y)
+    } else {
+      const image = images[art.photo]
+      if (image) positionPhoto(art, image, x, y)
     }
+  }
+  function canMove(layer: Layer | undefined): boolean {
+    return layer ? !layer.locked && !layer.hidden : !art.lockBase && !art.hideBase && art.photo >= 0
+  }
+  board.onpointerdown = (event) => {
+    if (!event.isPrimary || (event.button !== 0 && event.button !== 1)) return
+    const isPanning = isSpaceHeld || event.button === 1
+    const isResizing =
+      (event.target instanceof Element || event.target instanceof win.Element) &&
+      event.target.hasAttribute('data-corner')
+    if (!isPanning && event.target !== canvas && !isResizing) return
+    if (isPlaying) preview(false)
+    canvas.focus({ preventScroll: true })
     const rect = canvas.getBoundingClientRect()
-    selected = hitTest(
-      hits,
-      ((e.clientX - rect.left) * canvas.width) / rect.width,
-      ((e.clientY - rect.top) * canvas.height) / rect.height,
-    )
-    display()
+    if (!isPanning && !isResizing) {
+      const index = hitTest(
+        hits,
+        ((event.clientX - rect.left) * canvas.width) / rect.width,
+        ((event.clientY - rect.top) * canvas.height) / rect.height,
+      )
+      if (index !== selected || inspector !== (index < 0 ? '样式' : '元素')) select(index)
+    }
     const layer = art.layers[selected]
-    if (!layer) return
-    const { x, y } = layer
-    canvas.setPointerCapture(e.pointerId)
-    canvas.onpointermove = (ev) => {
-      const clamp = (v: number): number => Math.max(0, Math.min(100, Math.round(v * 10) / 10))
-      const nextX = clamp(x + ((ev.clientX - e.clientX) * 100) / rect.width)
-      const nextY = clamp(y + ((ev.clientY - e.clientY) * 100) / rect.height)
-      layer.x = art.snap && !ev.altKey ? clamp(Math.round(nextX / 5) * 5) : nextX
-      layer.y = art.snap && !ev.altKey ? clamp(Math.round(nextY / 5) * 5) : nextY
+    if (!isPanning && !canMove(layer)) return
+    const x = layer?.x ?? art.panX
+    const y = layer?.y ?? art.panY
+    const panX = canvasPanX
+    const panY = canvasPanY
+    const size = layer?.size ?? 0
+    const cx = rect.left + (rect.width * x) / 100
+    const cy = rect.top + (rect.height * y) / 100
+    const radius = Math.max(1, Math.hypot(event.clientX - cx, event.clientY - cy))
+    const pointer = event.pointerId
+    board.setPointerCapture(pointer)
+    board.classList.add('is-dragging')
+    board.onpointermove = (moveEvent) => {
+      if (moveEvent.pointerId !== pointer) return
+      const dx = moveEvent.clientX - event.clientX
+      const dy = moveEvent.clientY - event.clientY
+      if (isPanning) {
+        canvasPanX = panX + dx
+        canvasPanY = panY + dy
+        updateView()
+        return
+      }
+      if (layer && isResizing) {
+        const ratio = Math.hypot(moveEvent.clientX - cx, moveEvent.clientY - cy) / radius
+        layer.size = Math.min(layer.kind === '文字' ? 400 : 4000, Math.max(8, Math.round(size * ratio)))
+      } else {
+        const snap = (value: number, extent: number): number => {
+          if (!layer || !art.snap || moveEvent.altKey) return value
+          const grid = Math.round(value / 5) * 5
+          return (Math.abs(grid - value) * extent) / 100 <= 4 ? grid : value
+        }
+        shift(
+          layer,
+          snap(x + (dx * 100) / rect.width, rect.width),
+          snap(y + (dy * 100) / rect.height, rect.height),
+        )
+      }
       paint()
     }
-    canvas.onlostpointercapture = () => {
-      canvas.onpointermove = null
-      commit()
-      display()
+    board.onlostpointercapture = (end) => {
+      if (end.pointerId !== pointer) return
+      board.onpointermove = null
+      board.onlostpointercapture = null
+      board.classList.remove('is-dragging')
+      if (
+        !isPanning &&
+        (x !== (layer?.x ?? art.panX) || y !== (layer?.y ?? art.panY) || (layer && size !== layer.size))
+      )
+        changed()
     }
+  }
+
+  btn('hintHelp').onclick = () => {
+    btn('shortcuts').click()
+  }
+  btn('shortcuts').onclick = () => {
+    help.showModal()
+  }
+  btn('closeHelp').onclick = () => {
+    help.close()
+  }
+  const shortcuts: Record<string, string> = {
+    s: 'saveArt',
+    e: 'export',
+    z: 'undo',
+    y: 'redo',
+    d: 'copy',
+    '+': 'zoomIn',
+    '=': 'zoomIn',
+    '-': 'zoomOut',
+    '0': 'zoomFit',
+  }
+  function setSpace(held: boolean): void {
+    isSpaceHeld = held
+    board.classList.toggle('is-panning', held)
   }
   root.addEventListener(
     'keydown',
-    (e) => {
-      if (
-        e.target instanceof HTMLTextAreaElement ||
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLSelectElement
-      )
-        return
-      if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(e.key.toLowerCase())) {
-        e.preventDefault()
-        btn(e.shiftKey || e.key === 'y' ? 'redo' : 'undo').click()
+    (event) => {
+      if (event.isComposing || help.open) return
+      if (event.key === 'Escape' && (fonts.close() || isPlaying)) {
+        event.preventDefault()
+        event.stopPropagation()
+        if (isPlaying) preview(false)
         return
       }
-      if (e.key === ' ' && !e.repeat) {
-        isSpaceHeld = true
-        e.preventDefault()
+      const key = event.key.toLowerCase()
+      const command = event.ctrlKey || event.metaKey
+      if (command && (key === 's' || key === 'e')) {
+        event.preventDefault()
+        if (!event.repeat) btn(key === 's' ? 'saveArt' : 'export').click()
+        return
+      }
+      const target =
+        event.target instanceof Element || event.target instanceof win.Element ? event.target : null
+      if (target?.matches('textarea,input,select')) return
+      if (command) {
+        const action = key === 'z' && event.shiftKey ? 'redo' : shortcuts[key]
+        if (key === ';') {
+          event.preventDefault()
+          find(root, '[data-key=guides]').click()
+        } else if (action) {
+          event.preventDefault()
+          btn(action).click()
+        }
+        return
+      }
+      if (key === '?') {
+        event.preventDefault()
+        help.showModal()
+        return
+      }
+      if (key === ' ' && !target?.matches('button')) {
+        event.preventDefault()
+        setSpace(true)
       }
       const layer = art.layers[selected]
-      if (layer?.locked) return
-      if (layer && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
-        e.preventDefault()
-        const step = e.shiftKey ? 5 : 0.5
-        if (e.key === 'ArrowLeft') layer.x = Math.max(0, layer.x - step)
-        if (e.key === 'ArrowRight') layer.x = Math.min(100, layer.x + step)
-        if (e.key === 'ArrowUp') layer.y = Math.max(0, layer.y - step)
-        if (e.key === 'ArrowDown') layer.y = Math.min(100, layer.y + step)
-        commit()
-        display()
+      if (!canMove(layer)) return
+      if (key.startsWith('arrow')) {
+        event.preventDefault()
+        if (isPlaying) preview(false)
+        const [width, height] = dimensions(art)
+        const step = event.shiftKey ? 10 : 1
+        const dx = key === 'arrowleft' ? -step : key === 'arrowright' ? step : 0
+        const dy = key === 'arrowup' ? -step : key === 'arrowdown' ? step : 0
+        shift(
+          layer,
+          (layer?.x ?? art.panX) + (dx * 100) / width,
+          (layer?.y ?? art.panY) + (dy * 100) / height,
+        )
+        changed()
       }
-      if (layer && ['Delete', 'Backspace'].includes(e.key)) {
-        e.preventDefault()
-        art.layers.splice(selected, 1)
-        selected = -1
-        commit()
-        display()
+      if (layer && (key === 'delete' || key === 'backspace')) {
+        event.preventDefault()
+        btn('cut').click()
       }
     },
     { signal },
   )
   root.addEventListener(
     'keyup',
-    (e) => {
-      if (e.key === ' ') isSpaceHeld = false
+    (event) => {
+      if (event.key === ' ') setSpace(false)
+    },
+    { signal },
+  )
+  win.addEventListener(
+    'blur',
+    () => {
+      setSpace(false)
     },
     { signal },
   )
@@ -669,7 +1058,9 @@ export async function studio(work: Workspace): Promise<void> {
       }
       const entry = await inspect(file, signal)
       entry.project = true
-      await updateLibrary(db, entry, file, pack(art, files))
+      const project = pack(art, files)
+      project.fonts = fonts.used(art.layers)
+      await updateLibrary(db, entry, file, project)
       await work.accept([entry])
       notify('作品和图层已保存，可从「作品」中继续编辑')
     } catch {
@@ -685,5 +1076,9 @@ export async function studio(work: Workspace): Promise<void> {
   btn('saveArt').onclick = () => {
     void finish(false)
   }
+  inspector = selected < 0 ? '样式' : '元素'
+  updateView()
+  updateState()
   display()
+  canvas.focus({ preventScroll: true })
 }
