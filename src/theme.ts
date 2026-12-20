@@ -1,11 +1,11 @@
-import { Preview } from './frame'
-import { bindFields, field, fontControls, heading, range, setStars } from './controls'
+import { setStars } from './controls'
 import type { Workspace } from './controls'
 import { find } from './view'
+import { WorkbenchPreview } from './sample'
+import type { PreviewTarget } from './sample'
 import { glass, surface, targets, typography } from './skin'
 import type { Skin } from './skin'
-import { ComponentPreview } from './sample'
-import type { SampleOptions } from './sample'
+
 export const lights = { count: 32, speed: 50, kind: '星芒', color: '#fff8da' }
 interface Theme {
   skins: Record<string, Skin>
@@ -113,7 +113,7 @@ export class Appearance {
     else this.stars.remove()
     const sheet = this.style.sheet
     if (!sheet) return
-    const prefix = 'body:has(#whale-gallery):has(.whale-gallery-wall[data-current]) '
+    const prefix = 'body:has(.whale-gallery-wall[data-current]) '
     const ruleAt = (selector: string): CSSStyleDeclaration => {
       const index = sheet.insertRule(selector + '{}', sheet.cssRules.length)
       const row = sheet.cssRules[index]
@@ -195,7 +195,8 @@ function describeNode(node: Element): string {
   if (title) return title
   const placeholder = tidyText(el.getAttribute('placeholder'), 44)
   if (placeholder) return placeholder
-  if (named && named.distance <= 3) return named.name
+  if (named && named.distance <= 3 && named.name !== '聊天背景' && named.name !== '全局字体')
+    return named.name
   const slot = tidyText(el.getAttribute('data-slot'), 44)
   if (slot) return slot
   const role = tidyText(el.getAttribute('role'), 44)
@@ -206,372 +207,1107 @@ function describeNode(node: Element): string {
   const text = tidyText(el.textContent, 24)
   return text ? base + ' · ' + text : base
 }
-function pick(
-  root: HTMLElement,
-  signal: AbortSignal,
-  finish: (
-    picked: { key: string; label: string; index: number; kind: string | undefined } | undefined,
-  ) => void,
-): void {
-  const dialog = root.closest('dialog')
-  if (!dialog) return
-  const overlay = document.createElement('div')
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;cursor:crosshair;touch-action:none'
-  overlay.innerHTML =
-    '<div style="position:absolute;border-radius:8px;border:2px solid #6acaff;background:#7acbff25;box-shadow:0 0 0 100vmax #04102350"></div><div style="position:absolute;top:10px;left:50%;translate:-50% 0;max-width:min(80vw,640px);text-align:center;background:#16253d;color:white;padding:10px 18px;font:14px sans-serif;border-radius:24px;pointer-events:none">单击选择界面组件 · Esc 取消</div>'
-  const box = find(overlay, 'div')
-  const tip = find(overlay, 'div + div')
-  dialog.classList.add('picking')
-  dialog.close()
-  document.body.append(overlay)
-  const hit = (e: MouseEvent): Element | null => {
-    overlay.style.pointerEvents = 'none'
-    const element = document.elementFromPoint(e.clientX, e.clientY)
-    overlay.style.pointerEvents = 'auto'
-    return element
-  }
-  overlay.onpointermove = (e) => {
-    const node = hit(e)
-    const rect = node?.getBoundingClientRect()
-    if (node && rect) {
-      const named = nearestTarget(node)
-      const label = describeNode(node)
-      tip.textContent =
-        (named && named.distance <= 3 ? '单击选择内置组件「' : '单击选择界面组件「') +
-        label +
-        '」 · Esc 取消'
-      box.style.borderColor = named && named.distance <= 3 ? '#6acaff' : '#ffd479'
-      Object.assign(box.style, {
-        left: String(rect.left) + 'px',
-        top: String(rect.top) + 'px',
-        width: String(rect.width) + 'px',
-        height: String(rect.height) + 'px',
-      })
-    }
-  }
-  const done = (
-    picked: { key: string; label: string; index: number; kind: string | undefined } | undefined,
-  ): void => {
-    overlay.remove()
-    window.removeEventListener('keydown', cancel, true)
-    signal.removeEventListener('abort', abort)
-    dialog.classList.remove('picking')
-    if (!signal.aborted) {
-      dialog.showModal()
-      finish(picked)
-    }
-  }
-  const abort = (): void => {
-    done(undefined)
-  }
-  const cancel = (e: KeyboardEvent): void => {
-    e.preventDefault()
-    e.stopImmediatePropagation()
-    if (e.key === 'Escape') abort()
-  }
-  window.addEventListener('keydown', cancel, true)
-  signal.addEventListener('abort', abort, { once: true })
-  overlay.onclick = (e) => {
-    e.stopPropagation()
-    const node = hit(e)
-    if (!node) {
-      done(undefined)
-      return
-    }
-    const pickedKey = selectorOf(node)
-    let index = 0
-    try {
-      index = Array.from(document.querySelectorAll(pickedKey.slice(1))).indexOf(node)
-    } catch {
-      index = 0
-    }
-    const named = nearestTarget(node)
-    done({
-      key: pickedKey,
-      label: describeNode(node),
-      index: Math.max(0, index),
-      kind: named && named.distance <= 3 ? named.name : undefined,
-    })
-  }
+interface PresetDefinition {
+  label: string
+  skin: Skin
 }
-function defaultSkin(key: string): Skin {
-  if (key === '顶部操作栏')
-    return {
+
+const presetOrder = ['glass', 'mist', 'night', 'plain'] as const
+type PresetKey = (typeof presetOrder)[number]
+
+const presets: Record<PresetKey, PresetDefinition> = {
+  glass: {
+    label: '深海玻璃',
+    skin: {
+      ...glass,
+      hasSurface: true,
+      hasGradient: true,
+      fill: '#f0f8ff',
+      fill2: '#8fd4ff',
+      gradientAngle: 135,
+      opacity: 50,
+      blur: 22,
+      radius: 24,
+      shadow: 18,
+      border: 1,
+      edge: '#ffffff',
+      line: 55,
+      hasType: true,
+      ink: '#0b2239',
+      size: 15,
+      weight: 4,
+    },
+  },
+  mist: {
+    label: '月雾',
+    skin: {
+      ...glass,
+      hasSurface: true,
+      hasGradient: false,
+      fill: '#f4fbff',
+      fill2: '#c9e6ff',
+      opacity: 78,
+      blur: 16,
+      radius: 18,
+      shadow: 12,
+      border: 1,
+      edge: '#ffffff',
+      line: 70,
+      hasType: true,
+      ink: '#203750',
+      size: 15,
+      weight: 4,
+    },
+  },
+  night: {
+    label: '墨夜',
+    skin: {
+      ...glass,
+      hasSurface: true,
+      hasGradient: true,
+      fill: '#0a172c',
+      fill2: '#1f3756',
+      opacity: 82,
+      blur: 18,
+      radius: 18,
+      shadow: 22,
+      border: 1,
+      edge: '#b7dcff',
+      line: 20,
+      hasType: true,
+      ink: '#f3f9ff',
+      size: 15,
+      weight: 4,
+    },
+  },
+  plain: {
+    label: '清透',
+    skin: {
       ...glass,
       hasSurface: false,
-      fill: '#0c1a2c',
-      opacity: 55,
-      blur: 16,
-      radius: 0,
+      hasGradient: false,
+      opacity: 12,
+      blur: 5,
+      radius: 16,
       shadow: 0,
-      border: 0,
-    }
-  return { ...glass, hasSurface: false }
+      hasType: false,
+    },
+  },
 }
-function presetSkin(key: string, skin: Skin): Skin {
-  // A full-width caption strip should not inherit the card preset's floating rounded edges.
-  return key === '顶部操作栏' ? { ...skin, radius: 0, shadow: 0, border: 0 } : skin
+
+const builtInGroups: readonly { name: string; keys: readonly string[] }[] = [
+  { name: '常用组件', keys: ['对话输入框', '输入区按钮', '用户气泡', '助手回复', '编辑区'] },
+  {
+    name: '界面与导航',
+    keys: ['顶部操作栏', '左侧边栏', '首页标题', '聊天背景', '侧栏按钮', '右侧面板', '底部面板'],
+  },
+  { name: '内容与浮层', keys: ['代码块', '链接', '菜单', '弹窗'] },
+  { name: '全局', keys: ['全局按钮', '全局字体'] },
+]
+
+const componentIcons: Record<string, string> = {
+  对话输入框: '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M7 10h10M7 14h6"/>',
+  输入区按钮: '<circle cx="12" cy="12" r="8"/><path d="M12 16V8m-3 3 3-3 3 3"/>',
+  用户气泡: '<path d="M4 5h16v11h-9l-4.5 3.5V16H4z"/>',
+  助手回复:
+    '<path d="M12 3c.6 4.8 2.8 7 7.5 7.7-4.7.8-6.9 3-7.5 7.8-.6-4.8-2.8-7-7.5-7.8C9.2 10 11.4 7.8 12 3Z"/>',
+  顶部操作栏: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/>',
+  左侧边栏: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
+  首页标题: '<path d="M5 18 10 6h4l5 12M7.5 14h9"/>',
+  聊天背景:
+    '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 3-3 5 5"/>',
+  侧栏按钮:
+    '<rect x="3" y="5" width="18" height="5" rx="2"/><rect x="3" y="14" width="18" height="5" rx="2"/>',
+  编辑区: '<path d="M4 7h16M4 12h10M4 17h7"/>',
+  代码块: '<path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-9-2 10"/>',
+  链接: '<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/>',
+  菜单: '<path d="M5 7h14M5 12h14M5 17h9"/>',
+  弹窗: '<rect x="4" y="6" width="16" height="13" rx="3"/><path d="M4 10h16M8 15h8"/>',
+  右侧面板: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/>',
+  底部面板: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14h18"/>',
+  全局按钮: '<rect x="4" y="7" width="16" height="10" rx="5"/><path d="M8 12h8"/>',
+  全局字体: '<path d="M5 19 10 5h4l5 14M7 14h10"/>',
 }
+
+const fieldUnits: Partial<Record<keyof Skin, string>> = {
+  opacity: '%',
+  blur: 'px',
+  radius: 'px',
+  shadow: '%',
+  gradientAngle: '°',
+  border: 'px',
+  line: '%',
+  size: 'px',
+  spacing: 'px',
+}
+
+const fontOptions = [
+  'Microsoft YaHei UI',
+  'Segoe UI',
+  'PingFang SC',
+  'Source Han Sans SC',
+  'SimSun',
+  'KaiTi',
+  'Georgia',
+  'Consolas',
+]
+const typeKeys = new Set<keyof Skin>(['font', 'ink', 'size', 'weight', 'italic', 'spacing'])
+const gradientKeys = new Set<keyof Skin>(['fill2', 'gradientAngle'])
+const surfaceKeys = new Set<keyof Skin>([
+  'fill',
+  'fill2',
+  'opacity',
+  'blur',
+  'radius',
+  'shadow',
+  'edge',
+  'border',
+  'line',
+  'gradientAngle',
+])
+
+function iconFor(name: string): string {
+  return componentIcons[name] ?? componentIcons['对话输入框'] ?? ''
+}
+
+function presetSkin(name: string, value: Skin): Skin {
+  return name === '顶部操作栏' ? { ...value, radius: 0, shadow: 0, border: 0 } : { ...value }
+}
+
+function sameSkin(a: Skin, b: Skin): boolean {
+  return (Object.keys(glass) as (keyof Skin)[]).every((field) => a[field] === b[field])
+}
+
+function defaultSkin(name: string): Skin {
+  if (name === '对话输入框') return { ...presets.glass.skin }
+  return { ...glass, hasSurface: name === '弹窗' || name === '菜单', opacity: 44 }
+}
+
 export function customize(work: Workspace, appearance: Appearance): void {
   const { item, root, signal, notify } = work
-  let scope = read(item.id) ? item.id : 'all'
-  let state = read(scope) ?? defaults()
+  let scope: string = read(item.id) ? item.id : 'all'
+  let state: Theme = read(scope) ?? defaults()
   let key = '对话输入框'
-  const ui = (selector: string): HTMLElement => find(root, selector)
-  root.innerHTML =
-    heading(
-      '界面样式',
-      '<button class="soft" id="try">实景预览</button><button class="primary" id="saveTheme">保存样式</button>',
-    ) +
-    `
- <div class="columns">
- <div class="desk">
- <div class="tools"><label>应用范围 <select id="binding"><option value="all">通用样式</option><option value="one">仅这张壁纸</option></select></label><span class="spacer"></span><button class="soft" id="unlink">恢复通用</button><button class="soft" id="pick">点选界面组件</button></div>
- <div class="sample"><img alt=""><div class="wg-stars"></div><div class="sample-card"><div class="sample-bar"><span class="sample-dot"></span><b id="sampleName"></b><small id="sampleHint"></small></div><div class="sample-view" role="group" aria-label="组件预览"></div></div></div>
- <div class="tools"><small>此处展示当前组件在页面中的实际内容与样式，点击「实景预览」查看整体效果。</small></div>
- <h3>动态光效</h3><div id="light"><div class="pair"><label class="field">粒子<select data-key="kind"><option>星芒</option><option>光斑</option><option>初雪</option><option>微尘</option></select></label>${field('color', '光色')}</div>${range('count', '数量', 0, 100)}${range('speed', '速度', 5, 125, '%')}</div>
- </div>
- <div class="inspector"><label class="field">组件<select id="target"></select></label><div id="picked" class="picked" hidden></div>
- <div class="tools"><button class="soft" id="glass">玻璃卡片</button><button class="soft" id="night">深色</button><button class="soft" id="plain">清透</button><button class="soft" id="clear">还原</button></div>
- <div class="properties"></div><button id="clearAll" class="soft">重置整套样式</button></div></div>`
-  const target = find(root, '#target', HTMLSelectElement)
-  const binding = find(root, '#binding', HTMLSelectElement)
-  binding.value = scope === 'all' ? 'all' : 'one'
-  const sample = ui('.sample')
-  const media = new Preview()
-  find(sample, 'img').remove()
-  void media.show(sample, item, work.db)
-  const preview = new ComponentPreview(ui('.sample-view'))
-  const pickedMeta = new Map<string, { index: number; kind: string | undefined }>()
-  let paintFrame = 0
+  let inspectMode = false
   let idleTimer = 0
-  let changedField: string | undefined
-  const cancelScheduled = (): void => {
-    if (paintFrame) {
-      cancelAnimationFrame(paintFrame)
-      paintFrame = 0
+  const closeTimers = new WeakMap<HTMLElement, number>()
+  const win = root.ownerDocument.defaultView ?? window
+  let initial = JSON.stringify([scope, state.skins, state.light])
+
+  root.classList.add('theme-workspace')
+  const byId = (id: string): HTMLElement => find(root, '#' + id)
+  const input = (selector: string): HTMLInputElement => find(root, selector, HTMLInputElement)
+  const button = (selector: string): HTMLButtonElement => find(root, selector, HTMLButtonElement)
+
+  function nameOf(value: string): string {
+    return value.startsWith('@') ? '点选 · ' + (state.labels[value] ?? '自定义组件') : value
+  }
+
+  function displaySkin(value: string): Skin {
+    return state.skins[value] ?? defaultSkin(value)
+  }
+
+  function ensureSkin(value: string): Skin {
+    const existing = state.skins[value]
+    if (existing) return existing
+    const created = { ...displaySkin(value) }
+    state.skins[value] = created
+    return created
+  }
+
+  function activePreset(value: string, skin: Skin): PresetKey | undefined {
+    for (const name of presetOrder) if (sameSkin(skin, presetSkin(value, presets[name].skin))) return name
+    return
+  }
+
+  function shortFont(value: string): string {
+    if (value === 'Microsoft YaHei UI') return '微软雅黑'
+    if (value === 'Source Han Sans SC') return '思源黑体'
+    return value
+  }
+
+  root.innerHTML = `
+  <div class="tw-layout">
+  <div class="tw-editor" id="twEditor" data-scope="${scope === 'all' ? 'all' : 'one'}">
+    <div class="tw-scroll" id="twScroll">
+      <div class="tw-head">
+        <div class="tw-head-top">
+          <button class="tw-back" id="back" type="button" title="返回壁纸库">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg><span>壁纸库</span>
+          </button>
+          <span class="tw-live"><i aria-hidden="true"></i>实时生效</span>
+        </div>
+        <h1>界面样式</h1>
+        <div class="tw-inspect-card" id="twInspectCard">
+          <div class="tw-inspect-copy">
+            <span class="tw-inspect-dot" aria-hidden="true"></span>
+            <div><b id="twInspectStatus">界面点选已关闭</b><small id="twInspectHint">开启后可在右侧工作台点选组件</small></div>
+          </div>
+          <button class="tw-toggle-btn" id="pick" type="button" aria-pressed="false" aria-controls="twStage" title="开启或关闭界面点选（Esc 也可关闭）">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>
+            <span>界面点选</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="tw-scope-row">
+        <span class="tw-label" id="scopeLabel">应用范围</span>
+        <div class="tw-segmented" role="group" aria-labelledby="scopeLabel">
+          <button type="button" data-scope="one" aria-pressed="${scope === 'all' ? 'false' : 'true'}">仅这张壁纸</button>
+          <button type="button" data-scope="all" aria-pressed="${scope === 'all' ? 'true' : 'false'}">通用样式</button>
+        </div>
+        <button class="tw-text-btn tw-scope-reset" id="unlink" type="button" title="丢弃这张壁纸的单独设置，跟随通用样式">恢复通用</button>
+      </div>
+
+      <div class="tw-tabs" role="tablist" aria-label="样式编辑分类">
+        <button type="button" class="tw-tab" id="tabAppearance" role="tab" aria-selected="true" aria-controls="panel-appearance" tabindex="0">外观</button>
+        <button type="button" class="tw-tab" id="tabLight" role="tab" aria-selected="false" aria-controls="panel-light" tabindex="-1">动态光效<span class="tw-count" id="tabLightCount">${String(state.light.count)}</span></button>
+      </div>
+
+      <section class="tw-panel" id="panel-appearance" role="tabpanel" aria-labelledby="tabAppearance">
+        <div class="tw-picker-block" id="pickerBlock">
+          <button class="tw-current" id="componentTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="componentMenu">
+            <span class="tw-current-icon" id="componentIcon" aria-hidden="true"></span>
+            <span class="tw-current-copy"><small id="componentState">默认外观</small><b id="componentName">对话输入框</b></span>
+            <svg aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <p class="tw-picker-help">点击上方组件名称可搜索和切换组件。</p>
+          <div id="picked" class="tw-picked" hidden></div>
+        </div>
+
+        <section id="presetSection" aria-labelledby="presetTitle">
+          <div class="tw-section-head"><h2 id="presetTitle">材质预设</h2><button class="tw-text-btn" id="clear" type="button">还原当前组件</button></div>
+          <div class="tw-presets" role="radiogroup" aria-labelledby="presetTitle">
+            ${presetOrder
+              .map(
+                (
+                  name,
+                ) => `<button class="tw-preset" id="${name}" type="button" role="radio" aria-checked="false" data-preset="${name}">
+                  <span class="tw-swatch ${name === 'glass' ? 'deep' : name === 'plain' ? 'clear' : name}"><span class="tw-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span></span>
+                  <span class="tw-preset-name">${presets[name].label}</span>
+                </button>`,
+              )
+              .join('')}
+          </div>
+        </section>
+
+        <section class="tw-group is-open" id="groupMaterial">
+          <button class="tw-group-head" type="button" aria-expanded="true" aria-controls="groupMaterialBody">
+            <span class="tw-index">01</span><span class="tw-group-title">卡片材质</span><span class="tw-group-meta" id="materialMeta">渐变 · 50%</span>
+            <svg aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="tw-group-body" id="groupMaterialBody"><div class="tw-group-inner"><div class="tw-group-content">
+            <div class="tw-surface-row">
+              <label class="tw-toggle-inline"><input class="tw-switch-input" type="checkbox" id="inHasSurface" data-key="hasSurface"><span class="tw-switch" aria-hidden="true"></span><span>表面</span></label>
+              <label class="tw-toggle-inline"><input class="tw-switch-input" type="checkbox" id="inHasGradient" data-key="hasGradient"><span class="tw-switch" aria-hidden="true"></span><span>渐变</span></label>
+              <div class="tw-color-pair">
+                <label class="tw-color-field" id="fillField" title="底色"><input type="color" id="inFill" data-key="fill" aria-label="底色"><span class="tw-color-swatch" aria-hidden="true"></span><span>底色</span></label>
+                <label class="tw-color-field" id="fill2Field" title="渐变终色"><input type="color" id="inFill2" data-key="fill2" aria-label="渐变终色"><span class="tw-color-swatch" aria-hidden="true"></span><span>终色</span></label>
+              </div>
+            </div>
+            <div class="tw-range-row"><span>不透明度</span><input type="range" id="inOpacity" data-key="opacity" min="0" max="100" value="50"><output for="inOpacity">50%</output></div>
+            <div class="tw-range-row"><span>毛玻璃</span><input type="range" id="inBlur" data-key="blur" min="0" max="48" value="22"><output for="inBlur">22px</output></div>
+            <div class="tw-range-row"><span>圆角</span><input type="range" id="inRadius" data-key="radius" min="0" max="56" value="24"><output for="inRadius">24px</output></div>
+            <div class="tw-range-row"><span>阴影</span><input type="range" id="inShadow" data-key="shadow" min="0" max="60" value="18"><output for="inShadow">18%</output></div>
+          </div></div></div>
+        </section>
+
+        <section class="tw-group" id="groupStroke">
+          <button class="tw-group-head" type="button" aria-expanded="false" aria-controls="groupStrokeBody">
+            <span class="tw-index">02</span><span class="tw-group-title">渐变与描边</span><span class="tw-group-meta" id="strokeMeta">1px · 55%</span>
+            <svg aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="tw-group-body" id="groupStrokeBody" hidden><div class="tw-group-inner"><div class="tw-group-content">
+            <div class="tw-range-row"><span>渐变角度</span><input type="range" id="inGradientAngle" data-key="gradientAngle" min="0" max="360" value="135"><output for="inGradientAngle">135°</output></div>
+            <div class="tw-color-row">
+              <label class="tw-label" for="inEdge">描边颜色</label>
+              <label class="tw-color-field tw-color-field-wide" title="描边颜色"><input type="color" id="inEdge" data-key="edge" aria-label="描边颜色"><span class="tw-color-swatch" aria-hidden="true"></span><span class="tw-color-code" id="edgeCode">#FFFFFF</span></label>
+            </div>
+            <div class="tw-range-row"><span>线宽</span><input type="range" id="inBorder" data-key="border" min="0" max="8" value="1"><output for="inBorder">1px</output></div>
+            <div class="tw-range-row"><span>描边强度</span><input type="range" id="inLine" data-key="line" min="0" max="100" value="55"><output for="inLine">55%</output></div>
+          </div></div></div>
+        </section>
+
+        <section class="tw-group" id="groupType">
+          <button class="tw-group-head" type="button" aria-expanded="false" aria-controls="groupTypeBody">
+            <span class="tw-index">03</span><span class="tw-group-title">字体排版</span><span class="tw-group-meta" id="typeMeta">跟随默认</span>
+            <svg aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="tw-group-body" id="groupTypeBody" hidden><div class="tw-group-inner"><div class="tw-group-content">
+            <div class="tw-switch-row">
+              <label class="tw-toggle-inline" for="inHasType"><input class="tw-switch-input" type="checkbox" id="inHasType" data-key="hasType"><span class="tw-switch" aria-hidden="true"></span><span>启用自定义文字</span></label>
+              <span class="tw-switch-note">颜色、字体与字号</span>
+            </div>
+            <div class="tw-select-row" id="fontRow">
+              <label class="tw-label" for="inFont">字体</label>
+              <div class="tw-select-wrap">
+                <input id="inFont" data-key="font" list="themeFonts" maxlength="60" placeholder="输入已安装的字体名" autocomplete="off" aria-label="字体">
+                <datalist id="themeFonts">${fontOptions.map((name) => `<option value="${name}"></option>`).join('')}</datalist>
+                <svg aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </div>
+            <div class="tw-range-row"><span>字号</span><input type="range" id="inSize" data-key="size" min="10" max="48" value="15"><output for="inSize">15px</output></div>
+            <div class="tw-range-row"><span>字重</span><input type="range" id="inWeight" data-key="weight" min="1" max="9" value="4"><output for="inWeight">400</output></div>
+            <div class="tw-range-row"><span>字距</span><input type="range" id="inSpacing" data-key="spacing" min="-3" max="24" value="0"><output for="inSpacing">0px</output></div>
+            <div class="tw-color-row">
+              <label class="tw-label" for="inInk">文字颜色</label>
+              <label class="tw-color-field tw-color-field-wide" title="文字颜色"><input type="color" id="inInk" data-key="ink" aria-label="文字颜色"><span class="tw-color-swatch" aria-hidden="true"></span><span class="tw-color-code" id="inkCode">#0B2239</span></label>
+              <label class="tw-toggle-inline tw-italic-toggle" title="使用斜体"><input class="tw-switch-input" type="checkbox" id="inItalic" data-key="italic"><span class="tw-switch" aria-hidden="true"></span><span>斜体</span></label>
+            </div>
+          </div></div></div>
+        </section>
+        <div class="tw-inline-foot"><button class="tw-text-btn" id="clearAll" type="button">重置整套样式</button></div>
+      </section>
+
+      <section class="tw-panel" id="panel-light" role="tabpanel" aria-labelledby="tabLight" hidden>
+        <section class="tw-light-showcase" aria-labelledby="lightPreviewTitle">
+          <div class="tw-light-head"><span id="lightPreviewTitle">光效速览</span><span class="tw-light-summary" id="lightSummary">星芒 · 32 个 · 50%</span></div>
+          <div class="tw-light-box"><div class="wg-stars" id="lightPreview" aria-hidden="true"></div></div>
+        </section>
+        <section class="tw-group is-open">
+          <div class="tw-group-head tw-group-head-static"><span class="tw-index">01</span><span class="tw-group-title">粒子与动态</span><span class="tw-group-meta">叠加在界面之上</span></div>
+          <div class="tw-group-body is-always-open"><div class="tw-group-inner"><div class="tw-group-content">
+            <div class="tw-kind-head"><span class="tw-label">粒子形态</span><span class="tw-field-note">点击切换</span></div>
+            <div class="tw-kind-grid" role="group" aria-label="粒子形态">
+              ${['星芒', '光斑', '初雪', '微尘']
+                .map((name) => {
+                  const glyph =
+                    name === '星芒' ? 'star' : name === '光斑' ? 'bokeh' : name === '初雪' ? 'snow' : 'dust'
+                  return `<button class="tw-kind" type="button" data-kind="${name}" aria-pressed="${String(state.light.kind === name)}"><span class="tw-glyph ${glyph}" aria-hidden="true"></span><span>${name}</span></button>`
+                })
+                .join('')}
+            </div>
+            <div class="tw-range-row"><span>数量</span><input type="range" id="inCount" data-light="count" min="0" max="100" value="${String(state.light.count)}"><output for="inCount">${String(state.light.count)}</output></div>
+            <div class="tw-range-row"><span>速度</span><input type="range" id="inSpeed" data-light="speed" min="5" max="125" value="${String(state.light.speed)}"><output for="inSpeed">${String(state.light.speed)}%</output></div>
+            <div class="tw-color-row">
+              <label class="tw-label" for="inLightColor">光色</label>
+              <label class="tw-color-field tw-color-field-wide" title="粒子光色"><input type="color" id="inLightColor" data-light="color" aria-label="粒子光色"><span class="tw-color-swatch" aria-hidden="true"></span><span class="tw-color-code" id="lightColorCode">#FFF1C9</span></label>
+            </div>
+            <div class="tw-palette" role="group" aria-label="快捷光色">
+              <span class="tw-field-note">快捷光色</span>
+              ${(['#fff1c9', '#bfe6ff', '#ffd1df', '#c9ffdf'] as const)
+                .map(
+                  (color, index) =>
+                    `<button class="tw-dot" type="button" data-light-color="${color}" aria-label="${['暖金', '冰蓝', '樱粉', '雾绿'][index] ?? '光色'}" aria-pressed="false" style="--c:${color}"></button>`,
+                )
+                .join('')}
+            </div>
+          </div></div></div>
+        </section>
+        <p class="tw-hint">光效叠加在整个工作台之上，不改变壁纸构图；数量与速度会立即生效。</p>
+      </section>
+    </div>
+
+    <div class="tw-footer">
+      <div class="tw-save-state" id="twSaveState"><i aria-hidden="true"></i><span id="twSaveLabel">有未保存的更改</span></div>
+      <button class="tw-primary-btn" id="saveTheme" type="button"><span class="tw-save-ico" id="twSaveIcon" aria-hidden="true"></span><span id="twSaveText">保存样式</span></button>
+    </div>
+
+    <div class="tw-menu" id="componentMenu" hidden>
+      <label class="tw-menu-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></svg>
+        <input type="search" id="twSearch" placeholder="搜索组件" aria-label="搜索组件" autocomplete="off">
+      </label>
+      <div class="tw-menu-list" id="componentList" role="listbox" aria-label="选择要编辑的组件"></div>
+    </div>
+  </div>
+  <aside class="tw-canvas" aria-label="DSH 工作台预览">
+    <div class="tw-canvas-bar">
+      <span class="tw-canvas-title"><i aria-hidden="true"></i>DSH 工作台</span>
+      <span class="tw-selection-name" id="twSelected"></span>
+      <button id="twRefresh" title="刷新工作台预览" aria-label="刷新工作台预览"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6m-10 8v-6h6M4 9a8.5 8.5 0 0 1 15.5-1L20 11M4 13l.5 3A8.5 8.5 0 0 0 20 15"/></svg></button>
+    </div>
+    <div class="tw-canvas-stage" id="twStage" tabindex="0" aria-label="工作台预览，在此点选组件">
+      <div class="tw-viewport">
+        <iframe title="DSH 工作台镜像" sandbox="allow-same-origin" tabindex="-1" inert aria-hidden="true"></iframe>
+        <div class="tw-ring" hidden><span></span></div>
+      </div>
+    </div>
+    <div class="tw-canvas-foot">
+      <span id="twCanvasHint">开启界面点选后，在预览中选择组件</span>
+      <button id="twZoomOut" aria-label="缩小预览">−</button>
+      <output id="twZoom">100%</output>
+      <button id="twZoomIn" aria-label="放大预览">＋</button>
+      <button id="twZoomFit">适应窗口</button>
+    </div>
+  </aside>
+  </div>`
+
+  const editor = byId('twEditor')
+  const scroll = byId('twScroll')
+  const menu = byId('componentMenu')
+  const search = input('#twSearch')
+  const list = byId('componentList')
+  const trigger = button('#componentTrigger')
+  const pickButton = button('#pick')
+  const inspectCard = byId('twInspectCard')
+  const tabAppearance = button('#tabAppearance')
+  const tabLight = button('#tabLight')
+  const panelAppearance = byId('panel-appearance')
+  const panelLight = byId('panel-light')
+  const groupMaterial = byId('groupMaterial')
+  const groupStroke = byId('groupStroke')
+  const groupType = byId('groupType')
+  const saveState = byId('twSaveState')
+  const saveLabel = byId('twSaveLabel')
+  const saveText = byId('twSaveText')
+  const saveIcon = byId('twSaveIcon')
+  const saveIcons = {
+    save: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4M8 20v-6h8v6"/></svg>',
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.4 4.4L19 7.4"/></svg>',
+  }
+  const canvasPreview = new WorkbenchPreview(root, signal, resolveInspect, selectInspected)
+
+  function resolveInspect(raw: Element): PreviewTarget | null {
+    if (!raw.isConnected || raw.closest('.whale-gallery-wall')) return null
+    const side = raw.closest('[data-slot=sidebar]')
+    if (side === raw) return { key: '左侧边栏', label: '左侧边栏', node: side }
+    if (raw.matches('[data-slot=main]')) return { key: '聊天背景', label: '聊天背景', node: raw }
+    if (raw.closest('[data-windows-menu]'))
+      return { key: '顶部操作栏', label: '顶部操作栏', node: raw.closest('[data-windows-menu]') ?? raw }
+    const named = nearestTarget(raw)
+    const tooBroad = named?.name === '聊天背景' || named?.name === '全局字体'
+    if (named && (named.distance === 0 || (named.distance <= 3 && !tooBroad))) {
+      const selector = targets.get(named.name)
+      const matched = selector ? raw.closest(selector) : null
+      if (matched && targets.has(named.name)) return { key: named.name, label: named.name, node: matched }
     }
-    if (idleTimer) {
-      clearTimeout(idleTimer)
-      idleTimer = 0
+    let candidate: Element | null = raw
+    while (candidate && candidate !== document.body && candidate !== document.documentElement) {
+      const selector = selectorOf(candidate)
+      if (valid(selector))
+        return { key: selector, label: '点选 · ' + describeNode(candidate), node: candidate }
+      candidate = candidate.parentElement
+    }
+    return null
+  }
+
+  function setInspect(next: boolean): void {
+    inspectMode = next
+    inspectCard.classList.toggle('is-on', next)
+    pickButton.setAttribute('aria-pressed', String(next))
+    byId('twInspectStatus').textContent = next ? '界面点选已开启' : '界面点选已关闭'
+    byId('twInspectHint').textContent = next ? '点击预览中的组件调整样式' : '开启后可在预览中点选'
+    byId('twCanvasHint').textContent = next
+      ? '点击组件以编辑 · Esc 退出点选'
+      : '开启界面点选以选择组件'
+    canvasPreview.enable(next)
+  }
+
+  function selectInspected(target: PreviewTarget): void {
+    if (target.key.startsWith('@')) {
+      state.labels[target.key] = target.label.replace(/^点选 · /, '')
+      refreshMenuOptions()
+    }
+    if (panelAppearance.hidden) setTab('appearance')
+    key = target.key
+    closeMenu()
+    renderControls()
+    const rect = trigger.getBoundingClientRect()
+    const visible = scroll.getBoundingClientRect()
+    if (rect.top < visible.top || rect.bottom > visible.bottom) scroll.scrollTop = 0
+  }
+
+  function syncSaveState(): void {
+    const dirty = initial !== JSON.stringify([scope, state.skins, state.light])
+    saveState.classList.toggle('is-saved', !dirty)
+    saveLabel.textContent = dirty ? '有未保存的更改' : '已与当前样式同步'
+  }
+
+  function syncMenuState(): void {
+    for (const option of Array.from(list.querySelectorAll<HTMLElement>('.tw-menu-option'))) {
+      const value = option.dataset.option
+      if (!value) continue
+      option.setAttribute('aria-selected', String(value === key))
+      option.classList.toggle('has-custom', Boolean(state.skins[value]) || value.startsWith('@'))
     }
   }
-  signal.addEventListener(
-    'abort',
-    () => {
-      cancelScheduled()
-      media.clear()
-      preview.dispose()
-    },
-    { once: true },
-  )
-  const sampleOptions = (changed?: string): SampleOptions => {
-    const custom = key.startsWith('@')
-    const meta = pickedMeta.get(key)
-    const selector = targets.get(key) ?? (custom ? key.slice(1) : undefined)
-    return {
-      key,
-      label: custom ? (state.labels[key] ?? '自定义组件') : key,
-      selector,
-      index: meta?.index,
-      isCustom: custom,
-      fallbackKey: custom ? meta?.kind : key,
-      skin: state.skins[key],
-      appearance: () => appearance.text(),
-      live: key !== '全局字体' && key !== '聊天背景' && selector !== undefined,
-      changed,
+
+  function filterMenu(): void {
+    const query = search.value.trim().toLowerCase()
+    let visible = 0
+    for (const group of Array.from(list.querySelectorAll<HTMLElement>('.tw-menu-group'))) {
+      let groupVisible = 0
+      for (const option of Array.from(group.querySelectorAll<HTMLElement>('.tw-menu-option'))) {
+        const match = !query || (option.dataset.search ?? '').includes(query)
+        option.hidden = !match
+        if (match) groupVisible += 1
+      }
+      group.hidden = groupVisible === 0
+      visible += groupVisible
     }
+    const empty = list.querySelector<HTMLElement>('.tw-menu-empty')
+    if (empty) empty.hidden = visible > 0
   }
-  const paintNow = (): void => {
-    cancelScheduled()
-    changedField = undefined
-    appearance.apply(item.id, true, state)
-    const l = state.light
-    setStars(ui('.wg-stars'), l.count, l.color, l.speed, l.kind)
-    const name = key.startsWith('@') ? '点选 · ' + (state.labels[key] ?? '自定义组件') : key
-    sample.setAttribute('aria-label', '组件预览：' + name)
-    const mode = preview.update(sampleOptions())
-    ui('#sampleHint').textContent = mode === 'live' ? '当前页面实景' : '组件示例'
+
+  function addOption(group: HTMLElement, value: string): void {
+    const option = document.createElement('button')
+    option.type = 'button'
+    option.className = 'tw-menu-option'
+    option.dataset.option = value
+    option.dataset.search = `${value} ${nameOf(value)}`.toLowerCase()
+    option.setAttribute('role', 'option')
+    option.setAttribute('aria-selected', String(value === key))
+    option.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${iconFor(value)}</svg>`
+    const name = document.createElement('span')
+    name.textContent = nameOf(value)
+    const mark = document.createElement('span')
+    mark.className = 'tw-menu-custom'
+    mark.setAttribute('aria-hidden', 'true')
+    option.append(name, mark)
+    option.classList.toggle('has-custom', Boolean(state.skins[value]) || value.startsWith('@'))
+    group.append(option)
   }
-  const scheduleDraft = (field: string): void => {
-    changedField = field
-    if (paintFrame) return
-    paintFrame = requestAnimationFrame(() => {
-      paintFrame = 0
-      if (signal.aborted) return
-      const fieldName = changedField
-      changedField = undefined
-      preview.update(sampleOptions(fieldName), true)
+
+  function refreshMenuOptions(): void {
+    const builtIns = new Set(targets.keys())
+    list.replaceChildren()
+    for (const definition of builtInGroups) {
+      const keys = definition.keys.filter((name) => builtIns.has(name))
+      if (!keys.length) continue
+      const group = document.createElement('div')
+      group.className = 'tw-menu-group'
+      const label = document.createElement('div')
+      label.className = 'tw-menu-group-label'
+      label.textContent = definition.name
+      group.append(label)
+      for (const name of keys) addOption(group, name)
+      list.append(group)
+    }
+    const custom = Array.from(new Set([...Object.keys(state.labels), ...Object.keys(state.skins)])).filter(
+      (name) => name.startsWith('@') || !builtIns.has(name),
+    )
+    if (custom.length) {
+      const group = document.createElement('div')
+      group.className = 'tw-menu-group'
+      const label = document.createElement('div')
+      label.className = 'tw-menu-group-label'
+      label.textContent = '从界面点选'
+      group.append(label)
+      for (const name of custom) addOption(group, name)
+      list.append(group)
+    }
+    const empty = document.createElement('div')
+    empty.className = 'tw-menu-empty'
+    empty.hidden = true
+    empty.textContent = '没有找到组件，换个词试试'
+    list.append(empty)
+    if (!builtIns.has(key) && !custom.includes(key) && valid(key)) {
+      const group = document.createElement('div')
+      group.className = 'tw-menu-group'
+      const label = document.createElement('div')
+      label.className = 'tw-menu-group-label'
+      label.textContent = '当前组件'
+      group.append(label)
+      addOption(group, key)
+      list.append(group)
+    }
+    filterMenu()
+    syncMenuState()
+  }
+
+  function positionMenu(): void {
+    if (menu.hidden) return
+    const anchor = trigger.getBoundingClientRect()
+    const area = editor.getBoundingClientRect()
+    const below = area.bottom - anchor.bottom - 14
+    const above = anchor.top - area.top - 14
+    const flip = below < 260 && above > below
+    menu.style.maxHeight = String(Math.min(370, flip ? above : below)) + 'px'
+    menu.style.left = String(Math.round(anchor.left - area.left)) + 'px'
+    menu.style.top =
+      String(Math.round((flip ? anchor.top - menu.offsetHeight - 6 : anchor.bottom + 6) - area.top)) + 'px'
+    menu.style.width = `${String(Math.round(anchor.width))}px`
+  }
+
+  function openMenu(): void {
+    menu.hidden = false
+    trigger.setAttribute('aria-expanded', 'true')
+    search.value = ''
+    filterMenu()
+    syncMenuState()
+    positionMenu()
+    window.requestAnimationFrame(() => {
+      search.focus({ preventScroll: true })
     })
   }
-  const scheduleFull = (): void => {
-    if (idleTimer) clearTimeout(idleTimer)
+
+  function closeMenu(refocus = false): void {
+    if (menu.hidden) return
+    menu.hidden = true
+    trigger.setAttribute('aria-expanded', 'false')
+    if (refocus) trigger.focus({ preventScroll: true })
+  }
+
+  function setGroupOpen(card: HTMLElement, open: boolean): void {
+    const head = card.querySelector<HTMLElement>('.tw-group-head[aria-expanded]')
+    const body = card.querySelector<HTMLElement>('.tw-group-body')
+    const pending = closeTimers.get(card)
+    if (pending) window.clearTimeout(pending)
+    closeTimers.delete(card)
+    if (open) {
+      if (body) {
+        body.hidden = false
+        body.inert = false
+      }
+      card.getBoundingClientRect()
+      card.classList.add('is-open')
+      head?.setAttribute('aria-expanded', 'true')
+    } else {
+      card.classList.remove('is-open')
+      head?.setAttribute('aria-expanded', 'false')
+      if (body) body.inert = true
+      const timer = window.setTimeout(() => {
+        if (body) body.hidden = true
+        closeTimers.delete(card)
+      }, 280)
+      closeTimers.set(card, timer)
+    }
+  }
+
+  function applyNow(): void {
+    if (idleTimer) window.clearTimeout(idleTimer)
+    idleTimer = 0
+    appearance.apply(item.id, true, state)
+    syncLightVisuals()
+    canvasPreview.update(appearance.text(), state.light)
+    syncSaveState()
+  }
+
+  function scheduleApply(): void {
+    if (idleTimer) window.clearTimeout(idleTimer)
     idleTimer = window.setTimeout(() => {
       idleTimer = 0
-      if (!signal.aborted) paintNow()
-    }, 220)
+      if (!signal.aborted) applyNow()
+    }, 70)
   }
-  const flushPending = (): void => {
-    if (idleTimer || paintFrame || changedField !== undefined) paintNow()
+
+  function syncLightVisuals(): void {
+    const light = state.light
+    setStars(byId('lightPreview'), light.count, light.color, light.speed, light.kind)
   }
-  const display = (): void => {
-    cancelScheduled()
-    changedField = undefined
-    target.replaceChildren()
-    for (const name of new Set([
-      ...targets.keys(),
-      ...Object.keys(state.labels),
-      ...Object.keys(state.skins),
-      key,
-    ])) {
-      const custom = name.startsWith('@')
-      const label = custom ? (state.labels[name] ?? name.slice(1)) : name
-      const shown = label.length > 44 ? label.slice(0, 43) + '…' : label
-      target.add(new Option((state.skins[name] ? '●  ' : '') + (custom ? '点选 · ' + shown : shown), name))
-    }
-    target.value = key
-    const customLabel = key.startsWith('@') ? (state.labels[key] ?? '自定义组件') : ''
-    const sampleName = ui('#sampleName')
-    sampleName.textContent = key.startsWith('@') ? '点选 · ' + customLabel : key
-    sampleName.title = customLabel
-    const info = ui('#picked')
-    if (key.startsWith('@')) {
-      const dot = document.createElement('span')
-      dot.className = 'picked-dot'
-      const text = document.createElement('div')
-      const title = document.createElement('b')
-      title.textContent = '已从界面选中'
-      const name = document.createElement('span')
-      name.className = 'picked-name'
-      name.textContent = customLabel
-      const selector = document.createElement('code')
-      selector.textContent = key.slice(1)
-      selector.title = key.slice(1)
-      text.append(title, name, selector)
-      info.replaceChildren(dot, text)
-      info.hidden = false
-    } else {
+
+  function syncRange(target: HTMLInputElement, prop: keyof Skin | 'count' | 'speed'): void {
+    const min = Number(target.min || 0)
+    const max = Number(target.max || 100)
+    const value = target.valueAsNumber
+    const percent = max === min ? 0 : ((value - min) / (max - min)) * 100
+    target.style.setProperty('--p', `${Math.max(0, Math.min(100, percent)).toFixed(1)}%`)
+    const output = target.closest('.tw-range-row')?.querySelector('output')
+    if (!output) return
+    if (prop === 'weight') output.textContent = String(Math.round(value * 100))
+    else if (prop === 'count') output.textContent = String(Math.round(value))
+    else if (prop === 'speed') output.textContent = `${String(Math.round(value))}%`
+    else output.textContent = `${String(value)}${fieldUnits[prop] ?? ''}`
+  }
+
+  function syncColor(target: HTMLInputElement): void {
+    const field = target.closest<HTMLElement>('.tw-color-field')
+    if (!field) return
+    field.style.setProperty('--swatch', target.value)
+    const code = field.querySelector<HTMLElement>('.tw-color-code')
+    if (code) code.textContent = target.value.toUpperCase()
+  }
+
+  function setLineDisabled(target: HTMLInputElement, disabled: boolean, row: string): void {
+    target.disabled = disabled
+    target.closest(row)?.classList.toggle('is-disabled', disabled)
+  }
+
+  function setColorDisabled(target: HTMLInputElement, disabled: boolean): void {
+    target.disabled = disabled
+    target.closest('.tw-color-field')?.classList.toggle('is-disabled', disabled)
+  }
+
+  function syncLightControls(): void {
+    const light = state.light
+    const countInput = input('#inCount')
+    const speedInput = input('#inSpeed')
+    const colorInput = input('#inLightColor')
+    countInput.value = String(light.count)
+    speedInput.value = String(light.speed)
+    colorInput.value = light.color
+    syncRange(countInput, 'count')
+    syncRange(speedInput, 'speed')
+    syncColor(colorInput)
+    for (const node of Array.from(root.querySelectorAll<HTMLButtonElement>('.tw-kind')))
+      node.setAttribute('aria-pressed', String(node.dataset.kind === light.kind))
+    for (const dot of Array.from(root.querySelectorAll<HTMLButtonElement>('.tw-dot')))
+      dot.setAttribute(
+        'aria-pressed',
+        String((dot.dataset.lightColor ?? '').toLowerCase() === light.color.toLowerCase()),
+      )
+    byId('lightSummary').textContent =
+      light.count > 0
+        ? `${light.kind} · ${String(light.count)} 个 · ${String(light.speed)}%`
+        : `${light.kind} · 已关闭`
+    byId('tabLightCount').textContent = String(light.count)
+  }
+
+  function renderPicked(): void {
+    const info = byId('picked')
+    info.replaceChildren()
+    if (!key.startsWith('@')) {
       info.hidden = true
-      info.replaceChildren()
+      return
     }
-    const skin = state.skins[key] ?? defaultSkin(key)
-    const panel = ui('.properties')
-    panel.innerHTML =
-      (key === '全局字体'
-        ? ''
-        : `<h3>卡片材质</h3><div class="pair">${field('hasSurface', '启用', 'checkbox')}${field('fill', '底色')}</div>
- <div class="pair">${field('hasGradient', '渐变底色', 'checkbox')}${field('fill2', '渐变终色')}</div>${range('gradientAngle', '渐变角度', 0, 360, '°')}
- ${range('opacity', '不透明度', 0, 100, '%')}${range('blur', '毛玻璃', 0, 48, 'px')}${range('radius', '圆角', 0, 56, 'px')}${range('shadow', '阴影', 0, 60, '%')}${field('edge', '描边颜色')}${range('border', '线宽', 0, 8, 'px')}${range('line', '描边强度', 0, 100, '%')}`) +
-      (key === '顶部操作栏'
-        ? ''
-        : `<h3>字体排版</h3>${field('hasType', '启用自定义文字', 'checkbox')}${fontControls}${range('size', '字号', 10, 48, 'px')}`)
-    bindFields(panel, skin, (name) => {
-      const flag = ['font', 'weight', 'ink', 'size', 'spacing', 'italic'].includes(name)
-        ? 'hasType'
-        : ['fill2', 'gradientAngle'].includes(name)
-          ? 'hasGradient'
-          : 'hasSurface'
-      if (!name.startsWith('has')) {
-        if (flag === 'hasGradient') {
-          skin.hasSurface = true
-          find(panel, '[data-key=hasSurface]', HTMLInputElement).checked = true
-        }
-        skin[flag] = true
-        find(panel, '[data-key=' + flag + ']', HTMLInputElement).checked = true
+    info.hidden = false
+    const dot = document.createElement('span')
+    dot.className = 'tw-picked-dot'
+    const text = document.createElement('div')
+    const title = document.createElement('b')
+    title.textContent = '已从界面选中'
+    const label = document.createElement('span')
+    label.className = 'tw-picked-name'
+    label.textContent = state.labels[key] ?? '自定义组件'
+    const code = document.createElement('code')
+    code.textContent = key.slice(1)
+    code.title = key.slice(1)
+    text.append(title, label, code)
+    info.append(dot, text)
+  }
+
+  function renderControls(): void {
+    const current = displaySkin(key)
+    byId('componentName').textContent = nameOf(key)
+    byId('twSelected').textContent = nameOf(key)
+    canvasPreview.highlight(key, nameOf(key))
+    byId('componentState').textContent = state.skins[key]
+      ? '已自定义'
+      : activePreset(key, current)
+        ? '预设外观'
+        : '默认外观'
+    byId('componentIcon').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${iconFor(key)}</svg>`
+    renderPicked()
+    for (const field of Array.from(
+      root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('#panel-appearance [data-key]'),
+    )) {
+      const prop = field.dataset.key as keyof Skin | undefined
+      if (!prop) continue
+      const value = current[prop]
+      if ('checked' in field && field.type === 'checkbox') field.checked = Boolean(value)
+      else field.value = String(value)
+      if ('checked' in field && field.type === 'range') syncRange(field, prop)
+      else if ('checked' in field && field.type === 'color') syncColor(field)
+    }
+    const fill2 = input('#inFill2')
+    setColorDisabled(fill2, !current.hasGradient)
+    const typeOff = !current.hasType
+    setLineDisabled(input('#inFont'), typeOff, '.tw-select-row')
+    setLineDisabled(input('#inSize'), typeOff, '.tw-range-row')
+    setLineDisabled(input('#inWeight'), typeOff, '.tw-range-row')
+    setLineDisabled(input('#inSpacing'), typeOff, '.tw-range-row')
+    setColorDisabled(input('#inInk'), typeOff)
+    const italic = input('#inItalic')
+    italic.disabled = typeOff
+    italic.closest('.tw-italic-toggle')?.classList.toggle('is-disabled', typeOff)
+    byId('materialMeta').textContent = !current.hasSurface
+      ? '未启用'
+      : `${current.hasGradient ? '渐变' : '纯色'} · ${String(current.opacity)}%`
+    byId('strokeMeta').textContent = `${String(current.border)}px · ${String(current.line)}%`
+    byId('typeMeta').textContent = current.hasType
+      ? `${shortFont(current.font)} · ${String(current.size)}px`
+      : '跟随默认'
+    const globalFont = key === '全局字体'
+    groupMaterial.hidden = globalFont
+    groupStroke.hidden = globalFont
+    if (globalFont) setGroupOpen(groupType, true)
+    const matched = activePreset(key, current)
+    for (const preset of Array.from(root.querySelectorAll<HTMLButtonElement>('.tw-preset')))
+      preset.setAttribute('aria-checked', String(preset.dataset.preset === matched))
+    syncMenuState()
+  }
+
+  function selectComponent(next: string): void {
+    if (!next || next === key) {
+      closeMenu()
+      return
+    }
+    key = next
+    closeMenu()
+    if (key === '全局字体') setGroupOpen(groupType, true)
+    renderControls()
+    scheduleApply()
+  }
+
+  function setTab(next: 'appearance' | 'light', focus = false): void {
+    const light = next === 'light'
+    tabAppearance.setAttribute('aria-selected', String(!light))
+    tabAppearance.tabIndex = light ? -1 : 0
+    tabLight.setAttribute('aria-selected', String(light))
+    tabLight.tabIndex = light ? 0 : -1
+    panelAppearance.hidden = light
+    panelLight.hidden = !light
+    closeMenu()
+    scroll.scrollTop = 0
+    if (light) {
+      syncLightControls()
+      syncLightVisuals()
+    }
+    if (focus) (light ? tabLight : tabAppearance).focus({ preventScroll: true })
+  }
+
+  function setScope(next: 'one' | 'all', announce = true): void {
+    scope = next === 'all' ? 'all' : item.id
+    editor.dataset.scope = next === 'all' ? 'all' : 'one'
+    for (const scopeButton of Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-scope]')))
+      scopeButton.setAttribute(
+        'aria-pressed',
+        String(scopeButton.dataset.scope === (next === 'all' ? 'all' : 'one')),
+      )
+    syncSaveState()
+    if (announce) notify(next === 'all' ? '将保存为通用样式' : '将保存为仅这张壁纸的样式', 'info')
+  }
+
+  function onField(event: Event): void {
+    const target = event.currentTarget
+    if (!(
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLSelectElement ||
+      target instanceof win.HTMLInputElement ||
+      target instanceof win.HTMLSelectElement
+    ))
+      return
+    const prop = target.dataset.key as keyof Skin | undefined
+    if (!prop) return
+    const current = ensureSkin(key)
+    let value: string | number | boolean
+    if ('checked' in target && target.type === 'checkbox') value = target.checked
+    else if ('checked' in target && target.type === 'range') value = target.valueAsNumber
+    else value = target.value
+    Reflect.set(current, prop, value)
+    if (gradientKeys.has(prop)) current.hasGradient = true
+    if (typeKeys.has(prop)) current.hasType = true
+    if (surfaceKeys.has(prop)) current.hasSurface = true
+    renderControls()
+    if (prop === 'hasSurface' || prop === 'hasGradient' || prop === 'hasType') applyNow()
+    else scheduleApply()
+  }
+
+  function onLight(): void {
+    state.light.kind =
+      Array.from(root.querySelectorAll<HTMLButtonElement>('.tw-kind')).find(
+        (node) => node.getAttribute('aria-pressed') === 'true',
+      )?.dataset.kind ?? state.light.kind
+    state.light.count = Math.max(0, Math.min(100, Math.round(input('#inCount').valueAsNumber)))
+    state.light.speed = Math.max(5, Math.min(125, Math.round(input('#inSpeed').valueAsNumber)))
+    state.light.color = input('#inLightColor').value
+    syncLightControls()
+    syncLightVisuals()
+    scheduleApply()
+  }
+
+  refreshMenuOptions()
+  trigger.addEventListener('click', () => {
+    if (menu.hidden) openMenu()
+    else closeMenu(true)
+  })
+  search.addEventListener('input', filterMenu)
+  search.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      const first = Array.from(list.querySelectorAll<HTMLElement>('.tw-menu-option')).find(
+        (node) => !node.hidden,
+      )
+      if (first?.dataset.option) {
+        selectComponent(first.dataset.option)
+        trigger.focus({ preventScroll: true })
       }
-      if (!state.skins[key] && target.selectedOptions[0])
-        target.selectedOptions[0].text = '●  ' + target.selectedOptions[0].text
-      state.skins[key] = skin
-      if (name === 'hasSurface' || name === 'hasType' || name === 'hasGradient') paintNow()
-      else {
-        scheduleDraft(name)
-        scheduleFull()
+    } else if (event.key === 'ArrowDown') {
+      const first = Array.from(list.querySelectorAll<HTMLElement>('.tw-menu-option')).find(
+        (node) => !node.hidden,
+      )
+      if (first) {
+        event.preventDefault()
+        first.focus({ preventScroll: true })
       }
+    }
+  })
+  list.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element || event.target instanceof win.Element)) return
+    const option = event.target.closest<HTMLElement>('.tw-menu-option')
+    if (!option?.dataset.option) return
+    selectComponent(option.dataset.option)
+    trigger.focus({ preventScroll: true })
+  })
+  list.addEventListener('keydown', (event) => {
+    if (
+      !(event.target instanceof Element || event.target instanceof win.Element) ||
+      (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')
+    )
+      return
+    const option = event.target.closest<HTMLElement>('.tw-menu-option')
+    if (!option) return
+    const visible = Array.from(list.querySelectorAll<HTMLElement>('.tw-menu-option')).filter(
+      (node) => !node.hidden,
+    )
+    const at = visible.indexOf(option)
+    event.preventDefault()
+    visible[Math.max(0, Math.min(visible.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))]?.focus({
+      preventScroll: true,
     })
-    const light = ui('#light')
-    bindFields(light, state.light, () => {
-      const l = state.light
-      setStars(ui('.wg-stars'), l.count, l.color, l.speed, l.kind)
-      scheduleFull()
-    })
-    paintNow()
+  })
+  const closeMenuOutside = (event: Event): void => {
+    if (menu.hidden) return
+    const path = event.composedPath()
+    if (path.includes(menu) || path.includes(trigger)) return
+    closeMenu()
   }
-  target.onchange = () => {
-    key = target.value
-    display()
-  }
-  binding.onchange = () => {
-    scope = binding.value === 'all' ? 'all' : item.id
-    ui('#unlink').hidden = scope === 'all'
-  }
-  ui('#unlink').hidden = scope === 'all'
-  ui('#unlink').onclick = () => {
-    appearance.remove(item.id)
-    work.back()
-    notify('已恢复通用样式')
-  }
-  ui('#pick').onclick = () => {
-    pick(root, signal, (picked) => {
-      if (!picked) return
-      if (!valid(picked.key)) {
-        notify('请改选组件内部的元素', 'error')
-        return
-      }
-      key = picked.key
-      if (key.startsWith('@')) {
-        state.labels[key] = picked.label
-        pickedMeta.set(key, { index: picked.index, kind: picked.kind })
-      }
-      display()
-      notify('已选中界面组件：' + picked.label)
+  root.addEventListener('pointerdown', closeMenuOutside, { signal })
+  scroll.addEventListener(
+    'scroll',
+    () => {
+      closeMenu()
+    },
+    { passive: true, signal },
+  )
+  pickButton.addEventListener('click', () => {
+    setInspect(!inspectMode)
+  })
+  for (const preset of Array.from(root.querySelectorAll<HTMLButtonElement>('.tw-preset'))) {
+    preset.addEventListener('click', () => {
+      const name = preset.dataset.preset as PresetKey | undefined
+      if (!name) return
+      state.skins[key] = presetSkin(key, presets[name].skin)
+      applyNow()
+      renderControls()
+      notify('已应用「' + presets[name].label + '」预设')
     })
   }
-  ui('#try').onclick = () => {
-    root.closest('dialog')?.classList.add('peeking')
-  }
-  ui('#glass').onclick = () => {
-    state.skins[key] = presetSkin(key, { ...glass })
-    display()
-    notify('已应用「玻璃卡片」预设')
-  }
-  ui('#night').onclick = () => {
-    state.skins[key] = presetSkin(key, {
-      ...glass,
-      fill: '#101928',
-      ink: '#ffffff',
-      hasType: true,
-      opacity: 66,
-    })
-    display()
-    notify('已应用「深色」预设')
-  }
-  ui('#plain').onclick = () => {
-    state.skins[key] = presetSkin(key, { ...glass, opacity: 12, blur: 5, shadow: 0 })
-    display()
-    notify('已应用「清透」预设')
-  }
-  ui('#clear').onclick = () => {
-    const label = key.startsWith('@') ? (state.labels[key] ?? '自定义组件') : key
+  button('#clear').addEventListener('click', () => {
+    const label = nameOf(key)
     Reflect.deleteProperty(state.skins, key)
-    key = targets.has(key) ? key : '对话输入框'
-    display()
+    if (!targets.has(key)) key = '对话输入框'
+    refreshMenuOptions()
+    applyNow()
+    renderControls()
     notify('已还原「' + label + '」样式')
-  }
-  ui('#clearAll').onclick = () => {
+  })
+  button('#clearAll').addEventListener('click', () => {
     state = defaults()
-    display()
+    applyNow()
+    renderControls()
+    syncLightControls()
     notify('已重置整套样式')
+  })
+  for (const head of Array.from(
+    root.querySelectorAll<HTMLButtonElement>('button.tw-group-head[aria-expanded]'),
+  )) {
+    head.addEventListener('click', () => {
+      const card = head.closest<HTMLElement>('.tw-group')
+      if (card) setGroupOpen(card, !card.classList.contains('is-open'))
+    })
   }
-  ui('#saveTheme').onclick = () => {
+  for (const field of Array.from(
+    root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('#panel-appearance [data-key]'),
+  ))
+    field.addEventListener('input', onField)
+  for (const kind of Array.from(root.querySelectorAll<HTMLButtonElement>('.tw-kind'))) {
+    kind.addEventListener('click', () => {
+      state.light.kind = kind.dataset.kind ?? state.light.kind
+      syncLightControls()
+      syncLightVisuals()
+      scheduleApply()
+    })
+  }
+  for (const field of Array.from(root.querySelectorAll<HTMLInputElement>('[data-light]'))) {
+    if (field.type === 'range' || field.type === 'color') field.addEventListener('input', onLight)
+  }
+  for (const dot of Array.from(root.querySelectorAll<HTMLButtonElement>('.tw-dot'))) {
+    dot.addEventListener('click', () => {
+      if (dot.dataset.lightColor) input('#inLightColor').value = dot.dataset.lightColor
+      onLight()
+    })
+  }
+  tabAppearance.addEventListener('click', () => {
+    setTab('appearance')
+  })
+  tabLight.addEventListener('click', () => {
+    setTab('light')
+  })
+  find(root, '.tw-tabs').addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    setTab(tabAppearance.getAttribute('aria-selected') === 'true' ? 'light' : 'appearance', true)
+  })
+  for (const scopeButton of Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-scope]'))) {
+    scopeButton.addEventListener('click', () => {
+      if (scopeButton.dataset.scope === 'all') setScope('all')
+      else setScope('one')
+    })
+  }
+  button('#unlink').addEventListener('click', () => {
+    appearance.remove(item.id)
+    state = read('all') ?? defaults()
+    setScope('all', false)
+    initial = JSON.stringify([scope, state.skins, state.light])
+    refreshMenuOptions()
+    applyNow()
+    renderControls()
+    syncLightControls()
+    notify('已恢复通用样式')
+  })
+  button('#saveTheme').addEventListener('click', () => {
     try {
-      flushPending()
-      localStorage.setItem(storage + scope, JSON.stringify(state))
-      if (scope === 'all') appearance.remove(item.id)
+      applyNow()
+      if (scope === 'all') {
+        localStorage.setItem(storage + 'all', JSON.stringify(state))
+        appearance.remove(item.id)
+      } else {
+        localStorage.setItem(storage + scope, JSON.stringify(state))
+      }
       work.back()
       notify(scope === 'all' ? '已保存通用样式' : '已绑定到「' + item.name + '」')
     } catch {
       notify('存储不足，样式未保存', 'error')
     }
-  }
-  display()
+  })
+  saveText.textContent = '保存样式'
+  saveIcon.innerHTML = saveIcons.save
+
+  root.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape') {
+        if (!menu.hidden) {
+          event.preventDefault()
+          event.stopPropagation()
+          closeMenu(true)
+          return
+        }
+        if (inspectMode) {
+          event.preventDefault()
+          event.stopPropagation()
+          setInspect(false)
+        }
+        return
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
+        const target = event.target
+        const typing =
+          (target instanceof HTMLInputElement || target instanceof win.HTMLInputElement) &&
+          ['text', 'search', 'email', 'url', 'password'].includes(target.type)
+        if (typing) return
+        event.preventDefault()
+        setInspect(!inspectMode)
+      }
+    },
+    { signal },
+  )
+
+  signal.addEventListener(
+    'abort',
+    () => {
+      if (idleTimer) window.clearTimeout(idleTimer)
+      idleTimer = 0
+      root.classList.remove('theme-workspace')
+    },
+    { once: true },
+  )
+
+  syncLightControls()
+  syncLightVisuals()
+  renderControls()
+  applyNow()
+  setInspect(false)
 }

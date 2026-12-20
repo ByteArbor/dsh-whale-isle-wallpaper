@@ -203,36 +203,103 @@ const fixture = async (options = {}) => {
     }
     if (req.url === '/') {
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
-      res.end(`<!doctype html><html><head><style>body{margin:0}[data-phase]{height:100vh;position:relative;display:grid;place-content:center}</style></head>
-    <body><div data-slot="root"><div style="position:relative"><aside data-slot="sidebar"></aside><main data-phase="hero"><div data-composer-card>test</div></main><div data-shell-overlay></div></div></div><script>
-    let current
+      res.end(`<!doctype html><html><head><style>
+    body{margin:0;overflow:hidden;background:#0b1420;color:#e8f0fa;font:13px 'Segoe UI',sans-serif}
+    [data-slot='root']{position:relative;display:flex;height:100vh}
+    [data-slot='sidebar']{width:170px;flex:none;padding:16px;background:#102132}
+    [data-slot='main']{flex:1;min-width:0;position:relative;display:block;padding:24px 0 24px 8px;background:#1d466e}
+    [data-slot='main']>div{max-width:140px}
+    [data-composer-card]{padding:24px;border-radius:20px;background:#e8f2fb;color:#12263d}
+    #rightbar{width:min(600px,48vw);flex:none;display:none;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:#071321;border-left:1px solid #2a4260}
+    #rightbar-pane{display:flex;flex:1;min-height:0;min-width:0;overflow:hidden}
+    </style></head>
+    <body><div data-slot="root">
+    <aside data-slot="sidebar"><div>侧边栏</div><div>插件</div></aside>
+    <main data-slot="main" data-phase="hero"><div data-composer-card>test</div></main>
+    <section id="rightbar" data-rightbar-col data-slot="rightbar"><div id="rightbar-pane"></div></section>
+    <div data-shell-overlay></div>
+    </div><script>
+    ${options.popup ? '' : 'window.open=()=>null'}
+    const tabKinds=new Map(),tabBodies=new Map()
+    let launcher
+    const ensure=(kind)=>{
+      const tab=tabKinds.get(kind)
+      if(!tab)return
+      const body=[...tabBodies.values()].find((entry)=>entry.key===tab.id)
+      if(!body||body.mount)return
+      const mount=document.createElement('div')
+      mount.dataset.tabMount=kind
+      mount.style.cssText='display:flex;flex:1;min-height:0;min-width:0;width:100%'
+      mount.append(body.component({}))
+      document.querySelector('#rightbar-pane').append(mount)
+      body.mount=mount
+    }
+    const sidebarRight={
+      openTab(kind){
+        document.querySelector('#rightbar').style.display='flex'
+        ensure(kind)
+      },
+      close(){ document.querySelector('#rightbar').style.display='none' }
+    }
+    const sidebarRightTabs={
+      register(definition){
+        tabKinds.set(definition.kind,definition)
+        return ()=>tabKinds.delete(definition.kind)
+      }
+    }
+    const layout={ closeRightbar(){ sidebarRight.close() } }
     const slots={
       inject:(name,fn)=>fn(),
       register:(config,Component)=>{
-        current?.remove()
-        const launcher=Component({wide:true,...config.inject()})
-        current=launcher
-        document.querySelector('aside').append(launcher)
-        return ()=>launcher.remove()
+        if(config.name==='sidebar.right.pane.tab'){
+          const entry={key:config.key,component:Component,mount:null}
+          tabBodies.set(config.key,entry)
+          return ()=>{ entry.mount?.remove(); tabBodies.delete(config.key) }
+        }
+        if(config.name==='sidebar.footer.action'){
+          launcher?.remove()
+          launcher=Component({wide:true,...config.inject()})
+          document.querySelector('aside').append(launcher)
+          return ()=>launcher.remove()
+        }
+        return ()=>{}
       }
     }
-    const react={createElement:(type,props,...children)=>{
-      const node=document.createElement(type)
-      for(const [k,v] of Object.entries(props)){
-        if(k==='onClick')node.onclick=v
-        else node.setAttribute(k==='className'?'class':k,v)
-      }
-      node.append(...children)
-      return node
-    }}
+    const react={
+      createElement:(type,props,...children)=>{
+        const node=document.createElement(type)
+        const refs=[]
+        for(const [k,v] of Object.entries(props||{})){
+          if(k==='onClick')node.onclick=v
+          else if(k==='ref'){ if(typeof v==='function')refs.push(v) }
+          else if(k==='style'&&v&&typeof v==='object')Object.assign(node.style,v)
+          else if(k==='className')node.className=v
+          else if(v===true)node.setAttribute(k,'')
+          else if(v!==false&&v!=null)node.setAttribute(k,String(v))
+        }
+        const flat=children.flat(Infinity)
+        for(const child of flat){
+          if(child==null||child===false)continue
+          node.append(child instanceof Node?child:document.createTextNode(String(child)))
+        }
+        for(const fn of refs)fn(node)
+        return node
+      },
+      useRef:(initial)=>({current:initial})
+    }
     const loader=()=>react
     loader.asset=ref=>ref
     window.__ModuleLoader__={load:({factory})=>{
       const plugin=factory(loader)
-      window.__applyGallery=()=>plugin.apply({slots,on:(event,dispose)=>window.disposeGallery=dispose})
+      window.__applyGallery=()=>plugin.apply({slots,sidebarRight,sidebarRightTabs,layout,on:(event,dispose)=>window.disposeGallery=dispose})
       window.__applyGallery()
     }}
     </script><script src="/client.js"></script></body></html>`)
+      return
+    }
+    if (req.url === '/whale-gallery/background.mp4') {
+      res.setHeader('Content-Type', 'video/mp4')
+      res.end(await readFile('art/background.mp4'))
       return
     }
     const preset = /^\/whale-gallery\/preset\/([a-z0-9-]+)$/.exec(req.url ?? '')
@@ -378,27 +445,9 @@ test('gallery with Chromium', async (t) => {
     )
   }
   await capture('gallery')
-  await control('.ocean').evaluate(async (v) => {
-    await v.play()
-  })
-  assert.equal(
-    await control('.ocean').evaluate((v) => v.muted && v.loop && v.videoWidth === 1280 && !v.paused),
-    true,
-  )
-  await t.test('panel video advances independently, pauses, and resumes', async () => {
-    const movie = control('.ocean')
-    const time = await movie.evaluate((v) => v.currentTime)
-    await page.waitForTimeout(400)
-    assert.notEqual(await movie.evaluate((v) => v.currentTime), time)
-    await click('#movie')
-    assert.equal(await movie.evaluate((v) => v.paused), true)
-    await control('#panelOpacity').fill('65')
-    assert.equal(await movie.evaluate((v) => v.style.opacity), '0.65')
-    await active('deepseek')
-    await control('#panelOpacity').fill('90')
-    await click('#movie')
-    await movie.evaluate((v) => v.play())
-  })
+  assert.equal(await control('.wg-shell').evaluate((el) => el.open), true)
+  assert.equal(await control('.current-panel').isVisible(), true)
+  assert.equal(await control('.wg-window-bg').count(), 1)
   await t.test('full-window wallpaper keeps the Windows caption tint in sync', async () => {
     const fill = () =>
       page.evaluate(() => document.body.style.getPropertyValue('--dsw-specific-sidebar-fill'))
@@ -428,6 +477,14 @@ test('gallery with Chromium', async (t) => {
     await probe('rgb(34, 34, 34)')
     await click('#full')
     assert.match(await fill(), /^rgba\(/)
+    // The sidebar hosts the titlebar's fixed collapse button. A backdrop-filter on its ancestor
+    // would make the sidebar the button's containing block and push it out of the titlebar.
+    assert.equal(
+      await page.evaluate(
+        () => getComputedStyle(document.querySelector('[data-slot="sidebar"] > div')).backdropFilter,
+      ),
+      'none',
+    )
     await probe('rgba(0, 0, 0, 0)')
     const light = await fill()
     await page.evaluate(() => {
@@ -537,14 +594,6 @@ test('gallery with Chromium', async (t) => {
     await notice('已切换为仅聊天区')
     await click('#full')
     await notice('已切换为铺满窗口')
-    await click('#movie')
-    await notice('已暂停弹窗背景')
-    await click('#movie')
-    await notice('已播放弹窗背景')
-    await control('#panelOpacity').fill('75')
-    await notice('弹窗背景可见度已调整为 75%')
-    await control('#panelOpacity').fill('90')
-    await notice('弹窗背景可见度已调整为 90%')
     await click('.toggle')
     await notice('已关闭显示壁纸')
     await click('.toggle')
@@ -565,16 +614,7 @@ test('gallery with Chromium', async (t) => {
     assert.equal(await control('article').count(), 1)
     await click('.choose')
     await active('kitten')
-    await click('#preview')
-    await control('#return').waitFor()
-    assert.equal(
-      await control('.ocean').evaluate((v) => v.paused && getComputedStyle(v).display === 'none'),
-      true,
-    )
     assert.equal(await page.locator('.whale-gallery-wall video').count(), 1)
-    assert.equal(await control('.live-cover').locator('video').count(), 0)
-    await page.keyboard.press('Escape')
-    await control('.panel').waitFor()
     await click('[data-tab=all]')
     await page.keyboard.press('ArrowRight')
     await active('anime-girl-2')
@@ -656,7 +696,8 @@ test('gallery with Chromium', async (t) => {
           .evaluate((v) => [v.style.transform, v.style.objectPosition, v.style.objectFit])
       assert.deepEqual(await videoStyle(), ['scale(1.55)', '34% 50%', 'contain'])
       await clickTool('theme')
-      await playing('.sample video')
+      await control('.tw-editor').waitFor()
+      await control('#pick').waitFor()
       await click('#back')
       await click('#close')
       await control('.live-cover video').waitFor({ state: 'detached' })
@@ -702,13 +743,24 @@ test('gallery with Chromium', async (t) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await click('#close')
     await control('.panel').waitFor({ state: 'hidden' })
-    assert.equal(await control('.ocean').evaluate((v) => v.paused), true)
+    await control('.live-cover video').waitFor({ state: 'detached' })
     assert.equal(await page.locator('.whale-gallery-wall video').count(), 0)
   })
 
   await page.keyboard.press('Alt+Shift+w')
-  await t.test('full frame, per-wallpaper glass, live preview, picker and reset', async () => {
+  await t.test('standalone window, workbench preview picking and style reset', async () => {
     const wall = page.locator('.whale-gallery-wall')
+    const pickThemeComponent = async (name) => {
+      await click('#componentTrigger')
+      await control('#twSearch').fill(name)
+      await control(`.tw-menu-option[data-option="${name}"]`).click()
+      await control('#componentMenu').waitFor({ state: 'hidden' })
+    }
+    const blur = () =>
+      page
+        .locator('[data-composer-card]')
+        .first()
+        .evaluate((n) => getComputedStyle(n).backdropFilter)
     await click('#chatOnly')
     assert.equal(await page.locator('[data-phase]>.whale-gallery-wall').count(), 1)
     await click('#full')
@@ -716,9 +768,92 @@ test('gallery with Chromium', async (t) => {
     await click('[data-id=vocaloid] .choose')
     await active('vocaloid')
     await oneLayer()
+    await page.evaluate(() => {
+      const main = document.querySelector('[data-slot="main"]')
+      if (!main) throw new Error('missing main slot')
+      const bubble = document.createElement('div')
+      bubble.id = 'host-bubble'
+      bubble.dataset.messageBubble = ''
+      bubble.textContent = '真实消息气泡'
+      const note = document.createElement('div')
+      note.id = 'host-note'
+      note.className = 'host-custom-note'
+      note.setAttribute('aria-label', '自定义元素')
+      note.textContent = '自定义元素'
+      main.append(bubble, note)
+    })
     await clickTool('theme')
+    // 独立窗口被拦截时使用非全屏的内嵌窗口兜底，主工作台仍然完整可见。
+    const fallback = await page.locator('#whale-gallery-window-fallback').boundingBox()
+    assert.ok(fallback && fallback.width < 1200 && fallback.x > 0 && fallback.y > 0)
+    assert.equal(await control('.wg-shell').evaluate((el) => el.open), true)
+    assert.equal(await control('#componentName').textContent(), '对话输入框')
+    assert.equal(await control('#pick').getAttribute('aria-pressed'), 'false')
+    const preview = control('.tw-viewport iframe')
+    const frame = preview.contentFrame()
+    await frame.locator('[data-slot=sidebar]').waitFor()
+    await frame.locator('[data-slot=main]').waitFor()
+    await frame.locator('.whale-gallery-wall').waitFor()
+    assert.equal(await frame.locator('#whale-gallery, #whale-gallery-window-fallback, script').count(), 0)
+    const pickPreview = async (selector) => {
+      const [x, y] = await preview.evaluate((iframe, selector) => {
+        const node = iframe.contentDocument.querySelector(selector)
+        const rect = node.getBoundingClientRect()
+        const bounds = iframe.getBoundingClientRect()
+        return [
+          bounds.left + ((rect.left + rect.width / 2) * bounds.width) / iframe.offsetWidth,
+          bounds.top + ((rect.top + rect.height / 2) * bounds.height) / iframe.offsetHeight,
+        ]
+      }, selector)
+      await page.mouse.click(x, y)
+    }
+    await pickPreview('#host-bubble')
+    assert.equal(await control('#componentName').textContent(), '对话输入框')
+    await click('#pick')
+    assert.equal(await control('#pick').getAttribute('aria-pressed'), 'true')
+
+    // 点选只在预览内生效，外部工作台保留正常操作。
+    const bubble = page.locator('#host-bubble')
+    await bubble.evaluate((node) => {
+      node.onclick = () => {
+        node.dataset.clicked = 'yes'
+      }
+    })
+    await bubble.click()
+    assert.equal(await bubble.getAttribute('data-clicked'), 'yes')
+    assert.equal(await control('#componentName').textContent(), '对话输入框')
+    assert.equal(await page.locator('#whale-gallery-picker').count(), 0)
+    await click('#twZoomIn')
+    await pickPreview('#host-bubble')
+    assert.equal(await control('#componentName').textContent(), '用户气泡')
+    assert.equal(await control('.tw-ring').textContent(), '用户气泡')
+    await click('#twZoomFit')
+    await click('#tabLight')
+    await pickPreview('#host-note')
+    assert.equal(await control('#tabAppearance').getAttribute('aria-selected'), 'true')
+    assert.match(await control('#componentName').textContent(), /^点选 · /)
+    assert.equal(await control('#picked').isVisible(), true)
+    assert.equal(await control('.tw-picked-name').textContent(), '自定义元素')
+    await pickPreview('[data-composer-card]')
+    assert.equal(await control('#componentName').textContent(), '对话输入框')
+    await page.keyboard.press('Escape')
+    assert.equal(await control('#pick').getAttribute('aria-pressed'), 'false')
+    await pickPreview('#host-bubble')
+    assert.equal(await control('#componentName').textContent(), '对话输入框')
+    await click('#pick')
+
+    // 预设和滑杆直接作用到真实页面。
     await click('#glass')
-    await control('[role=status]').filter({ hasText: '已应用「玻璃卡片」预设' }).waitFor()
+    await control('[role=status]').filter({ hasText: '已应用「深海玻璃」预设' }).waitFor()
+    await page.waitForFunction(() => {
+      const node = document.querySelector('[data-composer-card]')
+      return node && getComputedStyle(node).backdropFilter.includes('22px')
+    })
+    assert.match(await blur(), /22px/)
+    assert.match(
+      await frame.locator('[data-composer-card]').evaluate((node) => getComputedStyle(node).backdropFilter),
+      /22px/,
+    )
     await page.evaluate(() => {
       const parent = document.querySelector('.whale-gallery-wall')?.parentElement
       parent?.classList.add('frame-probe')
@@ -734,9 +869,7 @@ test('gallery with Chromium', async (t) => {
       side.append(inner)
       document.body.append(side)
     })
-    await control('#target').selectOption('顶部操作栏')
-    assert.equal(await control('.sample-view iframe').count(), 0)
-    assert.equal(await control('.pv-titlebar').count(), 1)
+    await pickThemeComponent('顶部操作栏')
     await click('#glass')
     assert.match(
       await page.evaluate(
@@ -744,31 +877,32 @@ test('gallery with Chromium', async (t) => {
       ),
       /blur\(22px\)/,
     )
-    assert.match(
-      await control('.sample-view [data-skin]').evaluate((node) => getComputedStyle(node).backdropFilter),
-      /blur\(22px\)/,
-    )
-    await control('#target').selectOption('左侧边栏')
+    await pickThemeComponent('左侧边栏')
     await click('#glass')
     assert.match(
       await page.locator('#sidebar-probe-inner').evaluate((node) => getComputedStyle(node).backdropFilter),
       /blur\(22px\)/,
     )
-    await control('#target').selectOption('对话输入框')
+    await click('#twRefresh')
+    await pickPreview('[data-composer-card]')
     await page.evaluate(() => {
       document.querySelector('.frame-probe')?.classList.remove('frame-probe')
       document.querySelector('#frame-probe-style')?.remove()
       document.querySelector('#sidebar-probe')?.remove()
     })
-    await control('#binding').selectOption('one')
+    await control('[data-scope=one]').click()
+    assert.equal(await control('.tw-editor').getAttribute('data-scope'), 'one')
     await control('[data-key=opacity]').fill('48')
-    await control('[data-key=count]').fill('64')
-    await control('[data-key=kind]').selectOption('星芒')
+    await click('#tabLight')
+    await control('#inCount').fill('64')
+    await control('.tw-kind[data-kind="星芒"]').click()
+    await click('#tabAppearance')
     await control('[data-key=hasGradient]').check()
     await control('[data-key=fill2]').evaluate((node, value) => {
       node.value = value
       node.dispatchEvent(new Event('input', { bubbles: true }))
     }, '#ff3366')
+    await control('#groupStroke .tw-group-head').click()
     await control('[data-key=gradientAngle]').fill('45')
     await page.waitForFunction(() => {
       const node = document.querySelector('[data-composer-card]')
@@ -780,91 +914,27 @@ test('gallery with Chromium', async (t) => {
       .evaluate((node) => getComputedStyle(node).backgroundImage)
     assert.match(gradient, /^linear-gradient\(45deg,/)
     assert.match(gradient, /255, 51, 102/)
-    await page.waitForTimeout(300)
+    await page.waitForTimeout(250)
     await capture('theme')
-    const previewInfo = async () =>
-      await control('.sample-view').evaluate((view) => {
-        const frame = view.querySelector('iframe')
-        const doc = frame?.contentDocument
-        const target = doc?.querySelector('[data-wg-sample-target]')
-        return {
-          hasFrame: !!frame,
-          text: target?.textContent ?? view.textContent ?? '',
-          backdrop: target ? getComputedStyle(target).backdropFilter : '',
-          background: target ? getComputedStyle(target).backgroundImage : '',
-        }
-      })
-    assert.equal(await control('#sampleHint').textContent(), '当前页面实景')
-    const composerPreview = await previewInfo()
-    assert.equal(composerPreview.hasFrame, true)
-    assert.equal(composerPreview.text.trim(), 'test')
-    assert.match(composerPreview.backdrop, /blur\(22px\)/)
-    assert.match(composerPreview.background, /^linear-gradient\(45deg,/)
-    await click('#try')
-    await control('#return').waitFor()
-    await page.keyboard.press('Escape')
-    await control('#pick').waitFor()
-    await click('#pick')
-    const composer = await page.locator('[data-composer-card]').boundingBox()
-    assert.ok(composer)
-    const center = [composer.x + composer.width / 2, composer.y + composer.height / 2]
-    await page.mouse.move(center[0], center[1])
-    await page.waitForFunction(() => {
-      const overlay = [...document.body.children].find(
-        (node) => node instanceof HTMLElement && getComputedStyle(node).zIndex === '2147483647',
-      )
-      return overlay?.lastElementChild?.textContent?.includes('对话输入框')
-    })
-    await page.mouse.click(center[0], center[1])
-    await control('#target').waitFor()
-    assert.ok((await control('#target').inputValue()).startsWith('@'))
-    assert.equal(await control('#picked').isVisible(), true)
-    assert.equal(await control('.picked-name').textContent(), '对话输入框')
-    assert.equal(await control('.sample-card b').textContent(), '点选 · 对话输入框')
-    assert.equal(await control('#sampleHint').textContent(), '当前页面实景')
-    const pickedComposer = await previewInfo()
-    assert.equal(pickedComposer.hasFrame, true)
-    assert.equal(pickedComposer.text.trim(), 'test')
-    await control('[role=status]').filter({ hasText: '已选中界面组件：对话输入框' }).waitFor()
-    await capture('picked')
-    await click('#pick')
-    const launcher = await page.locator('.whale-gallery-launch').boundingBox()
-    assert.ok(launcher)
-    await page.mouse.move(launcher.x + launcher.width / 2, launcher.y + launcher.height / 2)
-    await page.mouse.click(launcher.x + launcher.width / 2, launcher.y + launcher.height / 2)
-    await control('#target').waitFor()
-    assert.ok((await control('#target').inputValue()).startsWith('@'))
-    assert.equal(await control('#picked').isVisible(), true)
-    assert.ok((await control('#picked code').textContent()).length > 0)
-    assert.match(await control('.sample-card b').textContent(), /^点选 · /)
-    assert.equal(await control('.picked-name').textContent(), '侧栏按钮')
-    const pickedSidebar = await previewInfo()
-    assert.equal(pickedSidebar.hasFrame, true)
-    assert.match(pickedSidebar.text, /鲸屿壁纸/)
-    await control('#target').selectOption('菜单')
-    assert.equal(await control('.sample-view iframe').count(), 0)
-    assert.equal(await control('#sampleHint').textContent(), '组件示例')
-    assert.equal(await control('.pv-menu').filter({ hasText: '引用到新对话' }).count(), 1)
-    await control('#target').selectOption('首页标题')
-    assert.equal(await control('.sample-view iframe').count(), 0)
-    assert.equal(await control('#sampleHint').textContent(), '组件示例')
-    assert.equal(await control('.pv-hero-title').textContent(), '探索未至之境')
-    await control('[data-key=size]').fill('28')
     await click('#saveTheme')
+    await control('.panel').waitFor()
     await click('#close')
-    await page.waitForTimeout(450)
-    await capture('glass')
-    const blur = () =>
-      page
-        .locator('[data-composer-card]')
-        .first()
-        .evaluate((n) => getComputedStyle(n).backdropFilter)
+    await control('.panel').waitFor({ state: 'hidden' })
+    await page.waitForTimeout(350)
+    await capture('rail-library')
     assert.match(await blur(), /22px/)
     assert.equal(await wall.locator('i').count(), 64)
+    assert.equal(await control('.tw-editor').count(), 0)
     await home()
     await active('vocaloid')
     assert.match(await blur(), /22px/)
     await page.keyboard.press('Alt+Shift+w')
+    await control('.panel').waitFor()
+    await click('#close')
+    await control('.panel').waitFor({ state: 'hidden' })
+    await active('vocaloid')
+    await page.locator('.whale-gallery-launch').click()
+    await control('.panel').waitFor()
     await click('[data-id=deepseek] .choose')
     await active('deepseek')
     assert.doesNotMatch(await blur(), /22px/)
@@ -873,31 +943,96 @@ test('gallery with Chromium', async (t) => {
     assert.match(await blur(), /22px/)
     await clickTool('theme')
     await click('#unlink')
-    assert.doesNotMatch(await blur(), /22px/)
+    await page.waitForFunction(() => {
+      const node = document.querySelector('[data-composer-card]')
+      return node && !getComputedStyle(node).backdropFilter.includes('22px')
+    })
+    assert.equal(await control('.tw-editor').getAttribute('data-scope'), 'all')
+    await click('#back')
     await click('[data-id=deepseek] .choose')
     await active('deepseek')
   })
+
   await t.test('layers, drag, undo redo, PNG export, save and reopen project', async () => {
     await clickTool('studio')
+    await control('.studio-selection').waitFor()
+    assert.equal(await control('[data-shelf-body=元素] [data-add]').count(), 12)
+    assert.equal(await control('textarea').inputValue(), '星海来信')
+    const b = await control('canvas').boundingBox()
+    const drag = async (x, y, dx, dy) => {
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x + dx, y + dy, { steps: 6 })
+      await page.mouse.up()
+    }
+    const dragCanvas = (x, y, dx, dy) =>
+      drag(b.x + b.width * x, b.y + b.height * y, b.width * dx, b.height * dy)
+    await page.mouse.dblclick(b.x + b.width * 0.175, b.y + b.height * 0.16)
+    assert.equal(await control('textarea').evaluate((el) => el.matches(':focus')), true)
+    await click('#cut')
     await control('#gradient').waitFor()
     assert.ok(await control('.photoOpts').isVisible())
+    await click('#centerPhoto')
+    await dragCanvas(0.7, 0.6, 0.1, -0.1)
+    assert.equal(await control('[data-key=panX]').inputValue(), '10')
+    assert.equal(await control('[data-key=panY]').inputValue(), '-10')
+    await click('#undo')
+    assert.equal(await control('[data-key=panX]').inputValue(), '0')
+    await control('#bitmap').setInputFiles('test/photo.webp')
+    await control('[data-key=flipX]').waitFor()
+    await dragCanvas(0.5, 0.5, 0.2, 0.15)
+    assert.equal(await control('[data-key=x]').inputValue(), '70')
+    assert.equal(await control('[data-key=y]').inputValue(), '65')
+    const corner = await control('[data-corner="2"]').boundingBox()
+    const size = () => control('[data-key=size]').evaluate((el) => el.valueAsNumber)
+    const original = await size()
+    await drag(corner.x + corner.width / 2, corner.y + corner.height / 2, 22, 16)
+    const resized = await size()
+    assert.ok(resized > original)
+    await click('#zoomIn')
+    assert.equal(await control('#zoomValue').textContent(), '110%')
+    await control('canvas').evaluate(
+      (canvas, bytes) => {
+        const transfer = new DataTransfer()
+        transfer.items.add(new File([new Uint8Array(bytes)], 'drop.webp', { type: 'image/webp' }))
+        const rect = canvas.getBoundingClientRect()
+        canvas.dispatchEvent(
+          new DragEvent('drop', {
+            dataTransfer: transfer,
+            clientX: rect.left + rect.width * 0.35,
+            clientY: rect.top + rect.height * 0.4,
+            bubbles: true,
+            cancelable: true,
+          }),
+        )
+      },
+      Array.from(await readFile('test/photo.webp')),
+    )
+    await control('#layers>div').nth(2).waitFor()
+    assert.equal(await control('[data-key=x]').inputValue(), '35')
+    assert.equal(await control('[data-key=y]').inputValue(), '40')
+    await click('#cut')
+    await click('#zoomFit')
+    await click('#layers>div:first-child [aria-label=锁定图层]')
+    await dragCanvas(0.7, 0.65, -0.1, -0.1)
+    assert.equal(await control('[data-key=x]').inputValue(), '70')
+    await click('#layers>div:first-child [aria-label=解锁图层]')
     await click('[data-add=光晕]')
     await control('[data-key=x]').fill('28')
     await control('[data-key=y]').fill('43')
     await click('[data-add=文字]')
-    await control('textarea').fill('星海来信')
+    await control('textarea').fill('星海来信\n夜航')
+    await click('#fontPicker')
     await control('[data-key=font]').fill('SimSun')
+    await control('[data-key=font]').press('Enter')
     await control('[data-key=weight]').fill('5')
-    const b = await control('canvas').boundingBox()
-    await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.5)
-    await page.mouse.down()
-    await page.mouse.move(b.x + b.width * 0.25, b.y + b.height * 0.19, { steps: 6 })
-    await page.mouse.up()
+    await click('label[title=下划线]')
+    await dragCanvas(0.5, 0.5, -0.25, -0.31)
     await page.waitForTimeout(150)
     assert.equal(await control('[data-key=x]').inputValue(), '25')
     await click('#copy')
     await click('#undo')
-    assert.equal(await control('#layers>div').count(), 3)
+    assert.equal(await control('#layers>div').count(), 4)
     await click('#redo')
     await click('#cut')
     await page.waitForTimeout(300)
@@ -923,7 +1058,12 @@ test('gallery with Chromium', async (t) => {
     await page.keyboard.press('Alt+Shift+w')
     await clickTool('studio')
     await control('textarea').waitFor()
-    assert.equal(await control('textarea').inputValue(), '星海来信')
+    assert.equal(await control('textarea').inputValue(), '星海来信\n夜航')
+    assert.equal(await control('[data-key=font]').inputValue(), 'SimSun')
+    assert.equal(await control('[data-key=underline]').isChecked(), true)
+    await control('#layers .studio-layer-name').nth(2).click()
+    assert.equal(await control('[data-key=x]').inputValue(), '70')
+    assert.equal(await size(), resized)
     await click('#back')
     await click('[data-tab=works]')
     await click('.delete')
@@ -1182,6 +1322,38 @@ test('gallery with Chromium', async (t) => {
   assert.deepEqual(errors, [])
 })
 
+test('native window reopens with a working DSH preview after closing during inspection', async (t) => {
+  const host = await fixture({ popup: true })
+  t.after(() => host.close())
+  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
+  t.after(async () => await browser.close())
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const errors = []
+  page.context().on('weberror', (event) => errors.push(event.error().message))
+  page.context().setDefaultTimeout(8000)
+  await page.goto(host.url)
+  await page.locator('.whale-gallery-wall[data-current=deepseek]').waitFor({ state: 'attached' })
+  for (const width of [1180, 900]) {
+    const [popup] = await Promise.all([
+      page.waitForEvent('popup'),
+      page.locator('.whale-gallery-launch').click(),
+    ])
+    await popup.setViewportSize({ width, height: 720 })
+    await popup.locator('#toolsMenu summary').click()
+    await popup.locator('#theme').click()
+    const preview = popup.locator('.tw-viewport iframe')
+    await preview.contentFrame().locator('[data-slot=main]').waitFor()
+    assert.equal(await popup.locator('#pick').getAttribute('aria-pressed'), 'false')
+    await popup.locator('#pick').click()
+    const rect = await preview.boundingBox()
+    assert.ok(rect && rect.x > 0 && rect.x + rect.width <= width && rect.y + rect.height <= 720)
+    await popup.mouse.click(rect.x + rect.width * 0.07, rect.y + rect.height / 2)
+    assert.equal(await popup.locator('#componentName').textContent(), '左侧边栏')
+    await popup.close()
+  }
+  assert.deepEqual(errors, [])
+})
+
 test('preset videos install on demand from the gallery', async (t) => {
   const host = await fixture({ onDemand: ['anime-girl', 'anime', 'kitten'] })
   t.after(() => host.close())
@@ -1247,6 +1419,7 @@ test('preset videos install on demand from the gallery', async (t) => {
   // Installing can be cancelled while it is in progress.
   await control('[data-id=kitten] .install').click()
   await control('[data-id=kitten] .install[data-state=busy]').waitFor()
+  assert.match(await control('[data-id=kitten] .install').innerText(), /取消安装/)
   await control('[data-id=kitten] .install').click()
   await notice('已取消安装「小猫」')
   await control('[data-id=kitten] .install[data-state=idle]').waitFor()

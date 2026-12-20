@@ -18,6 +18,9 @@ import { Appearance, customize } from './theme'
 import type { NoticeTone, Workspace } from './controls'
 import { setStars } from './controls'
 import styles from './lab.css'
+import themeStyles from './theme.css'
+import sidebarStyles from './sidebar.css'
+import studioStyles from './studio.css'
 import stars from './stars.css'
 export class Gallery {
   private readonly lifetime = new AbortController()
@@ -45,48 +48,94 @@ export class Gallery {
   private presets = new Map<string, PresetState>()
   private polling = false
   private applyAfterInstall: string | undefined
-  constructor() {
+  private attached = false
+  private readonly onOpen: (() => void) | undefined
+  private readonly onClose: (() => void) | undefined
+  constructor(onOpen?: () => void, onClose?: () => void) {
+    this.onOpen = onOpen
+    this.onClose = onClose
     this.host.id = 'whale-gallery'
-    this.root.innerHTML = '<style>' + styles + css + stars + '</style>' + template
+    this.root.innerHTML =
+      '<style>' + styles + css + themeStyles + sidebarStyles + studioStyles + stars + '</style>' + template
     this.dialog = find(this.root, 'dialog', HTMLDialogElement)
+    this.dialog.classList.add('embedded')
     this.confirm = find(this.root, '#confirm', HTMLDialogElement)
+    this.host.hidden = true
+    this.host.style.display = 'none'
     document.body.append(this.host)
     setStars(find(this.root, '.stage .wg-stars'), 36, '#fffbe9', 72, '星芒')
-    const ocean = find(this.root, '.ocean', HTMLVideoElement)
-    ocean.muted = true
-    ocean.onerror = () => {
-      this.notify('页面视频加载失败，请检查安装包是否完整', 'error')
-    }
-    ocean.onloadeddata = () => {
-      this.video()
-    }
-    ocean.src = new URL('whale-gallery/background.mp4', document.baseURI).href
-    this.dialog.onpointermove = (e) => {
-      const box = this.dialog.getBoundingClientRect()
-      const glow = find(this.root, '.bloom')
-      glow.style.transform =
-        'translate3d(' +
-        String(e.clientX - box.left - 145) +
-        'px,' +
-        String(e.clientY - box.top - 145) +
-        'px,0)'
-    }
-    const observer = new MutationObserver(() => {
-      this.video()
-    })
-    this.lifetime.signal.addEventListener(
-      'abort',
-      () => {
-        observer.disconnect()
-      },
-      { once: true },
-    )
-    observer.observe(this.dialog, { attributes: true, attributeFilter: ['open', 'class'] })
-    this.bindCinema(ocean)
     this.bindControls()
     this.bindImport()
     this.render()
     void this.initialize()
+  }
+  private isVisible(): boolean {
+    const view = this.host.ownerDocument.defaultView
+    if (
+      !view ||
+      view.closed ||
+      !this.attached ||
+      !this.dialog.hasAttribute('open') ||
+      !this.host.isConnected
+    )
+      return false
+    const rect = this.host.getBoundingClientRect()
+    return (
+      rect.width > 2 &&
+      rect.height > 2 &&
+      rect.right > 0 &&
+      rect.bottom > 0 &&
+      rect.left < view.innerWidth &&
+      rect.top < view.innerHeight
+    )
+  }
+  get hostElement(): HTMLElement {
+    return this.host
+  }
+  attach(container: HTMLElement | null): void {
+    if (!container) return
+    if (this.host.parentElement === container) return
+    this.host.classList.add('wg-embedded')
+    this.host.hidden = false
+    this.host.style.display = 'flex'
+    container.append(this.host)
+    const background = this.root.querySelector<HTMLVideoElement>('video.wg-window-bg')
+    if (background) void background.play().catch(() => undefined)
+    this.attached = true
+    if (!this.dialog.hasAttribute('open')) this.dialog.setAttribute('open', '')
+    window.requestAnimationFrame(() => {
+      if (!this.attached || this.disposed) return
+      this.live()
+      this.schedule()
+    })
+    if (this.warning) this.notify(this.warning, 'info')
+    void this.fetchPresets()
+      .then(() => {
+        if (this.disposed || !this.attached) return
+        if (this.hasActivePreset()) void this.pollPresets()
+        const current = this.current()
+        if (
+          this.prefs.isEnabled &&
+          !this.pending &&
+          this.ready(current) &&
+          this.wall.element.dataset.current !== current.id
+        )
+          void this.select(current)
+      })
+      .catch(() => undefined)
+  }
+  detach(container: HTMLElement): void {
+    if (this.host.parentElement !== container) return
+    this.attached = false
+    if (this.workspace) this.leave()
+    this.feature.clear()
+    this.hover.clear()
+    this.host.classList.remove('wg-embedded')
+    this.host.hidden = true
+    this.host.style.display = 'none'
+    this.root.querySelector<HTMLVideoElement>('video.wg-window-bg')?.pause()
+    document.body.append(this.host)
+    this.schedule()
   }
   private async initialize(): Promise<void> {
     try {
@@ -138,11 +187,7 @@ export class Gallery {
   }
   private hasActivePreset(): boolean {
     for (const preset of this.presets.values())
-      if (
-        preset.state === 'downloading' ||
-        preset.state === 'verifying' ||
-        preset.state === 'cancelling'
-      )
+      if (preset.state === 'downloading' || preset.state === 'verifying' || preset.state === 'cancelling')
         return true
     return false
   }
@@ -183,9 +228,7 @@ export class Gallery {
       const before = previous.get(id)
       if (!before) continue
       const wasActive =
-        before.state === 'downloading' ||
-        before.state === 'verifying' ||
-        before.state === 'cancelling'
+        before.state === 'downloading' || before.state === 'verifying' || before.state === 'cancelling'
       const finished = !before.installed && now.installed && !now.state
       if (finished) {
         const item = this.items.find((entry) => entry.presetId === id)
@@ -243,10 +286,11 @@ export class Gallery {
   private async cancelPreset(item: Wallpaper): Promise<void> {
     if (!item.presetId) return
     try {
-      await fetch(
-        new URL('whale-gallery/presets/' + item.presetId + '/cancel', document.baseURI).href,
-        { method: 'POST', credentials: 'same-origin', cache: 'no-store' },
-      )
+      await fetch(new URL('whale-gallery/presets/' + item.presetId + '/cancel', document.baseURI).href, {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      })
       await this.fetchPresets()
       if (this.hasActivePreset()) void this.pollPresets()
       this.notify('已取消安装「' + item.name + '」', 'info')
@@ -270,10 +314,12 @@ export class Gallery {
       const cancelling = preset.state === 'cancelling'
       button.dataset.state = 'busy'
       button.innerHTML =
-        icon('download') + '<span>' + (cancelling ? '取消中' : String(percent) + '%') + '</span>'
-      button.title = cancelling
-        ? '正在取消安装'
-        : '取消安装 ' + item.name + '（' + String(percent) + '%）'
+        '<span class="install-full">' +
+        (cancelling ? '取消中…' : '取消安装 ' + String(percent) + '%') +
+        '</span><span class="install-compact">' +
+        (cancelling ? '取消中…' : '取消 ' + String(percent) + '%') +
+        '</span>'
+      button.title = cancelling ? '正在取消安装' : '取消安装 ' + item.name + '（' + String(percent) + '%）'
       button.setAttribute('aria-label', button.title)
       button.disabled = cancelling
     } else if (preset.state === 'verifying') {
@@ -296,8 +342,7 @@ export class Gallery {
     } else {
       button.dataset.state = 'idle'
       button.innerHTML = icon('download') + '<span>安装</span>'
-      button.title =
-        '安装 ' + item.name + '（' + this.sizeLabel(preset.bytes) + '，需联网下载）'
+      button.title = '安装 ' + item.name + '（' + this.sizeLabel(preset.bytes) + '，需联网下载）'
       button.setAttribute('aria-label', button.title)
     }
   }
@@ -372,7 +417,7 @@ export class Gallery {
     status.replaceChildren()
     delete status.dataset.tone
   }
-  private notify(message: string, tone: NoticeTone = 'success'): void {
+  notify(message: string, tone: NoticeTone = 'success'): void {
     const status = find(this.root, '[role=status]')
     status.dataset.tone = tone
     const mark = document.createElement('span')
@@ -396,6 +441,7 @@ export class Gallery {
   }
   private render(): void {
     const items = this.visible()
+    find(this.root, '#wallCount').textContent = String(this.items.length)
     for (const tab of this.root.querySelectorAll<HTMLElement>('[data-tab]')) {
       const key = tab.dataset.tab
       tab.setAttribute('aria-pressed', String(this.tab === key))
@@ -453,14 +499,9 @@ export class Gallery {
       }
       art.onanimationend = reveal
       art.onerror = reveal
-      if (
-        !this.dialog.open ||
-        this.dialog.classList.contains('peeking') ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches
-      )
-        reveal()
+      if (!this.isVisible() || matchMedia('(prefers-reduced-motion: reduce)').matches) reveal()
     }
-    find(this.root, 'h2').textContent = item.name
+    find(this.root, '.current-meta h2').textContent = item.name
     find(this.root, '.mode').textContent = this.pending
       ? '正在载入…'
       : !ready
@@ -472,13 +513,22 @@ export class Gallery {
     const type =
       (item.origin ? item.origin + (item.preset ? ' · ' + item.preset : '') : undefined) ??
       (item.project ? '我的作品' : item.source ? '内置壁纸' : item.isVideo ? '本地视频' : '本地图片')
-    find(this.root, '.description').textContent =
-      type + '  ·  ' + String(item.width) + ' × ' + String(item.height)
+    find(this.root, '.description').textContent = type
+    const resolution = item.width > 0 && item.height > 0
+    find(this.root, '#stageRes').textContent = resolution
+      ? String(item.width) + ' × ' + String(item.height)
+      : ''
+    find(this.root, '#stageRes').hidden = !resolution
+    find(this.root, '#usingCount').textContent = enabled ? '1' : '0'
+    const currentFavorite = this.prefs.favorites.includes(item.id)
+    const favoriteButton = find(this.root, '#favCurrent')
+    favoriteButton.setAttribute('aria-pressed', String(currentFavorite))
+    favoriteButton.setAttribute('aria-label', (currentFavorite ? '取消收藏' : '收藏') + '当前壁纸')
     for (const card of this.root.querySelectorAll('article')) {
       find(card, '.choose').setAttribute('aria-pressed', String(enabled && card.dataset.id === item.id))
     }
     find(this.root, '#enabled', HTMLInputElement).checked = enabled
-    find(this.root, 'select', HTMLSelectElement).value = String(this.prefs.interval)
+    find(this.root, '.rotation select', HTMLSelectElement).value = String(this.prefs.interval)
     for (const name of ['visibility', 'blur'] as const) {
       const input = find(this.root, '#' + name, HTMLInputElement)
       input.value = String(this.prefs[name])
@@ -492,68 +542,8 @@ export class Gallery {
     this.updatePresetUi()
     this.live()
   }
-  private bindCinema(node: HTMLVideoElement): void {
-    const control = find(this.root, '#movie', HTMLButtonElement)
-    const opacity = find(this.root, '#panelOpacity', HTMLInputElement)
-    const value = find(this.root, '.cinema output')
-    const refresh = (): void => {
-      const { panelOpacity } = this.prefs
-      const isBackdropPaused = this.prefs.isBackdropPaused || !panelOpacity
-      control.innerHTML = icon(isBackdropPaused ? 'play' : 'pause')
-      control.title = isBackdropPaused ? '播放页面背景' : '暂停页面背景'
-      control.setAttribute('aria-label', control.title)
-      control.setAttribute('aria-pressed', String(isBackdropPaused))
-      opacity.value = String(panelOpacity)
-      value.textContent = String(panelOpacity) + '%'
-      node.style.opacity = String(panelOpacity / 100)
-      this.video()
-    }
-    control.onclick = () => {
-      this.prefs.isBackdropPaused = !this.prefs.isBackdropPaused
-      if (!this.prefs.panelOpacity) {
-        this.prefs.panelOpacity = 90
-        this.prefs.isBackdropPaused = false
-      }
-      refresh()
-      this.persist()
-      this.notify(this.prefs.isBackdropPaused ? '已暂停弹窗背景' : '已播放弹窗背景')
-    }
-    opacity.oninput = () => {
-      this.prefs.panelOpacity = opacity.valueAsNumber
-      refresh()
-      this.persist()
-    }
-    opacity.onchange = () => {
-      this.notify('弹窗背景可见度已调整为 ' + opacity.value + '%')
-    }
-    refresh()
-  }
-  private video(): void {
-    const node = find(this.root, '.ocean', HTMLVideoElement)
-    if (
-      !this.dialog.open ||
-      this.dialog.classList.contains('peeking') ||
-      document.hidden ||
-      !this.prefs.panelOpacity ||
-      this.lifetime.signal.aborted
-    )
-      node.pause()
-    else if (this.prefs.isBackdropPaused) {
-      node.pause()
-      if (!node.readyState && node.preload !== 'auto') {
-        node.preload = 'auto'
-        node.load()
-      }
-    } else if (node.paused) void node.play().catch(() => undefined)
-  }
   private live(): void {
-    this.video()
-    if (
-      !this.dialog.open ||
-      this.workspace ||
-      this.dialog.classList.contains('peeking') ||
-      document.hidden
-    ) {
+    if (!this.isVisible() || this.workspace || document.hidden) {
       this.feature.clear()
       this.hover.clear()
       return
@@ -610,7 +600,7 @@ export class Gallery {
       !this.prefs.isEnabled ||
       !this.ready(this.current()) ||
       document.hidden ||
-      this.dialog.open
+      this.isVisible()
     )
       return
     this.timer = window.setTimeout(() => {
@@ -626,14 +616,19 @@ export class Gallery {
     this.refresh()
     this.schedule()
   }
+  private eventElement(event: Event): Element | null {
+    const target = event.target
+    const view = this.host.ownerDocument.defaultView
+    return target instanceof Element || (view && target instanceof view.Element) ? target : null
+  }
   private dispatchClick(event: MouseEvent): void {
-    if (!(event.target instanceof Element)) return
-    const button = event.target.closest('button')
+    const button = this.eventElement(event)?.closest('button')
     if (!button) return
     if (button.dataset.tab) {
       this.tab = button.dataset.tab
       this.render()
-      find(this.root, '.scroll').scrollTop = 0
+      find(this.root, '.workspace').scrollTop = 0
+      find(this.root, '.library .scroll').scrollTop = 0
       return
     }
     const id = button.closest('article')?.dataset.id
@@ -652,11 +647,7 @@ export class Gallery {
       const preset = this.presetOf(item)
       if (!preset) return
       if (preset.state === 'downloading') void this.cancelPreset(item)
-      else if (
-        !preset.installed &&
-        preset.state !== 'verifying' &&
-        preset.state !== 'cancelling'
-      )
+      else if (!preset.installed && preset.state !== 'verifying' && preset.state !== 'cancelling')
         void this.installPreset(item)
       return
     }
@@ -732,9 +723,12 @@ export class Gallery {
   private leave(): void {
     this.workspace?.abort()
     this.workspace = undefined
-    this.dialog.classList.remove('designing', 'peeking')
+    this.dialog.classList.remove('designing', 'theme-mode')
     find(this.root, '.lab').replaceChildren()
-    find(this.root, '#return').textContent = '返回壁纸库'
+    find(this.root, '.workspace').scrollTop = 0
+    find(this.root, '.library .scroll').scrollTop = 0
+    const background = this.root.querySelector<HTMLVideoElement>('video.wg-window-bg')
+    if (background) void background.play().catch(() => undefined)
     this.refresh()
   }
   private enter(mode: string): void {
@@ -769,13 +763,16 @@ export class Gallery {
         this.tab = items[0].project ? 'works' : 'collected'
         this.leave()
         this.render()
-        find(this.root, '.scroll').scrollTop = 0
+        find(this.root, '.workspace').scrollTop = 0
+        find(this.root, '.library .scroll').scrollTop = 0
         await this.select(items[0])
       },
     }
     this.dialog.classList.add('designing')
+    this.root.querySelector<HTMLVideoElement>('video.wg-window-bg')?.pause()
     this.live()
-    find(this.root, '#return').textContent = '返回界面样式'
+    find(this.root, '.workspace').scrollTop = 0
+    find(this.root, '.library .scroll').scrollTop = 0
     if (mode === 'studio')
       void studio(work).catch(() => {
         if (!ctrl.signal.aborted) {
@@ -796,12 +793,19 @@ export class Gallery {
     click('create', () => {
       this.enter('studio')
     })
-    click('openTheme', () => {
-      this.enter('theme')
+    click('favCurrent', () => {
+      const item = this.current()
+      const list = this.prefs.favorites
+      const saved = list.includes(item.id)
+      this.prefs.favorites = saved ? list.filter((entry) => entry !== item.id) : [...list, item.id]
+      this.persist()
+      this.render()
+      this.notify(saved ? '已取消收藏「' + item.name + '」' : '已收藏「' + item.name + '」')
     })
     this.search().oninput = () => {
       this.render()
-      find(this.root, '.scroll').scrollTop = 0
+      find(this.root, '.workspace').scrollTop = 0
+      find(this.root, '.library .scroll').scrollTop = 0
     }
     const density = (dense: boolean): void => {
       find(this.root, '.grid').classList.toggle('dense', dense)
@@ -821,7 +825,7 @@ export class Gallery {
       })
     for (const menu of this.root.querySelectorAll<HTMLDetailsElement>('details.menu')) {
       menu.addEventListener('click', (event) => {
-        if (event.target instanceof Element && event.target.closest('.menu-panel button')) menu.open = false
+        if (this.eventElement(event)?.closest('.menu-panel button')) menu.open = false
       })
     }
     for (const summary of this.root.querySelectorAll<HTMLElement>('details.menu > summary'))
@@ -837,7 +841,8 @@ export class Gallery {
         this.notify(id === 'full' ? '已切换为铺满窗口' : '已切换为仅聊天区')
       })
     click('close', () => {
-      this.dialog.close()
+      if (this.onClose) this.onClose()
+      else this.detach(this.host.parentElement ?? this.host)
     })
     click('prev', () => {
       this.move(-1)
@@ -847,21 +852,6 @@ export class Gallery {
     })
     click('shuffle', () => {
       this.move(0)
-    })
-    click('preview', () => {
-      this.dialog.classList.add('peeking')
-      this.live()
-      find(this.root, '#return').focus()
-    })
-    click('return', () => {
-      this.dialog.classList.remove('peeking')
-      this.live()
-    })
-    click('peekPrev', () => {
-      this.move(-1)
-    })
-    click('peekNext', () => {
-      this.move(1)
     })
     click('cancel', () => {
       this.confirm.close()
@@ -874,11 +864,7 @@ export class Gallery {
       const preset = this.presetOf(item)
       if (!preset) return
       if (preset.state === 'downloading') void this.cancelPreset(item)
-      else if (
-        !preset.installed &&
-        preset.state !== 'verifying' &&
-        preset.state !== 'cancelling'
-      )
+      else if (!preset.installed && preset.state !== 'verifying' && preset.state !== 'cancelling')
         void this.installPreset(item)
     })
     click('presetRemove', () => {
@@ -906,7 +892,7 @@ export class Gallery {
         this.notify('已关闭显示壁纸')
       }
     }
-    const interval = find(this.root, 'select', HTMLSelectElement)
+    const interval = find(this.root, '.rotation select', HTMLSelectElement)
     interval.onchange = () => {
       this.prefs.interval = Number(interval.value)
       this.persist()
@@ -931,32 +917,8 @@ export class Gallery {
     this.dialog.onclick = (event) => {
       if (this.workspace) return
       for (const menu of this.root.querySelectorAll<HTMLDetailsElement>('details.menu'))
-        if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false
-      if (event.target === this.dialog) {
-        this.dialog.close()
-        return
-      }
+        if (menu.open && !menu.contains(this.eventElement(event))) menu.open = false
       this.dispatchClick(event)
-    }
-    this.dialog.onclose = () => {
-      if (this.dialog.classList.contains('picking') || this.dialog.open) return
-      if (this.workspace) this.leave()
-      for (const menu of this.root.querySelectorAll<HTMLDetailsElement>('details.menu')) menu.open = false
-      this.clearNotice()
-      this.dialog.classList.remove('peeking', 'drag')
-      this.live()
-      this.schedule()
-    }
-    this.dialog.oncancel = (event) => {
-      if (this.dialog.classList.contains('peeking')) {
-        event.preventDefault()
-        this.dialog.classList.remove('peeking')
-        this.live()
-      } else if (this.workspace) {
-        event.preventDefault()
-        if (!find(this.root, '#back', HTMLButtonElement).disabled && !find(this.root, '.lab').inert)
-          this.leave()
-      }
     }
     this.dialog.onkeydown = (event) => {
       if (event.key === 'Escape') {
@@ -969,13 +931,7 @@ export class Gallery {
           return
         }
       }
-      if (
-        this.workspace ||
-        this.confirm.open ||
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLSelectElement
-      )
-        return
+      if (this.workspace || this.confirm.open || this.eventElement(event)?.matches('input, select')) return
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault()
         this.move(event.key === 'ArrowLeft' ? -1 : 1)
@@ -995,8 +951,7 @@ export class Gallery {
           !this.confirm.open
         ) {
           event.preventDefault()
-          if (this.dialog.open) this.dialog.close()
-          else this.open()
+          this.onOpen?.()
         }
       },
       { signal },
@@ -1073,7 +1028,8 @@ export class Gallery {
         this.search().value = ''
         this.tab = 'local'
         this.render()
-        find(this.root, '.scroll').scrollTop = 0
+        find(this.root, '.workspace').scrollTop = 0
+        find(this.root, '.library .scroll').scrollTop = 0
         await this.select(first)
       }
       const failed = files.length - added.length
@@ -1089,34 +1045,12 @@ export class Gallery {
       button.disabled = false
     }
   }
-  open(): void {
-    if (this.dialog.open) return
-    this.dialog.showModal()
-    this.live()
-    this.schedule()
-    if (this.warning) this.notify(this.warning, 'info')
-    void this.fetchPresets()
-      .then(() => {
-        if (this.disposed || !this.dialog.open) return
-        if (this.hasActivePreset()) void this.pollPresets()
-        const current = this.current()
-        if (
-          this.prefs.isEnabled &&
-          !this.pending &&
-          this.ready(current) &&
-          this.wall.element.dataset.current !== current.id
-        )
-          void this.select(current)
-      })
-      .catch(() => undefined)
-  }
   dispose(): void {
     if (this.disposed) return
     this.disposed = true
     this.revision++
     this.workspace?.abort()
     this.lifetime.abort()
-    this.video()
     this.hover.clear()
     this.feature.clear()
     this.wall.element.remove()

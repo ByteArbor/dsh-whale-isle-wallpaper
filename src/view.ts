@@ -3,6 +3,12 @@ import { intervals } from './library'
 
 const paths = {
   picture: 'M3 4h18v16H3zM3 17l5-5 4 4 4-5 5 6M11 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0',
+  gradient: 'M3 3h18v18H3ZM3 21 21 3M8 21 21 8M13 21l8-8M18 21l3-3',
+  sticker: 'M21 12v1l-8 8h-1a9 9 0 1 1 9-9ZM13 21v-5q0-3 3-3h5M8 9h.2M14 9h.2M8 13q1 1 2 1',
+  sparkle: 'M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z',
+  line: 'M5 19 19 5M7 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0M21 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  wave: 'M2 10Q7 4 12 10T22 10M2 16Q7 10 12 16T22 16',
+  keyboard: 'M2 5h20v14H2zM6 9h.4m3.6 0h.4m3.6 0h.4m3.6 0h.4M7 15h10',
   text: 'M4 7V4h16v3M12 4v16m-4 0h8',
   circle: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
   diamond: 'M12 2 22 12 12 22 2 12Z',
@@ -52,79 +58,94 @@ export function button(id: string, iconName: keyof typeof paths, label: string):
   return `<button class="round" id="${id}" aria-label="${label}" title="${label}">${icon(iconName)}</button>`
 }
 export const logo = `<img class="logo brand" src="${resolveAsset('whale-logo.png')}" alt="鲸屿壁纸">`
-export const template = `<dialog aria-label="鲸屿壁纸">
- <video class="ocean" loop muted playsinline preload="none"></video><div class="bloom"></div>
+export const template = `<dialog class="wg-shell" aria-label="鲸屿壁纸">
+ <video class="wg-window-bg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/whale-gallery/background.mp4" type="video/mp4"></video>
  <section class="panel">
- <header class="topbar">
-  <div class="identity">${logo}<div class="identity-text"><h1>鲸屿壁纸</h1></div></div>
-  <label class="library-search">${icon('search')}<input type="search" id="searchWall" placeholder="搜索壁纸" aria-label="搜索壁纸"></label>
-  <span class="spacer"></span>
-  <button class="primary" id="create">${icon('pen')}制作壁纸</button>
-  <input id="files" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.avif,.mp4,.webm" hidden>
-  <details class="menu" id="addMenu">
-   <summary class="soft" title="导入或收录壁纸" aria-label="添加壁纸">${icon('plus')}<span>添加壁纸</span>${icon('chevron')}</summary>
-   <div class="menu-panel">
-    <button class="menu-item" id="import">${icon('plus')}<span><b>导入本地文件</b><small>选择图片、GIF、MP4 或 WebM，也可以直接拖入</small></span></button>
-    <button class="menu-item" id="collect">${icon('box')}<span><b>收录文件夹或壁纸引擎</b><small>从本地目录或已启用的壁纸引擎批量挑选</small></span></button>
-    <button class="menu-item" id="sync">${icon('shuffle')}<span><b>Wallpaper Engine 同步</b><small>读取本机 Steam 中已安装的壁纸项目</small></span></button>
+  <header class="topbar">
+   <div class="identity">${logo}<div class="identity-text"><h1>鲸屿壁纸</h1><span class="identity-kicker">WALLPAPER STUDIO</span></div></div>
+   <span class="spacer"></span>
+   ${button('close', 'close', '关闭鲸屿壁纸')}
+  </header>
+  <header class="appbar">
+   <div class="appbar-title"><h1>壁纸库</h1><p><b id="wallCount"></b> 张壁纸<span></span><b id="usingCount">1</b> 张正在使用</p></div>
+   <div class="appbar-actions">
+    <button class="primary" id="create" title="制作壁纸">${icon('pen')}<span class="create-label">制作壁纸</span></button>
+    <input id="files" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.avif,.mp4,.webm" hidden>
+    <details class="menu" id="addMenu">
+     <summary class="round" title="添加壁纸" aria-label="添加壁纸">${icon('plus')}</summary>
+     <div class="menu-panel">
+      <button class="menu-item" id="import">${icon('plus')}<span><b>导入本地文件</b><small>选择图片、GIF、MP4 或 WebM，也可以直接拖入</small></span></button>
+      <button class="menu-item" id="collect">${icon('box')}<span><b>收录文件夹或壁纸引擎</b><small>从本地目录或已启用的壁纸引擎批量挑选</small></span></button>
+      <button class="menu-item" id="sync">${icon('shuffle')}<span><b>Wallpaper Engine 同步</b><small>读取本机 Steam 中已安装的壁纸项目</small></span></button>
+     </div>
+    </details>
+    <details class="menu" id="toolsMenu">
+     <summary class="round" title="更多工具" aria-label="更多工具">${icon('style')}</summary>
+     <div class="menu-panel">
+      <button class="menu-item" id="theme">${icon('style')}<span><b>界面样式</b><small>在预览中点选组件，调整材质、字体与光效</small></span></button>
+      <button class="menu-item" id="studio">${icon('pen')}<span><b>制作壁纸</b><small>用渐变、底图、文字和图层创作自己的壁纸</small></span></button>
+     </div>
+    </details>
    </div>
-  </details>
-  <details class="menu" id="toolsMenu">
-   <summary class="soft" title="外观与创作工具" aria-label="外观与创作工具">${icon('style')}<span>工具</span>${icon('chevron')}</summary>
-   <div class="menu-panel">
-    <button class="menu-item" id="theme">${icon('style')}<span><b>界面样式</b><small>调整输入框、侧边栏、气泡等组件的材质与字体</small></span></button>
-    <button class="menu-item" id="studio">${icon('pen')}<span><b>制作壁纸</b><small>用渐变、底图、文字和图层创作自己的壁纸</small></span></button>
-   </div>
-  </details>
-  ${button('close', 'close', '关闭')}
- </header>
- <div class="workspace">
-  <main class="library">
-   <div class="library-head"><div class="bar" aria-label="壁纸分类">
-    <button data-tab="all">全部<small></small></button><button data-tab="saved">收藏<small></small></button><button data-tab="local">本地<small></small></button><button data-tab="collected">收录<small></small></button><button data-tab="works">作品<small></small></button>
-   </div><span class="spacer"></span><div class="density">${button('normal', 'picture', '大图浏览')}${button('dense', 'grid', '紧凑浏览')}</div></div>
-   <div class="scroll"><div class="grid"></div><div class="empty"></div></div>
-  </main>
-  <aside class="current-panel" aria-label="当前壁纸与显示设置">
-   <div class="eyebrow">当前壁纸<span class="spacer"></span><span class="mode"></span></div>
-   <div class="stage">
-    <div class="cover"></div><div class="live-cover"></div><div class="stage-shade"></div>
-    <div class="wg-stars"></div>
-   </div>
-   <div class="current-meta"><h2></h2><div class="description"></div></div>
-   <div class="preset-bar" hidden>
-    <span class="preset-summary"></span><span class="spacer"></span>
-    <button class="preset-action" id="presetInstall" type="button"></button>
-    <button class="preset-action" id="presetRemove" type="button">卸载</button>
-   </div>
-   <div class="actions">
-    <button class="action" id="prev" title="上一张">${icon('left')}<span>上一张</span></button><button class="action" id="next" title="下一张"><span>下一张</span>${icon('right')}</button><button class="action" id="shuffle" title="随机切换">${icon('shuffle')}<span>随机</span></button>
-    <button class="action wide" id="preview" title="预览聊天效果">${icon('preview')}<span>预览聊天效果</span></button><button class="action wide" id="frame" title="调整画面">${icon('zoom')}<span>调整画面</span></button>
-   </div>
-   <button class="style-entry" id="openTheme">${icon('style')}界面样式<span class="spacer"></span><small>材质、字体与光效</small>${icon('right')}</button>
-   <div class="settings">
-    <div class="setting-row">
-     <label class="toggle"><input type="checkbox" id="enabled"><i></i><span>显示壁纸</span></label>
-     <div class="scope"><button id="chatOnly">仅聊天区</button><button id="full">铺满窗口</button></div>
+  </header>
+
+  <div class="workspace">
+   <aside class="current-panel" aria-label="当前壁纸与显示设置">
+    <div class="current-head"><span class="eyebrow">当前壁纸</span><span class="mode"></span></div>
+    <div class="stage">
+     <div class="cover"></div><div class="live-cover"></div><div class="stage-shade"></div>
+     <div class="wg-stars"></div>
+     <span class="stage-tag">${icon('picture')}<span>实时预览</span></span>
+     <span class="stage-res" id="stageRes"></span>
     </div>
-    <label class="range">可见度<input id="visibility" type="range" min="10" max="100"><output></output></label>
-    <label class="range">模糊<input id="blur" type="range" min="0" max="20"><output></output></label>
-    <div class="setting-row">
-     <label class="rotation" title="按顺序轮播全部壁纸">${icon('clock')}<span>轮播</span>
-      <select aria-label="轮播间隔">${intervals.map((n) => `<option value="${String(n)}">${n ? String(n) + ' 分钟' : '关闭'}</option>`).join('')}</select>
-     </label>
-     <button id="reset" title="恢复可见度和模糊的默认值">恢复默认</button>
+    <div class="current-meta">
+     <div class="current-meta-copy"><h2></h2><div class="description"></div></div>
+     <button class="now-fav" id="favCurrent" type="button" aria-label="收藏当前壁纸" aria-pressed="false">${icon('heart')}</button>
     </div>
-    <div class="cinema">
-     ${button('movie', 'pause', '暂停页面背景')}
-     <label>弹窗背景<input id="panelOpacity" type="range" min="0" max="100" aria-label="弹窗背景可见度"><output></output></label>
+    <div class="preset-bar" hidden>
+     <span class="preset-summary"></span><span class="spacer"></span>
+     <button class="preset-action" id="presetInstall" type="button"></button>
+     <button class="preset-action" id="presetRemove" type="button">卸载</button>
     </div>
-   </div>
-  </aside>
- </div>
- <div class="drop">松开即可导入图片或视频</div>
+    <div class="actions">
+     <button class="action" id="prev" title="上一张">${icon('left')}<span>上一张</span></button>
+     <button class="action" id="next" title="下一张"><span>下一张</span>${icon('right')}</button>
+     <button class="action" id="shuffle" title="随机切换">${icon('shuffle')}<span>随机</span></button>
+     <button class="action" id="frame" title="调整画面">${icon('zoom')}<span>构图</span></button>
+    </div>
+    <div class="settings">
+     <div class="display-head"><span class="display-title">${icon('style')}<span>显示设置</span></span><button id="reset" title="恢复可见度和模糊的默认值">恢复默认</button></div>
+     <div class="setting-row">
+      <label class="toggle"><input type="checkbox" id="enabled"><i></i><span>显示壁纸</span></label>
+      <div class="scope"><button id="chatOnly">仅聊天区</button><button id="full">铺满窗口</button></div>
+     </div>
+     <div class="slider-grid">
+      <label class="range"><span>可见度<output></output></span><input id="visibility" type="range" min="10" max="100"></label>
+      <label class="range"><span>模糊<output></output></span><input id="blur" type="range" min="0" max="20"></label>
+     </div>
+     <div class="setting-row rotation-row">
+      <label class="rotation" title="按顺序轮播全部壁纸">${icon('clock')}<span>轮播</span>
+       <select aria-label="轮播间隔">${intervals.map((n) => `<option value="${String(n)}">${n ? String(n) + ' 分钟' : '关闭'}</option>`).join('')}</select>
+      </label>
+     </div>
+    </div>
+    <div class="privacy-note">${icon('lock')}<span>壁纸只保存在这台电脑，不上传云端。</span></div>
+   </aside>
+
+   <section class="library" aria-label="壁纸库">
+    <div class="library-head">
+     <label class="library-search">${icon('search')}<input type="search" id="searchWall" placeholder="搜索壁纸、颜色或风格" aria-label="搜索壁纸、颜色或风格"></label>
+     <div class="density">${button('normal', 'picture', '大图浏览')}${button('dense', 'grid', '紧凑浏览')}</div>
+    </div>
+    <div class="bar" aria-label="壁纸分类">
+     <button data-tab="all">全部<small></small></button><button data-tab="saved">收藏<small></small></button><button data-tab="local">本地<small></small></button><button data-tab="collected">收录<small></small></button><button data-tab="works">作品<small></small></button>
+    </div>
+    <div class="scroll"><div class="grid"></div><div class="empty"></div></div>
+   </section>
+  </div>
+  <div class="drop">松开即可导入图片或视频</div>
  </section>
- <section class="lab"></section><div class="peek">${button('peekPrev', 'left', '预览上一张')}<button id="return">返回壁纸库</button>${button('peekNext', 'right', '预览下一张')}</div>
+ <section class="lab"></section>
  <div role="status"></div>
  <dialog id="confirm"><h3>移除这张壁纸？</h3><p></p><div><button id="cancel">取消</button><button id="remove">移除</button></div></dialog>
 </dialog>`
@@ -132,8 +153,9 @@ export const template = `<dialog aria-label="鲸屿壁纸">
 export function makeCard(item: Wallpaper, isSaved: boolean): HTMLElement {
   const card = document.createElement('article')
   card.dataset.id = item.id
-  card.innerHTML = `<button class="choose"><img loading="lazy" alt=""><span class="name"></span><small class="dimensions"></small><span class="tick">${icon('check')}</span>
+  card.innerHTML = `<button class="choose"><img loading="lazy" alt=""><span class="tick">${icon('check')}</span>
  ${item.isVideo ? '<span class="video">' + icon('play') + '</span>' : ''}</button>
+ <span class="name"></span><small class="dimensions"></small>
  <button class="favorite round">${icon('heart')}</button>
  ${item.presetId && item.isVideo ? '<button class="install" type="button" hidden></button>' : ''}
  ${item.source ? '' : '<button class="delete round">' + icon('remove') + '</button>'}`
@@ -154,6 +176,13 @@ export function makeCard(item: Wallpaper, isSaved: boolean): HTMLElement {
   }
   return card
 }
+// The gallery can move into a popup whose elements use a different set of DOM constructors.
+function isKind<T extends HTMLElement>(element: Element | null, kind: new () => T): element is T {
+  if (element instanceof kind) return true
+  const view = element?.ownerDocument.defaultView
+  const localKind: unknown = view && Reflect.get(view, kind.name)
+  return typeof localKind === 'function' && element instanceof localKind
+}
 export function find(root: ParentNode, selector: string): HTMLElement
 export function find<T extends HTMLElement>(root: ParentNode, selector: string, kind: new () => T): T
 export function find(
@@ -162,6 +191,6 @@ export function find(
   kind: new () => HTMLElement = HTMLElement,
 ): HTMLElement {
   const element = root.querySelector(selector)
-  if (!(element instanceof kind)) throw new Error('Missing UI element ' + selector)
+  if (!isKind(element, kind)) throw new Error('Missing UI element ' + selector)
   return element
 }
