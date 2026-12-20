@@ -284,12 +284,19 @@ const presets: Record<PresetKey, PresetDefinition> = {
     label: '清透',
     skin: {
       ...glass,
-      hasSurface: false,
+      // A real, barely-there glass: presets always repaint the picked component, even when its
+      // default look has no surface (e.g. 新对话 / 侧栏按钮). Turning the surface off entirely
+      // made 「清透」 a silent no-op on those components.
+      hasSurface: true,
       hasGradient: false,
-      opacity: 12,
-      blur: 5,
+      fill: '#ffffff',
+      opacity: 10,
+      blur: 6,
       radius: 16,
       shadow: 0,
+      border: 1,
+      edge: '#ffffff',
+      line: 24,
       hasType: false,
     },
   },
@@ -663,8 +670,12 @@ export function customize(work: Workspace, appearance: Appearance): void {
     const side = raw.closest('[data-slot=sidebar]')
     if (side === raw) return { key: '左侧边栏', label: '左侧边栏', node: side }
     if (raw.matches('[data-slot=main]')) return { key: '聊天背景', label: '聊天背景', node: raw }
-    if (raw.closest('[data-windows-menu]'))
-      return { key: '顶部操作栏', label: '顶部操作栏', node: raw.closest('[data-windows-menu]') ?? raw }
+    const windowsMenu = raw.closest('[data-windows-menu]')
+    if (windowsMenu) return { key: '顶部操作栏', label: '顶部操作栏', node: windowsMenu }
+    // The Windows caption strip is the frame's ::before pseudo-element, so elementFromPoint
+    // reports the frame itself. Picking that strip means 「顶部操作栏」, not the whole window.
+    if (raw.matches(':has(> .whale-gallery-wall[data-full][data-current])'))
+      return { key: '顶部操作栏', label: '顶部操作栏', node: raw }
     const named = nearestTarget(raw)
     const tooBroad = named?.name === '聊天背景' || named?.name === '全局字体'
     if (named && (named.distance === 0 || (named.distance <= 3 && !tooBroad))) {
@@ -672,14 +683,27 @@ export function customize(work: Workspace, appearance: Appearance): void {
       const matched = selector ? raw.closest(selector) : null
       if (matched && targets.has(named.name)) return { key: named.name, label: named.name, node: matched }
     }
+    // An inline span or a display:contents slot anchor has no box to paint a material on.
+    // Walk up to the nearest element that actually renders one, keeping the first match as a
+    // fallback so a pick never silently does nothing.
     let candidate: Element | null = raw
+    let fallback: PreviewTarget | null = null
     while (candidate && candidate !== document.body && candidate !== document.documentElement) {
       const selector = selectorOf(candidate)
-      if (valid(selector))
-        return { key: selector, label: '点选 · ' + describeNode(candidate), node: candidate }
+      if (valid(selector)) {
+        const target: PreviewTarget = {
+          key: selector,
+          label: '点选 · ' + describeNode(candidate),
+          node: candidate,
+        }
+        const view = candidate.ownerDocument.defaultView ?? win
+        const display = view.getComputedStyle(candidate).display
+        if (display !== 'contents' && display !== 'inline') return target
+        fallback ??= target
+      }
       candidate = candidate.parentElement
     }
-    return null
+    return fallback
   }
 
   function setInspect(next: boolean): void {
@@ -688,9 +712,7 @@ export function customize(work: Workspace, appearance: Appearance): void {
     pickButton.setAttribute('aria-pressed', String(next))
     byId('twInspectStatus').textContent = next ? '界面点选已开启' : '界面点选已关闭'
     byId('twInspectHint').textContent = next ? '点击预览中的组件调整样式' : '开启后可在预览中点选'
-    byId('twCanvasHint').textContent = next
-      ? '点击组件以编辑 · Esc 退出点选'
-      : '开启界面点选以选择组件'
+    byId('twCanvasHint').textContent = next ? '点击组件以编辑 · Esc 退出点选' : '开启界面点选以选择组件'
     canvasPreview.enable(next)
   }
 

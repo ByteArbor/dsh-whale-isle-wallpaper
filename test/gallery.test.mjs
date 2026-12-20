@@ -214,7 +214,7 @@ const fixture = async (options = {}) => {
     #rightbar-pane{display:flex;flex:1;min-height:0;min-width:0;overflow:hidden}
     </style></head>
     <body><div data-slot="root">
-    <aside data-slot="sidebar"><div>侧边栏</div><div>插件</div></aside>
+    <aside data-slot="sidebar"><div><div>侧边栏</div><button id="fixture-new-chat" type="button">新对话</button></div><div>插件</div></aside>
     <main data-slot="main" data-phase="hero"><div data-composer-card>test</div></main>
     <section id="rightbar" data-rightbar-col data-slot="rightbar"><div id="rightbar-pane"></div></section>
     <div data-shell-overlay></div>
@@ -448,6 +448,18 @@ test('gallery with Chromium', async (t) => {
   assert.equal(await control('.wg-shell').evaluate((el) => el.open), true)
   assert.equal(await control('.current-panel').isVisible(), true)
   assert.equal(await control('.wg-window-bg').count(), 1)
+  // Card titles must keep their full line box: the cover button is anchored on aspect-ratio,
+  // not on the absolute-fill 100% height that used to shrink the flex column and clip glyphs.
+  const cardLine = await control('.wg-shell .grid article')
+    .first()
+    .evaluate((card) => {
+      const name = card.querySelector('.name')
+      return {
+        height: name.getBoundingClientRect().height,
+        line: parseFloat(getComputedStyle(name).lineHeight),
+      }
+    })
+  assert.ok(cardLine.height + 0.5 >= cardLine.line, JSON.stringify(cardLine))
   await t.test('full-window wallpaper keeps the Windows caption tint in sync', async () => {
     const fill = () =>
       page.evaluate(() => document.body.style.getPropertyValue('--dsw-specific-sidebar-fill'))
@@ -836,6 +848,46 @@ test('gallery with Chromium', async (t) => {
     assert.equal(await control('.tw-picked-name').textContent(), '自定义元素')
     await pickPreview('[data-composer-card]')
     assert.equal(await control('#componentName').textContent(), '对话输入框')
+    // The sidebar's 新对话 button belongs to 「侧栏按钮」: a picked component must repaint both
+    // the real page and the preview, and the 清透 preset must still be a visible change.
+    await pickPreview('#fixture-new-chat')
+    assert.equal(await control('#componentName').textContent(), '侧栏按钮')
+    await click('#glass')
+    await page.waitForFunction(() => {
+      const node = document.querySelector('#fixture-new-chat')
+      return node && getComputedStyle(node).backgroundImage.startsWith('linear-gradient(135deg,')
+    })
+    const newChat = await frame.locator('#fixture-new-chat').evaluate((node) => {
+      const style = getComputedStyle(node)
+      return {
+        image: style.backgroundImage,
+        radius: style.borderRadius,
+        color: style.color,
+        size: style.fontSize,
+      }
+    })
+    assert.match(newChat.image, /^linear-gradient\(135deg,/)
+    assert.equal(newChat.radius, '24px')
+    assert.equal(newChat.color, 'rgb(11, 34, 57)')
+    assert.equal(newChat.size, '15px')
+    await click('#plain')
+    await page.waitForFunction(() => {
+      const node = document.querySelector('#fixture-new-chat')
+      return node && getComputedStyle(node).borderRadius === '16px'
+    })
+    const clearChat = await page.locator('#fixture-new-chat').evaluate((node) => {
+      const style = getComputedStyle(node)
+      return {
+        color: style.backgroundColor,
+        image: style.backgroundImage,
+        backdrop: style.backdropFilter,
+      }
+    })
+    assert.equal(clearChat.color, 'rgba(255, 255, 255, 0.1)')
+    assert.equal(clearChat.image, 'none')
+    assert.match(clearChat.backdrop, /blur\(6px\)/)
+    await pickPreview('[data-composer-card]')
+    assert.equal(await control('#componentName').textContent(), '对话输入框')
     await page.keyboard.press('Escape')
     assert.equal(await control('#pick').getAttribute('aria-pressed'), 'false')
     await pickPreview('#host-bubble')
@@ -859,7 +911,8 @@ test('gallery with Chromium', async (t) => {
       parent?.classList.add('frame-probe')
       const style = document.createElement('style')
       style.id = 'frame-probe-style'
-      style.textContent = '.frame-probe::before{content:"";display:block;height:40px}'
+      style.textContent =
+        '.frame-probe::before{content:"";position:absolute;inset:0 0 auto;height:40px;z-index:60}'
       document.head.append(style)
       const side = document.createElement('div')
       side.id = 'sidebar-probe'
@@ -869,6 +922,18 @@ test('gallery with Chromium', async (t) => {
       side.append(inner)
       document.body.append(side)
     })
+    // Re-snapshot the preview so the probe strip (and its style) exists there too.
+    await click('#twRefresh')
+    // The caption strip is the frame's ::before, so the click lands on the frame element.
+    const stripPoint = await preview.evaluate((iframe) => {
+      const bounds = iframe.getBoundingClientRect()
+      return [
+        bounds.left + (20 * bounds.width) / iframe.offsetWidth,
+        bounds.top + (12 * bounds.height) / iframe.offsetHeight,
+      ]
+    })
+    await page.mouse.click(stripPoint[0], stripPoint[1])
+    assert.equal(await control('#componentName').textContent(), '顶部操作栏')
     await pickThemeComponent('顶部操作栏')
     await click('#glass')
     assert.match(
@@ -882,6 +947,24 @@ test('gallery with Chromium', async (t) => {
     assert.match(
       await page.locator('#sidebar-probe-inner').evaluate((node) => getComputedStyle(node).backdropFilter),
       /blur\(22px\)/,
+    )
+    // The wallpaper's default tint in host.css must not swallow the component skin: the picked
+    // sidebar background (and the chat background) have to repaint through !important.
+    const sidebarLook = await page.evaluate(() => {
+      const style = getComputedStyle(document.querySelector('[data-slot="sidebar"] > div'))
+      return { image: style.backgroundImage, color: style.backgroundColor }
+    })
+    assert.match(sidebarLook.image, /^linear-gradient\(135deg,/)
+    assert.equal(sidebarLook.color, 'rgba(0, 0, 0, 0)')
+    await pickThemeComponent('聊天背景')
+    await click('#glass')
+    await page.waitForFunction(() => {
+      const node = document.querySelector('[data-slot="main"]')
+      return node && getComputedStyle(node).backgroundImage.startsWith('linear-gradient(135deg,')
+    })
+    assert.match(
+      await page.locator('[data-slot="main"]').evaluate((node) => getComputedStyle(node).backgroundImage),
+      /^linear-gradient\(135deg,/,
     )
     await click('#twRefresh')
     await pickPreview('[data-composer-card]')
