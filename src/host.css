@@ -94,7 +94,16 @@ body[data-ds-dark-theme] [data-phase='active'] > .whale-gallery-wall {
  * underneath shows through unchanged. The probe's text colour (the caption symbol colour) is
  * deliberately left alone.
  */
-body:has(.whale-gallery-wall[data-current][data-full]) > span[style*='--dsw-specific-sidebar-fill'] {
+/*
+ * The wallpaper layer needs to override the host's own opaque fills, so these rules carry
+ * !important. Keep them at zero specificity with :where(): the appearance editor also writes
+ * !important declarations, and a component skin (e.g. 「左侧边栏」 or 「聊天背景」) must be able
+ * to replace the default tint. Otherwise the two !important rules fight and the wallpaper wins,
+ * which reads as "picked the component but its background did not change".
+ */
+:where(
+  body:has(.whale-gallery-wall[data-current][data-full]) > span[style*='--dsw-specific-sidebar-fill']
+) {
   background-color: transparent !important;
 }
 /* One continuous image behind the grid and the left column. */
@@ -102,14 +111,18 @@ body:has(.whale-gallery-wall[data-current][data-full]) > span[style*='--dsw-spec
   isolation: isolate;
   --wg-base: var(--dsw-alias-bg-base, #f8f9fc);
 }
-:has(> .whale-gallery-wall[data-full][data-current]) > :has(> [data-slot='sidebar']),
-:has(> .whale-gallery-wall[data-full][data-current]) > :has([data-slot='main']),
-:has(> .whale-gallery-wall[data-full][data-current])
-  :is([data-slot='sidebar'], [data-slot='main'], [data-phase='hero'], [data-phase='settling']) {
+:where(
+  :has(> .whale-gallery-wall[data-full][data-current]) > :has(> [data-slot='sidebar']),
+  :has(> .whale-gallery-wall[data-full][data-current]) > :has([data-slot='main']),
+  :has(> .whale-gallery-wall[data-full][data-current])
+    :is([data-slot='sidebar'], [data-slot='main'], [data-phase='hero'], [data-phase='settling'])
+) {
   background: transparent !important;
 }
-:has(> .whale-gallery-wall[data-full][data-current]) [data-slot='sidebar'] > div {
+:where(:has(> .whale-gallery-wall[data-full][data-current]) [data-slot='sidebar'] > div) {
   background: color-mix(in srgb, var(--wg-base) 31%, transparent) !important;
+}
+:has(> .whale-gallery-wall[data-full][data-current]) [data-slot='sidebar'] > div {
   border-inline-end: 1px solid #ffffff33;
 }
 /*
@@ -117,7 +130,7 @@ body:has(.whale-gallery-wall[data-current][data-full]) > span[style*='--dsw-spec
  * collapse/expand button. Any of those properties turns the sidebar into a containing block and
  * moves that button down by the titlebar height. The translucent tint above is enough.
  */
-:has(> .whale-gallery-wall[data-full][data-current]) [data-phase='active'] {
+:where(:has(> .whale-gallery-wall[data-full][data-current]) [data-phase='active']) {
   background: color-mix(in srgb, var(--wg-base) 55%, transparent) !important;
 }
 /*
@@ -126,7 +139,7 @@ body:has(.whale-gallery-wall[data-current][data-full]) > span[style*='--dsw-spec
  * input. The active phase already carries a translucent tint, so let the wallpaper (and the
  * composer's own glass surface) show through instead of layering an opaque base on top.
  */
-:has(> .whale-gallery-wall[data-full][data-current]) [class*='composerSeat'] {
+:where(:has(> .whale-gallery-wall[data-full][data-current]) [class*='composerSeat']) {
   background: transparent !important;
 }
 /*
@@ -135,7 +148,7 @@ body:has(.whale-gallery-wall[data-current][data-full]) > span[style*='--dsw-spec
  * the strip the same light glass tint as the sidebar instead, so the wallpaper continues behind
  * the menu labels and native caption buttons.
  */
-:has(> .whale-gallery-wall[data-full][data-current])::before {
+:where(:has(> .whale-gallery-wall[data-full][data-current]))::before {
   background: color-mix(in srgb, var(--wg-base) 31%, transparent) !important;
   backdrop-filter: blur(9px);
 }
@@ -145,11 +158,13 @@ body:has(.whale-gallery-wall[data-current][data-full]) > span[style*='--dsw-spec
  * frame tint instead, leaving a visible arc against the sidebar. Square the junction while the
  * full-window wallpaper is active so the glass surfaces meet on one continuous edge.
  */
-:has(> .whale-gallery-wall[data-full][data-current]) > :has([data-slot='main']),
-:has(> .whale-gallery-wall[data-full][data-current])
-  [data-rightbar-col]
-  [data-sidebar-right-panel='fullscreen']
-  [data-dockkit-column='0'][data-dockkit-pane] {
+:where(
+  :has(> .whale-gallery-wall[data-full][data-current]) > :has([data-slot='main']),
+  :has(> .whale-gallery-wall[data-full][data-current])
+    [data-rightbar-col]
+    [data-sidebar-right-panel='fullscreen']
+    [data-dockkit-column='0'][data-dockkit-pane]
+) {
   border-radius: 0 !important;
 }
 :has(> .whale-gallery-wall[data-full][data-current]) [data-slot='sidebar'] [class*='scrollFade'] {

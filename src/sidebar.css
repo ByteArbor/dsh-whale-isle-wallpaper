@@ -243,7 +243,7 @@
   color: #f5faff;
   font-size: 17px;
   font-weight: 650;
-  line-height: 1.3;
+  line-height: 1.45;
   letter-spacing: 0.015em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1068,7 +1068,7 @@
   color: #f6fbff;
   font-size: 23px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.4;
   letter-spacing: 0.01em;
 }
 .wg-shell .current-meta .description {
@@ -1410,6 +1410,14 @@
   position: relative;
   display: block;
   width: 100%;
+  /*
+   * gallery.css paints .choose as an absolute cover (inset:0; height:100%). In the card list
+   * the button is a flex child of `article`, so that percentage height wins the flex base size
+   * and the column has to shrink — the clipped item is the title. Re-anchor it on aspect-ratio.
+   */
+  inset: auto;
+  height: auto;
+  flex: none;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   padding: 0;
@@ -1449,6 +1457,7 @@
   right: auto;
   bottom: auto;
   left: auto;
+  flex: none;
   overflow: hidden;
   padding: 0 2px;
   color: #e5f1fe;
@@ -1462,6 +1471,7 @@
   position: static;
   bottom: auto;
   left: auto;
+  flex: none;
   padding: 0 2px;
   color: #7e97b5;
   font-size: 11px;
