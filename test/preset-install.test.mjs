@@ -50,8 +50,15 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   let mode = 'ok'
   let slowResponse
   const mediaServer = createServer((req, res) => {
-    if (!/^\/media\/[a-z0-9-]+\.mp4$/.test(req.url ?? '')) {
+    const url = req.url ?? ''
+    const isMirror = url.startsWith('/mirror/')
+    const pathname = isMirror ? new URL(url.slice('/mirror/'.length)).pathname : url
+    if (!/^\/media\/[a-z0-9-]+\.mp4$/.test(pathname)) {
       res.writeHead(404).end()
+      return
+    }
+    if (mode === 'primary-fail' && !isMirror) {
+      res.writeHead(503).end()
       return
     }
     if (mode === 'slow') {
@@ -77,6 +84,8 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   })
   process.env.DSH_WHALE_MEDIA_BASE =
     'http://127.0.0.1:' + String(mediaServer.address().port) + '/media/'
+  process.env.DSH_WHALE_MEDIA_MIRRORS =
+    'http://127.0.0.1:' + String(mediaServer.address().port) + '/mirror/'
 
   const plugin = await import(pathToFileURL(join(libDir, 'index.js')).href)
   let registration
@@ -186,6 +195,18 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
     return value.installed ? value : undefined
   }, 'kitten retry')
   assert.equal(kitten.installed, true)
+
+  // A failing primary source falls back to the configured mirror, then verifies as usual.
+  mode = 'primary-fail'
+  response = await fetch(base + '/whale-gallery/presets/fat-fish/install', { method: 'POST' })
+  assert.equal(response.status, 202)
+  const fatFish = await waitFor(async () => {
+    const value = await status('fat-fish')
+    return value.installed && !value.state ? value : undefined
+  }, 'fat-fish installed from the mirror')
+  assert.equal(fatFish.installed, true)
+  assert.equal((await stat(join(presetDir, 'fat-fish.mp4'))).size, media.length)
+  mode = 'ok'
 
   // Cancelling an in-flight download removes the partial file.
   mode = 'slow'

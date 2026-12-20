@@ -3,6 +3,21 @@
 `README.md` 始终介绍当前版本的产品与使用方法；每个版本的更新记录在本文件。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.1.2] - 2026-12-20
+
+本版本修复动态壁纸在无法直连 GitHub Release 的网络下下载失败的问题。
+
+### Changed
+
+- 动态壁纸按需安装：直连 GitHub Release 失败（包括连接超时或传输停滞）时，自动尝试内置的公共加速源（`gh-proxy.com`、`ghproxy.net`），全部失败才报错。每个文件仍按 `lib/preset-meta.json` 校验大小与 SHA-256，校验不通过会丢弃并尝试下一个源。
+- 新增 `DSH_WHALE_MEDIA_MIRRORS`：用逗号分隔的加速前缀替换内置加速源列表；设为 `off` 可只使用直连。设置 `DSH_WHALE_MEDIA_BASE` 自建镜像目录时不会追加内置加速源。
+- 下载停滞检测：连接成功但速度长期低于 1 KB/s 时中止当前源并切换下一个，避免安装一直卡在 0%。
+- 取消安装现在也适用于两次下载尝试之间的等待阶段。
+
+### Tests
+
+- 新增主源失败后经镜像下载并校验安装的集成测试，以及镜像前缀配置的单元测试。
+
 ## [2.1.1-preview] - 2026-12-20
 
 本预览版适配 DeepSeek Harness 0.3.0-rc.4，重点更新「壁纸工作台」和「界面样式」。

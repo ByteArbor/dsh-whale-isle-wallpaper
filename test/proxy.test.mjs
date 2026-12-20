@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { bypassesProxy, proxyAddress } from '../lib/index.js'
+import { bypassesProxy, mirrorPrefixes, proxyAddress } from '../lib/index.js'
 
 test('WinINET proxy overrides are matched as wildcard host patterns', () => {
   const override = 'localhost;*.local;10.*;127.*;*github.com;example.org;<local>'
@@ -29,4 +29,14 @@ test('WinINET proxy server forms become curl proxy URLs', () => {
   )
   assert.equal(proxyAddress('http=127.0.0.1:8080', https), undefined)
   assert.equal(proxyAddress('  ', https), undefined)
+})
+
+test('fallback mirror prefixes can be configured or disabled', () => {
+  assert.equal(mirrorPrefixes(undefined), undefined)
+  assert.deepEqual(mirrorPrefixes(''), [])
+  assert.deepEqual(mirrorPrefixes('off'), [])
+  assert.deepEqual(mirrorPrefixes('https://gh-proxy.com, https://mirror.example/gh'), [
+    'https://gh-proxy.com/',
+    'https://mirror.example/gh/',
+  ])
 })

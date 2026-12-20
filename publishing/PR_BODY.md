@@ -1,18 +1,25 @@
 ## Add ByteArbor/dsh-whale-isle-wallpaper
 
 - Repository: https://github.com/ByteArbor/dsh-whale-isle-wallpaper
-- npm package: `dsh-whale-isle-wallpaper` (https://www.npmjs.com/package/dsh-whale-isle-wallpaper)
+- npm package: `dsh-whale-isle-wallpaper` — https://www.npmjs.com/package/dsh-whale-isle-wallpaper
 - Category: `theme`
+- Entry file: `data/plugins/ByteArbor__dsh-whale-isle-wallpaper.yml`
 
-鲸屿壁纸为 DeepSeek Harness 提供本地壁纸管理、内置动态壁纸预设、Wallpaper Engine 同步、Windows 壁纸库读取、界面玻璃样式编辑器和壁纸创作工作台。
+鲸屿壁纸是一款 DeepSeek Harness 外观插件：在应用内管理本地与内置壁纸、按需安装动态壁纸预设、读取 Wallpaper Engine 项目，提供可点选的界面玻璃样式编辑器，以及用图层、文字和素材制作壁纸的壁纸工作台。
 
 ### Checklist
 
-- [x] `package.json` 声明 `dsh.bundle.patch`（`./cordis.patch.yml`）和客户端入口
-- [x] 仓库包含真实可用代码与完整构建产物（`lib/`）
-- [x] `npm run check`、`npm run build`、`npm test` 通过（19 项测试）
-- [x] 已发布 npm 包 `dsh-whale-isle-wallpaper`（严格符合 `engines.dsh` 范围）
-- [ ] 仓库创建满 1 天后提交（仓库创建时间：2026-12-19T12:36Z；请在 2026-12-20T12:36Z 之后提交本 PR）
-- [ ] 已在仓库添加 `dsh-plugin` topic
+- [x] I added **one file** at `data/plugins/ByteArbor__dsh-whale-isle-wallpaper.yml` — that single file is the whole submission.
+- [x] My repo's `package.json` declares **`dsh.bundle`** (`./cordis.patch.yml`) and the `dsh.client` web entry.
+- [x] My repo is at least **1 day old** (created `2026-12-19T12:36:00Z`).
+- [x] `category` is `theme` — the plugin manages wallpapers and the interface's appearance.
+- [x] Description states what the plugin does, no superlatives.
+- [x] My repo has the `dsh-plugin` topic.
 
-> 说明：10 个预设动态壁纸视频以 `media-v1` GitHub Release 资源托管；在壁纸库中按需安装到本机后离线播放，详细见仓库 README。
+### Notes
+
+- The entry also declares the optional `icon` (GitHub-hosted 256×256 PNG: `icon.png` on `main`).
+- Screenshots are declared in the plugin repository via `screenshots.json` (壁纸库 / 界面样式 / 壁纸工作台).
+- 10 preset wallpaper videos are hosted as GitHub Release assets (`media-v1`) and installed on demand into the user's local data directory; they are not bundled in the npm package.
+- npm: `latest` = `2.1.2` (stable; adds automatic fallback download sources for preset videos), `preview` = `2.1.1-preview`; both declare `engines.dsh` `>=0.3.0-rc.4 <0.3.1-0`, and the package's `repository` points back at this repo.
+- `package.json` has no runtime `dependencies`; the official DSH packages are provided by the host through `dsh.client.inject`.

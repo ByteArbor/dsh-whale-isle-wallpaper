@@ -65,7 +65,7 @@ dsh-whale-isle-wallpaper
 - **显示设置**：显示壁纸开关；仅聊天区 / 铺满窗口；可见度 10–100%；模糊 0–20 px；轮播间隔可选关闭、1、5、15、30、60 分钟。
 - **构图**：对当前壁纸单独设置画面适配（等比铺满 / 完整显示 / 拉伸）、缩放、横向 / 纵向位置与留白底色；滚轮缩放、拖动调整位置。
 - **导入与收录**：可多选或直接拖入 PNG、JPG、GIF、WebP、AVIF、MP4、WebM（单个文件不超过 200 MB）；也可以从文件夹或 Wallpaper Engine 批量收录。
-- **按需安装**：预设视频不随 npm 包分发，点击「安装」后从 GitHub Release 下载并校验 SHA-256，保存到本机数据目录（默认 `~/.dsh/data/dsh-whale-isle-wallpaper/presets/`）；10 个视频全部安装约占用 330 MB。
+- **按需安装**：预设视频不随 npm 包分发，点击「安装」后从 GitHub Release 下载并校验 SHA-256，保存到本机数据目录（默认 `~/.dsh/data/dsh-whale-isle-wallpaper/presets/`）；10 个视频全部安装约占用 330 MB。直连 GitHub 失败时会自动尝试备用加速源（可用 `DSH_WHALE_MEDIA_MIRRORS` 自定义，或设为 `off` 关闭）。
 
 ### 界面样式
 
@@ -95,7 +95,7 @@ dsh-whale-isle-wallpaper
 ### 本地与隐私
 
 - 壁纸只保存在这台电脑：导入的图片 / 视频副本、缩略图、作品工程与样式设置都保存在 DSH 当前环境的本地存储中，不会上传云端。
-- 只有「按需安装」动态预设时会联网下载视频；下载使用 Windows 系统代理或 `HTTPS_PROXY` / `HTTP_PROXY` 环境变量，无法直连 GitHub 时可设置 `DSH_WHALE_MEDIA_BASE` 指向镜像目录，或用 `DSH_WHALE_MEDIA_PROXY` 单独指定代理。
+- 只有「按需安装」动态预设时会联网下载视频；下载使用 Windows 系统代理或 `HTTPS_PROXY` / `HTTP_PROXY` 环境变量，也可以用 `DSH_WHALE_MEDIA_PROXY` 单独指定代理。无法直连 GitHub 时，插件会自动尝试内置的公共加速源（`gh-proxy.com`、`ghproxy.net`）：它们只转发文件，内容仍需通过 `lib/preset-meta.json` 的 SHA-256 校验才会安装；可以用逗号分隔的 `DSH_WHALE_MEDIA_MIRRORS`（加速前缀，如 `https://gh-proxy.com/`）替换这份列表，设为 `off` 可只使用直连。也可以设置 `DSH_WHALE_MEDIA_BASE` 指向自建镜像目录（此时不会追加内置加速源）。修改环境变量后需完全重启 DSH。
 - 清除 DSH WebView 的站点数据后，已导入的壁纸副本与本地作品也可能被清除，请保留原始文件。
 - Wallpaper Engine 的场景和网页项目会优先读取可用的内嵌 MP4；没有可用视频时显示项目封面。插件不运行 Wallpaper Engine，也不会复制 Steam 项目文件。
 - 视频播放效果取决于 DSH 当前客户端支持的媒体格式。
