@@ -630,6 +630,59 @@ async function mediaProxy(url) {
   if (bypassesProxy(hostname, settings.override)) return undefined
   return proxyAddress(settings.server, url)
 }
+const fontCache = { at: 0, value: undefined, pending: undefined }
+async function installedFonts() {
+  if (fontCache.value && Date.now() - fontCache.at < 60 * 60 * 1000) return fontCache.value
+  if (fontCache.pending) return fontCache.pending
+  fontCache.pending = (async () => {
+    let raw = []
+    try {
+      if (process.platform === 'win32') {
+        const script = [
+          'Add-Type -AssemblyName System.Drawing',
+          '$collection = New-Object System.Drawing.Text.InstalledFontCollection',
+          '$collection.Families | ForEach-Object { $_.Name; $_.GetName(1033) } | Sort-Object -Unique',
+        ].join('; ')
+        const { stdout } = await run(
+          join(
+            process.env.SystemRoot || 'C:\\Windows',
+            'System32',
+            'WindowsPowerShell',
+            'v1.0',
+            'powershell.exe',
+          ),
+          ['-NoProfile', '-NonInteractive', '-Command', script],
+          { windowsHide: true, timeout: 15000, maxBuffer: 4 * 1024 * 1024 },
+        )
+        raw = stdout.split(/\r?\n/)
+      } else if (process.platform === 'linux') {
+        const { stdout } = await run('fc-list', [':', 'family'], {
+          timeout: 8000,
+          maxBuffer: 4 * 1024 * 1024,
+        })
+        raw = stdout.split(/\r?\n/).flatMap((line) => line.split(','))
+      }
+    } catch {
+      /* Unsupported platforms fall back to the curated list and Local Font Access. */
+    }
+    const seen = new Set()
+    const fonts = []
+    for (const entry of raw) {
+      const name = String(entry).trim().slice(0, 80)
+      const key = name.toLowerCase()
+      if (!name || seen.has(key)) continue
+      seen.add(key)
+      fonts.push(name)
+    }
+    const sorted = fonts.sort((a, b) => a.localeCompare(b, 'zh-CN')).slice(0, 600)
+    fontCache.value = sorted
+    fontCache.at = Date.now()
+    return sorted
+  })().finally(() => {
+    fontCache.pending = undefined
+  })
+  return fontCache.pending
+}
 export function apply(ctx) {
   let cache, pending
   async function refresh() {
@@ -679,6 +732,7 @@ export function apply(ctx) {
             return sendJson(res, 405, { error: 'method-not-allowed' })
           }
           if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405).end()
+          if (path === base + 'fonts') return sendJson(res, 200, { fonts: await installedFonts() })
           if (path === base + 'background.mp4') {
             const file = await realpath(fileURLToPath(new URL('./assets/background.mp4', import.meta.url)))
             return await stream(req, res, await asset(dirname(file), file.split(sep).pop()))
