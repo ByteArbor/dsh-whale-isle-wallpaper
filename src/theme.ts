@@ -1,4 +1,4 @@
-import { setStars } from './controls'
+import { fontName, setStars } from './controls'
 import type { Workspace } from './controls'
 import { find } from './view'
 import { WorkbenchPreview } from './sample'
@@ -30,7 +30,7 @@ function valid(key: string): boolean {
   return (
     targets.has(key) ||
     (key.startsWith('@') &&
-      key.length < 300 &&
+      key.length < 600 &&
       /^@[\w.#> [\]=":()-]+$/.test(key) &&
       CSS.supports('selector(' + key.slice(1) + ')'))
   )
@@ -140,26 +140,60 @@ export class Appearance {
     }
   }
 }
-function selectorOf(element: Element): string {
-  let node: Element | null = element.closest('svg')?.parentElement ?? element
-  const path: string[] = []
-  while (node !== document.body && path.length < 6) {
-    const slot = node.getAttribute('data-slot')
-    const cls = Array.from(node.classList).find((c) => /^[_a-zA-Z][\w-]{1,90}$/.test(c))
-    if (slot && /^[\w.-]+$/.test(slot)) {
-      path.unshift('[data-slot="' + slot + '"]')
-      break
+const safeId = /^[A-Za-z_][\w-]{0,79}$/
+const safeSlot = /^[\w.-]{1,60}$/
+function uniqueAnchor(node: Element): string | undefined {
+  const doc = node.ownerDocument
+  if (node.id && safeId.test(node.id) && doc.querySelectorAll('#' + node.id).length === 1)
+    return '#' + node.id
+  const slot = node.getAttribute('data-slot')
+  if (slot && safeSlot.test(slot)) {
+    const selector = '[data-slot="' + slot + '"]'
+    if (doc.querySelectorAll(selector).length === 1) return selector
+  }
+  return undefined
+}
+/**
+ * Build a selector for exactly this element. `data-slot`/`id` nodes are used as anchors, but
+ * the path always continues down to the picked element, so picking a card never restyles the
+ * whole slot/region around it.
+ */
+function uniqueSelectorOf(element: Element): string | undefined {
+  const doc = element.ownerDocument
+  const body = doc.body
+  if (!body.contains(element)) return
+  const parts: string[] = []
+  let node: Element = element
+  let anchor = ''
+  while (node !== doc.documentElement) {
+    if (node === element || parts.length) {
+      const found = uniqueAnchor(node)
+      if (found) {
+        anchor = found
+        break
+      }
     }
-    if (cls) {
-      path.unshift(node.localName + '.' + cls)
+    if (node === body) {
+      anchor = 'body'
       break
     }
     const parent: Element | null = node.parentElement
-    if (!parent) break
-    path.unshift(node.localName + ':nth-child(' + String([...parent.children].indexOf(node) + 1) + ')')
+    if (!parent) return
+    const tag = node.localName
+    const same = Array.from(parent.children).filter((child) => child.localName === tag)
+    parts.unshift(
+      same.length > 1 ? tag + ':nth-of-type(' + String(same.indexOf(node) + 1) + ')' : tag,
+    )
     node = parent
   }
-  return '@' + path.join(' > ')
+  if (!anchor) return
+  const selector = anchor + (parts.length ? '>' + parts.join('>') : '')
+  if (selector.length > 560) return
+  try {
+    return doc.querySelectorAll(selector).length === 1 ? selector : undefined
+  } catch {
+    return
+  }
 }
 function distanceTo(node: Element, ancestor: Element): number {
   let distance = 0
@@ -173,7 +207,7 @@ function distanceTo(node: Element, ancestor: Element): number {
 function nearestTarget(node: Element): { name: string; distance: number } | undefined {
   let best: { name: string; distance: number } | undefined
   for (const [name, selector] of targets) {
-    if (name === '全局字体') continue
+    if (name === '全局字体' || name === '全局按钮') continue
     const matched = node.closest(selector)
     if (!matched) continue
     const distance = distanceTo(node, matched)
@@ -187,6 +221,8 @@ function tidyText(value: string | null, limit: number): string {
 /** A readable name for an element picked from the live interface. */
 function describeNode(node: Element): string {
   const el = node.closest('svg')?.parentElement ?? node
+  if (el.matches('[data-slot="sidebar"]')) return '左侧边栏'
+  if (el.matches('[data-slot="main"]')) return '聊天背景'
   const named = nearestTarget(el)
   if (named && named.distance === 0) return named.name
   const aria = tidyText(el.getAttribute('aria-label'), 44)
@@ -348,16 +384,168 @@ const fieldUnits: Partial<Record<keyof Skin, string>> = {
   spacing: 'px',
 }
 
-const fontOptions = [
+const fontLabels: Record<string, string> = {
+  'Microsoft YaHei UI': '微软雅黑 UI',
+  'Microsoft YaHei': '微软雅黑',
+  'Microsoft YaHei Light': '微软雅黑 Light',
+  'Noto Sans SC': '思源黑体',
+  'Noto Serif SC': '思源宋体',
+  'PingFang SC': '苹方',
+  'Source Han Sans SC': '思源黑体',
+  'Source Han Serif SC': '思源宋体',
+  'Songti SC': '宋体-简',
+  'Heiti SC': '黑体-简',
+  'Hiragino Sans GB': '冬青黑体',
+  'SimSun': '宋体',
+  'NSimSun': '新宋体',
+  'SimHei': '黑体',
+  'KaiTi': '楷体',
+  'FangSong': '仿宋',
+  'DengXian': '等线',
+  'Microsoft JhengHei': '微软正黑',
+  'LXGW WenKai': '霞鹜文楷',
+  'STXingkai': '华文行楷',
+  'STKaiti': '华文楷体',
+  'STSong': '华文宋体',
+  'WenQuanYi Micro Hei': '文泉驿微米黑',
+  'WenQuanYi Zen Hei': '文泉驿正黑',
+  'Segoe Print': 'Segoe Print',
+  'Segoe Script': 'Segoe Script',
+  'Brush Script MT': 'Brush Script MT',
+  'Comic Sans MS': 'Comic Sans MS',
+}
+const fontGroups: { name: string; fonts: string[] }[] = [
+  {
+    name: '中文',
+    fonts: [
+      'Microsoft YaHei UI',
+      'Microsoft YaHei',
+      'Microsoft YaHei Light',
+      'Noto Sans SC',
+      'Noto Serif SC',
+      'PingFang SC',
+      'Source Han Sans SC',
+      'Source Han Serif SC',
+      'Songti SC',
+      'Heiti SC',
+      'Hiragino Sans GB',
+      'SimSun',
+      'NSimSun',
+      'SimHei',
+      'KaiTi',
+      'FangSong',
+      'DengXian',
+      'Microsoft JhengHei',
+      'LXGW WenKai',
+      'STXingkai',
+      'STKaiti',
+      'STSong',
+      'WenQuanYi Micro Hei',
+      'WenQuanYi Zen Hei',
+    ],
+  },
+  {
+    name: '西文',
+    fonts: [
+      'Segoe UI',
+      'Segoe UI Variable',
+      'Arial',
+      'Arial Unicode MS',
+      'Calibri',
+      'Cambria',
+      'Candara',
+      'Corbel',
+      'Georgia',
+      'Times New Roman',
+      'Garamond',
+      'Palatino Linotype',
+      'Verdana',
+      'Tahoma',
+      'Trebuchet MS',
+      'Century Gothic',
+      'Bahnschrift',
+      'Impact',
+    ],
+  },
+  {
+    name: '等宽与手写',
+    fonts: [
+      'Consolas',
+      'Cascadia Code',
+      'Cascadia Mono',
+      'Courier New',
+      'Lucida Console',
+      'JetBrains Mono',
+      'Fira Code',
+      'Segoe Print',
+      'Segoe Script',
+      'Brush Script MT',
+      'Comic Sans MS',
+      'Gabriola',
+    ],
+  },
+]
+const recommendedFonts = [
   'Microsoft YaHei UI',
-  'Segoe UI',
+  'Microsoft YaHei',
+  'Noto Sans SC',
+  'Noto Serif SC',
   'PingFang SC',
   'Source Han Sans SC',
-  'SimSun',
-  'KaiTi',
+  'Segoe UI',
   'Georgia',
+  'KaiTi',
   'Consolas',
 ]
+const ignoredFont = /(?:MDL2|Fluent Icons|Webdings|Wingdings|Marlett|HoloLens|Segoe UI (?:Emoji|Symbol)|Bookshelf Symbol)/i
+function fontLabel(value: string): string {
+  return fontLabels[value] ?? value
+}
+let systemFontsRequest: Promise<string[]> | undefined
+async function readSystemFonts(force = false): Promise<string[]> {
+  if (!force && systemFontsRequest) return systemFontsRequest
+  systemFontsRequest = (async () => {
+    let fonts: string[] = []
+    try {
+      const response = await fetch(new URL('whale-gallery/fonts', document.baseURI).href, {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      })
+      if (response.ok) {
+        const data: unknown = await response.json()
+        const list = (data as { fonts?: unknown } | null)?.fonts
+        if (Array.isArray(list))
+          fonts = list.filter((name): name is string => typeof name === 'string')
+      }
+    } catch {
+      /* Older hosts may not expose the font list; curated fonts still work. */
+    }
+    if (!fonts.length) {
+      const query = (
+        window as unknown as { queryLocalFonts?: () => Promise<{ family?: unknown }[]> }
+      ).queryLocalFonts
+      if (typeof query === 'function') {
+        try {
+          const list = await query.call(window)
+          fonts = list.flatMap((item) => (typeof item.family === 'string' ? [item.family] : []))
+        } catch {
+          /* Local Font Access needs permission and may be unavailable in Electron. */
+        }
+      }
+    }
+    const seen = new Set<string>()
+    const unique: string[] = []
+    for (const raw of fonts) {
+      const name = raw.trim().slice(0, 80)
+      const key = name.toLowerCase()
+      if (!name || seen.has(key)) continue
+      seen.add(key)
+      unique.push(name)
+    }
+    return unique.sort((a, b) => a.localeCompare(b, 'zh-CN'))
+  })()
+  return systemFontsRequest
+}
 const typeKeys = new Set<keyof Skin>(['font', 'ink', 'size', 'weight', 'italic', 'spacing'])
 const gradientKeys = new Set<keyof Skin>(['fill2', 'gradientAngle'])
 const surfaceKeys = new Set<keyof Skin>([
@@ -428,9 +616,7 @@ export function customize(work: Workspace, appearance: Appearance): void {
   }
 
   function shortFont(value: string): string {
-    if (value === 'Microsoft YaHei UI') return '微软雅黑'
-    if (value === 'Source Han Sans SC') return '思源黑体'
-    return value
+    return fontLabel(value).replace(/ UI$/, '')
   }
 
   root.innerHTML = `
@@ -547,10 +733,9 @@ export function customize(work: Workspace, appearance: Appearance): void {
             </div>
             <div class="tw-select-row" id="fontRow">
               <label class="tw-label" for="inFont">字体</label>
-              <div class="tw-select-wrap">
-                <input id="inFont" data-key="font" list="themeFonts" maxlength="60" placeholder="输入已安装的字体名" autocomplete="off" aria-label="字体">
-                <datalist id="themeFonts">${fontOptions.map((name) => `<option value="${name}"></option>`).join('')}</datalist>
-                <svg aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <div class="tw-select-wrap" id="fontSelectWrap">
+                <input id="inFont" data-key="font" maxlength="60" placeholder="搜索或输入字体名" autocomplete="off" aria-label="字体" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="fontMenu">
+                <button class="tw-select-caret" id="fontCaret" type="button" aria-label="展开字体列表" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
             </div>
             <div class="tw-range-row"><span>字号</span><input type="range" id="inSize" data-key="size" min="10" max="48" value="15"><output for="inSize">15px</output></div>
@@ -617,6 +802,13 @@ export function customize(work: Workspace, appearance: Appearance): void {
       </label>
       <div class="tw-menu-list" id="componentList" role="listbox" aria-label="选择要编辑的组件"></div>
     </div>
+    <div class="tw-menu tw-font-menu" id="fontMenu" hidden>
+      <div class="tw-font-list" id="fontList" role="listbox" aria-label="可选字体"></div>
+      <div class="tw-font-menu-foot">
+        <span id="fontStatus">正在读取本机字体…</span>
+        <button class="tw-text-btn" id="fontRefresh" type="button" title="重新读取本机字体">刷新</button>
+      </div>
+    </div>
   </div>
   <aside class="tw-canvas" aria-label="DSH 工作台预览">
     <div class="tw-canvas-bar">
@@ -646,6 +838,13 @@ export function customize(work: Workspace, appearance: Appearance): void {
   const search = input('#twSearch')
   const list = byId('componentList')
   const trigger = button('#componentTrigger')
+  const fontWrap = byId('fontSelectWrap')
+  const fontInput = input('#inFont')
+  const fontCaret = button('#fontCaret')
+  const fontMenu = byId('fontMenu')
+  const fontList = byId('fontList')
+  const fontStatus = byId('fontStatus')
+  const fontRefresh = button('#fontRefresh')
   const pickButton = button('#pick')
   const inspectCard = byId('twInspectCard')
   const tabAppearance = button('#tabAppearance')
@@ -666,33 +865,47 @@ export function customize(work: Workspace, appearance: Appearance): void {
   const canvasPreview = new WorkbenchPreview(root, signal, resolveInspect, selectInspected)
 
   function resolveInspect(raw: Element): PreviewTarget | null {
-    if (!raw.isConnected || raw.closest('.whale-gallery-wall')) return null
-    const side = raw.closest('[data-slot=sidebar]')
-    if (side === raw) return { key: '左侧边栏', label: '左侧边栏', node: side }
-    if (raw.matches('[data-slot=main]')) return { key: '聊天背景', label: '聊天背景', node: raw }
-    const windowsMenu = raw.closest('[data-windows-menu]')
-    if (windowsMenu) return { key: '顶部操作栏', label: '顶部操作栏', node: windowsMenu }
+    if (
+      !raw.isConnected ||
+      raw.closest('.whale-gallery-wall, #whale-gallery, #whale-gallery-window-fallback')
+    )
+      return null
     // The Windows caption strip is the frame's ::before pseudo-element, so elementFromPoint
     // reports the frame itself. Picking that strip means 「顶部操作栏」, not the whole window.
     if (raw.matches(':has(> .whale-gallery-wall[data-full][data-current])'))
       return { key: '顶部操作栏', label: '顶部操作栏', node: raw }
-    const named = nearestTarget(raw)
-    const tooBroad = named?.name === '聊天背景' || named?.name === '全局字体'
-    if (named && (named.distance === 0 || (named.distance <= 3 && !tooBroad))) {
-      const selector = targets.get(named.name)
-      const matched = selector ? raw.closest(selector) : null
-      if (matched && targets.has(named.name)) return { key: named.name, label: named.name, node: matched }
+    // The strip itself maps to the built-in topbar skin (it themes the frame pseudo-element).
+    if (raw.matches('[data-wg-titlebar-strip]'))
+      return { key: '顶部操作栏', label: '顶部操作栏', node: raw }
+    // Interface picking is always scoped to the picked element. Built-in component groups in
+    // the picker menu still apply globally when the user explicitly chooses one there.
+    // A click on a control's label/icon belongs to the control itself (e.g. 新会话 button,
+    // not its inner text span). Semantically named components such as one message bubble or
+    // one reply are also kept as a unit; their exact element gets a unique selector below.
+    let candidate: Element | null = raw.closest('svg')?.parentElement ?? raw
+    const control = candidate.closest(
+      'button, a[href], input, select, textarea, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="option"], [contenteditable="true"]',
+    )
+    if (control && control !== document.body && control !== document.documentElement) {
+      candidate = control
+    } else {
+      const named = nearestTarget(candidate)
+      const region =
+        named && ['聊天背景', '全局字体', '全局按钮', '左侧边栏', '右侧面板', '底部面板'].includes(named.name)
+      if (named && (named.distance === 0 || (named.distance <= 3 && !region))) {
+        const selector = targets.get(named.name)
+        const matched = selector ? candidate.closest(selector) : null
+        if (matched) candidate = matched
+      }
     }
-    // An inline span or a display:contents slot anchor has no box to paint a material on.
-    // Walk up to the nearest element that actually renders one, keeping the first match as a
-    // fallback so a pick never silently does nothing.
-    let candidate: Element | null = raw
+    // Inline spans and display:contents anchors have no box to paint: walk up to the nearest
+    // element that renders one, keeping the first precise match as a fallback.
     let fallback: PreviewTarget | null = null
     while (candidate && candidate !== document.body && candidate !== document.documentElement) {
-      const selector = selectorOf(candidate)
-      if (valid(selector)) {
+      const selector = uniqueSelectorOf(candidate)
+      if (selector && valid('@' + selector)) {
         const target: PreviewTarget = {
-          key: selector,
+          key: '@' + selector,
           label: '点选 · ' + describeNode(candidate),
           node: candidate,
         }
@@ -724,10 +937,218 @@ export function customize(work: Workspace, appearance: Appearance): void {
     if (panelAppearance.hidden) setTab('appearance')
     key = target.key
     closeMenu()
+    closeFontMenu()
     renderControls()
     const rect = trigger.getBoundingClientRect()
     const visible = scroll.getBoundingClientRect()
     if (rect.top < visible.top || rect.bottom > visible.bottom) scroll.scrollTop = 0
+  }
+
+  let fontQuery = ''
+  let fontActive = 0
+  let fontMenuOpen = false
+  let quietFontFocus = false
+  let systemFonts: string[] = []
+  let fontsLoading = true
+  let fontsLoaded = false
+
+  function visibleInstalledFonts(): string[] {
+    return systemFonts.filter((name) => !ignoredFont.test(name))
+  }
+
+  function buildFontGroups(): { title: string; fonts: string[] }[] {
+    const query = fontQuery.trim().toLowerCase()
+    const matches = (font: string): boolean =>
+      !query ||
+      font.toLowerCase().includes(query) ||
+      fontLabel(font).toLowerCase().includes(query)
+    const installed = visibleInstalledFonts()
+    const groups: { title: string; fonts: string[] }[] = []
+    if (installed.length) {
+      const byName = new Map(installed.map((name) => [name.toLowerCase(), name]))
+      const picks = recommendedFonts
+        .map((name) => byName.get(name.toLowerCase()))
+        .filter((name): name is string => Boolean(name))
+      const used = new Set(picks.map((name) => name.toLowerCase()))
+      if (picks.length) groups.push({ title: '推荐字体', fonts: picks })
+      groups.push({
+        title: picks.length ? '本机字体' : `本机字体 · ${String(installed.length)} 个`,
+        fonts: installed.filter((name) => !used.has(name.toLowerCase())),
+      })
+    } else {
+      for (const group of fontGroups) groups.push({ title: group.name, fonts: [...group.fonts] })
+    }
+    const current = displaySkin(key).font
+    const shown = new Set(groups.flatMap((group) => group.fonts.map((name) => name.toLowerCase())))
+    if (!query && current && !shown.has(current.toLowerCase()))
+      groups.unshift({ title: '当前字体', fonts: [current] })
+    return groups
+      .map((group) => ({ title: group.title, fonts: group.fonts.filter(matches) }))
+      .filter((group) => group.fonts.length)
+  }
+
+  function fontStatusText(): string {
+    if (fontsLoading) return '正在读取本机字体…'
+    const count = visibleInstalledFonts().length
+    if (count) return `已读取 ${String(count)} 个本机字体`
+    return fontsLoaded ? '未读取到本机字体，可使用常用字体或直接输入' : '正在读取本机字体…'
+  }
+
+  function renderFontOptions(): void {
+    const groups = buildFontGroups()
+    const current = displaySkin(key).font.toLowerCase()
+    const total = groups.reduce((sum, group) => sum + group.fonts.length, 0)
+    if (fontActive >= total) fontActive = Math.max(0, total - 1)
+    const fragment = document.createDocumentFragment()
+    let index = 0
+    for (const group of groups) {
+      const label = document.createElement('div')
+      label.className = 'tw-font-group-label'
+      label.textContent = group.title
+      fragment.append(label)
+      for (const font of group.fonts) {
+        const option = document.createElement('button')
+        option.type = 'button'
+        option.className = 'tw-font-option'
+        option.dataset.font = font
+        option.setAttribute('role', 'option')
+        option.setAttribute('aria-selected', String(font.toLowerCase() === current))
+        option.title = font
+        const name = document.createElement('span')
+        name.className = 'tw-font-option-name'
+        name.textContent = fontLabel(font)
+        const sample = document.createElement('span')
+        sample.className = 'tw-font-option-sample'
+        sample.textContent = '鲸屿 Aa'
+        sample.style.fontFamily = fontName(font)
+        option.append(name, sample)
+        if (index === fontActive) option.classList.add('is-active')
+        index++
+        fragment.append(option)
+      }
+    }
+    if (!groups.length) {
+      const empty = document.createElement('div')
+      empty.className = 'tw-font-empty'
+      empty.textContent = '没有找到字体，可直接输入字体名后按 Enter'
+      fragment.append(empty)
+    }
+    fontList.replaceChildren(fragment)
+    fontStatus.textContent = fontStatusText()
+  }
+
+  function fontOptions(): HTMLButtonElement[] {
+    return Array.from(fontList.querySelectorAll<HTMLButtonElement>('.tw-font-option'))
+  }
+
+  function setFontActive(index: number): void {
+    const options = fontOptions()
+    if (!options.length) {
+      fontActive = 0
+      return
+    }
+    fontActive = Math.max(0, Math.min(options.length - 1, index))
+    options.forEach((option, at) => option.classList.toggle('is-active', at === fontActive))
+    const active = options[fontActive]
+    if (!active) return
+    const top = active.offsetTop
+    const bottom = top + active.offsetHeight
+    if (top < fontList.scrollTop) fontList.scrollTop = top
+    else if (bottom > fontList.scrollTop + fontList.clientHeight)
+      fontList.scrollTop = bottom - fontList.clientHeight
+  }
+
+  function positionFontMenu(): void {
+    if (fontMenu.hidden) return
+    const anchor = fontInput.getBoundingClientRect()
+    const area = editor.getBoundingClientRect()
+    const gap = 6
+    const below = area.bottom - anchor.bottom - gap - 8
+    const above = anchor.top - area.top - gap - 8
+    const flip = below < 210 && above > below
+    const maxWidth = Math.max(200, Math.min(340, area.right - anchor.left - 10))
+    const width = Math.min(maxWidth, Math.max(250, anchor.width))
+    fontMenu.style.width = String(width) + 'px'
+    fontMenu.style.left =
+      String(Math.max(8, Math.min(area.width - width - 8, anchor.left - area.left))) + 'px'
+    fontMenu.style.maxHeight = String(Math.max(140, Math.min(380, flip ? above : below))) + 'px'
+    const height = fontMenu.offsetHeight
+    fontMenu.style.top = String(
+      Math.max(6, (flip ? anchor.top - gap - height : anchor.bottom + gap) - area.top),
+    ) + 'px'
+  }
+
+  function showFontMenu(reset = false): void {
+    if (fontInput.disabled) return
+    if (reset) {
+      fontQuery = ''
+      fontActive = 0
+    }
+    if (!fontMenuOpen) {
+      closeMenu()
+      fontMenuOpen = true
+      fontMenu.hidden = false
+      fontInput.setAttribute('aria-expanded', 'true')
+    }
+    renderFontOptions()
+    positionFontMenu()
+  }
+
+  function closeFontMenu(refocus = false): void {
+    if (!fontMenuOpen) return
+    fontMenuOpen = false
+    fontMenu.hidden = true
+    fontInput.setAttribute('aria-expanded', 'false')
+    // The input doubles as the search field; discarding an unchosen query restores the actual font.
+    fontInput.value = displaySkin(key).font
+    if (refocus) focusFontInput()
+  }
+
+  function focusFontInput(): void {
+    quietFontFocus = true
+    fontInput.focus({ preventScroll: true })
+    quietFontFocus = false
+  }
+
+  function chooseFont(value: string): void {
+    const font = value.trim().slice(0, 60)
+    if (!font) {
+      closeFontMenu(true)
+      return
+    }
+    const current = ensureSkin(key)
+    current.font = font
+    current.hasType = true
+    applyNow()
+    renderControls()
+    closeFontMenu()
+    focusFontInput()
+    window.requestAnimationFrame(() => {
+      if (fontMenuOpen || fontInput.disabled) return
+      fontInput.select()
+    })
+  }
+
+  function loadFonts(force = false): void {
+    fontsLoading = true
+    if (fontMenuOpen) fontStatus.textContent = fontStatusText()
+    void readSystemFonts(force)
+      .then((fonts) => {
+        if (signal.aborted) return
+        systemFonts = fonts
+        fontsLoading = false
+        fontsLoaded = true
+        if (fontMenuOpen) {
+          renderFontOptions()
+          positionFontMenu()
+        }
+      })
+      .catch(() => {
+        if (signal.aborted) return
+        fontsLoading = false
+        fontsLoaded = true
+        if (fontMenuOpen) renderFontOptions()
+      })
   }
 
   function syncSaveState(): void {
@@ -1016,6 +1437,8 @@ export function customize(work: Workspace, appearance: Appearance): void {
     setColorDisabled(fill2, !current.hasGradient)
     const typeOff = !current.hasType
     setLineDisabled(input('#inFont'), typeOff, '.tw-select-row')
+    fontCaret.disabled = typeOff
+    if (typeOff) closeFontMenu()
     setLineDisabled(input('#inSize'), typeOff, '.tw-range-row')
     setLineDisabled(input('#inWeight'), typeOff, '.tw-range-row')
     setLineDisabled(input('#inSpacing'), typeOff, '.tw-range-row')
@@ -1043,10 +1466,12 @@ export function customize(work: Workspace, appearance: Appearance): void {
   function selectComponent(next: string): void {
     if (!next || next === key) {
       closeMenu()
+      closeFontMenu()
       return
     }
     key = next
     closeMenu()
+    closeFontMenu()
     if (key === '全局字体') setGroupOpen(groupType, true)
     renderControls()
     scheduleApply()
@@ -1061,6 +1486,7 @@ export function customize(work: Workspace, appearance: Appearance): void {
     panelAppearance.hidden = light
     panelLight.hidden = !light
     closeMenu()
+    closeFontMenu()
     scroll.scrollTop = 0
     if (light) {
       syncLightControls()
@@ -1170,16 +1596,27 @@ export function customize(work: Workspace, appearance: Appearance): void {
     })
   })
   const closeMenuOutside = (event: Event): void => {
-    if (menu.hidden) return
     const path = event.composedPath()
-    if (path.includes(menu) || path.includes(trigger)) return
-    closeMenu()
+    if (!menu.hidden && !path.includes(menu) && !path.includes(trigger)) closeMenu()
+    if (fontMenuOpen && !path.includes(fontMenu) && !path.includes(fontWrap)) closeFontMenu()
   }
   root.addEventListener('pointerdown', closeMenuOutside, { signal })
   scroll.addEventListener(
     'scroll',
     () => {
       closeMenu()
+      if (!fontMenuOpen) return
+      const anchor = fontInput.getBoundingClientRect()
+      const view = scroll.getBoundingClientRect()
+      if (anchor.bottom < view.top || anchor.top > view.bottom) closeFontMenu()
+      else positionFontMenu()
+    },
+    { passive: true, signal },
+  )
+  window.addEventListener(
+    'resize',
+    () => {
+      closeFontMenu()
     },
     { passive: true, signal },
   )
@@ -1223,7 +1660,77 @@ export function customize(work: Workspace, appearance: Appearance): void {
   for (const field of Array.from(
     root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('#panel-appearance [data-key]'),
   ))
-    field.addEventListener('input', onField)
+    if (field !== fontInput) field.addEventListener('input', onField)
+  fontInput.addEventListener('focus', () => {
+    if (fontInput.disabled || quietFontFocus) return
+    if (!fontMenuOpen) showFontMenu(true)
+    fontInput.select()
+  })
+  fontInput.addEventListener('click', () => {
+    if (fontInput.disabled) return
+    if (!fontMenuOpen) showFontMenu(true)
+    fontInput.select()
+  })
+  fontInput.addEventListener('input', () => {
+    if (fontInput.disabled) return
+    fontQuery = fontInput.value.trim()
+    fontActive = 0
+    if (!fontMenuOpen) showFontMenu()
+    else {
+      renderFontOptions()
+      positionFontMenu()
+    }
+  })
+  fontInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && fontMenuOpen) {
+      event.preventDefault()
+      event.stopPropagation()
+      closeFontMenu(true)
+      return
+    }
+    if (event.key === 'Tab') {
+      closeFontMenu()
+      return
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (!fontMenuOpen) showFontMenu(true)
+      else setFontActive(fontActive + (event.key === 'ArrowDown' ? 1 : -1))
+      if (event.key === 'ArrowUp' && fontMenuOpen && fontActive === 0)
+        setFontActive(fontOptions().length - 1)
+      return
+    }
+    if (event.key === 'Enter' && fontMenuOpen) {
+      event.preventDefault()
+      const options = fontOptions()
+      if (options.length)
+        chooseFont(options[Math.min(fontActive, options.length - 1)]?.dataset.font ?? '')
+      else {
+        const custom = fontInput.value.trim()
+        if (custom) chooseFont(custom)
+        else closeFontMenu(true)
+      }
+    }
+  })
+  fontCaret.addEventListener('click', () => {
+    if (fontCaret.disabled) return
+    if (fontMenuOpen) closeFontMenu(true)
+    else {
+      focusFontInput()
+      showFontMenu(true)
+      fontInput.select()
+    }
+  })
+  fontList.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element || event.target instanceof win.Element)) return
+    const option = event.target.closest<HTMLElement>('.tw-font-option')
+    if (!option?.dataset.font) return
+    chooseFont(option.dataset.font)
+  })
+  fontRefresh.addEventListener('click', () => {
+    loadFonts(true)
+    focusFontInput()
+  })
   for (const kind of Array.from(root.querySelectorAll<HTMLButtonElement>('.tw-kind'))) {
     kind.addEventListener('click', () => {
       state.light.kind = kind.dataset.kind ?? state.light.kind
@@ -1297,6 +1804,12 @@ export function customize(work: Workspace, appearance: Appearance): void {
           closeMenu(true)
           return
         }
+        if (fontMenuOpen) {
+          event.preventDefault()
+          event.stopPropagation()
+          closeFontMenu(true)
+          return
+        }
         if (inspectMode) {
           event.preventDefault()
           event.stopPropagation()
@@ -1331,5 +1844,6 @@ export function customize(work: Workspace, appearance: Appearance): void {
   syncLightVisuals()
   renderControls()
   applyNow()
+  loadFonts()
   setInspect(false)
 }

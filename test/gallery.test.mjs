@@ -91,6 +91,10 @@ test('bundled presets stream through the plugin server', async (t) => {
   })
   assert.deepEqual([...Buffer.from(await image.arrayBuffer())], [0xff, 0xd8, 0xff])
   assert.equal((await fetch(url + '/whale-gallery/preset/not-a-preset')).status, 404)
+  const fonts = await fetch(url + '/whale-gallery/fonts')
+  assert.equal(fonts.status, 200)
+  const fontBody = await fonts.json()
+  assert.ok(Array.isArray(fontBody.fonts))
 })
 
 const presetIds = [
@@ -139,6 +143,26 @@ const fixture = async (options = {}) => {
     if (req.url === '/whale-gallery/presets' && (req.method ?? 'GET') === 'GET') {
       res.setHeader('Content-Type', 'application/json; charset=utf-8')
       res.end(JSON.stringify({ presets: serialize() }))
+      return
+    }
+    if (req.url === '/whale-gallery/fonts' && (req.method ?? 'GET') === 'GET') {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8')
+      res.end(
+        JSON.stringify({
+          fonts: [
+            'Microsoft YaHei UI',
+            'Microsoft YaHei',
+            'Noto Sans SC',
+            'Noto Serif SC',
+            'Segoe UI',
+            'Georgia',
+            'KaiTi',
+            'Consolas',
+            'Cascadia Code',
+            'LXGW WenKai',
+          ],
+        }),
+      )
       return
     }
     const presetAction = /^\/whale-gallery\/presets\/([a-z0-9-]+)(?:\/(install|cancel))?$/.exec(
@@ -792,7 +816,12 @@ test('gallery with Chromium', async (t) => {
       note.className = 'host-custom-note'
       note.setAttribute('aria-label', '自定义元素')
       note.textContent = '自定义元素'
-      main.append(bubble, note)
+      const grid = document.createElement('div')
+      grid.className = 'market-grid'
+      grid.innerHTML =
+        '<div class="market-card"><button class="market-card-title" type="button">卡片一</button><span class="market-card-meta">第一个</span></div>' +
+        '<div class="market-card"><button class="market-card-title" type="button">卡片二</button><span class="market-card-meta">第二个</span></div>'
+      main.append(bubble, note, grid)
     })
     await clickTool('theme')
     // 独立窗口被拦截时使用非全屏的内嵌窗口兜底，主工作台仍然完整可见。
@@ -837,8 +866,9 @@ test('gallery with Chromium', async (t) => {
     assert.equal(await page.locator('#whale-gallery-picker').count(), 0)
     await click('#twZoomIn')
     await pickPreview('#host-bubble')
-    assert.equal(await control('#componentName').textContent(), '用户气泡')
-    assert.equal(await control('.tw-ring').textContent(), '用户气泡')
+    assert.equal(await control('#componentName').textContent(), '点选 · 用户气泡')
+    assert.equal(await control('.tw-ring').textContent(), '点选 · 用户气泡')
+    assert.equal(await control('.tw-picked code').textContent(), '#host-bubble')
     await click('#twZoomFit')
     await click('#tabLight')
     await pickPreview('#host-note')
@@ -847,11 +877,44 @@ test('gallery with Chromium', async (t) => {
     assert.equal(await control('#picked').isVisible(), true)
     assert.equal(await control('.tw-picked-name').textContent(), '自定义元素')
     await pickPreview('[data-composer-card]')
-    assert.equal(await control('#componentName').textContent(), '对话输入框')
+    assert.equal(await control('#componentName').textContent(), '点选 · 对话输入框')
+    // Picking a card/button must style only that element, never its whole region or sibling cards.
+    await pickPreview('.market-grid .market-card:first-child .market-card-title')
+    assert.match(await control('#componentName').textContent(), /^点选 · .*卡片一$/)
+    assert.match(await control('.tw-picked-name').textContent(), /卡片一/)
+    const uniqueCode = await control('.tw-picked code').textContent()
+    assert.deepEqual(
+      await page.evaluate((selector) => {
+        const nodes = [...document.querySelectorAll(selector)]
+        return { count: nodes.length, first: nodes[0] === document.querySelector('.market-card-title') }
+      }, uniqueCode),
+      { count: 1, first: true },
+    )
+    assert.equal(await control('.tw-ring').isVisible(), true)
+    assert.match(await control('.tw-ring').textContent(), /卡片一/)
+    await click('#glass')
+    await page.waitForFunction(() => {
+      const node = document.querySelector('.market-card-title')
+      return node && getComputedStyle(node).backgroundImage.startsWith('linear-gradient(135deg,')
+    })
+    const cardButtons = await page.locator('.market-card-title').evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const style = getComputedStyle(node)
+        return { background: style.backgroundImage, radius: style.borderRadius }
+      }),
+    )
+    assert.match(cardButtons[0].background, /^linear-gradient\(135deg,/)
+    assert.equal(cardButtons[1].background, 'none')
+    assert.notEqual(cardButtons[1].radius, cardButtons[0].radius)
+    const previewButtons = await frame.locator('.market-card-title').evaluateAll((nodes) =>
+      nodes.map((node) => getComputedStyle(node).backgroundImage),
+    )
+    assert.match(previewButtons[0], /^linear-gradient\(135deg,/)
+    assert.equal(previewButtons[1], 'none')
     // The sidebar's 新对话 button belongs to 「侧栏按钮」: a picked component must repaint both
     // the real page and the preview, and the 清透 preset must still be a visible change.
     await pickPreview('#fixture-new-chat')
-    assert.equal(await control('#componentName').textContent(), '侧栏按钮')
+    assert.equal(await control('#componentName').textContent(), '点选 · 侧栏按钮')
     await click('#glass')
     await page.waitForFunction(() => {
       const node = document.querySelector('#fixture-new-chat')
@@ -886,12 +949,70 @@ test('gallery with Chromium', async (t) => {
     assert.equal(clearChat.color, 'rgba(255, 255, 255, 0.1)')
     assert.equal(clearChat.image, 'none')
     assert.match(clearChat.backdrop, /blur\(6px\)/)
+    // Regression: after scrolling the editor, clicking a typography switch must not pull the
+    // whole theme workspace upward. The visually hidden checkbox must stay anchored to its label
+    // so focusing it does not trigger scroll-into-view on the overflow-hidden workspace.
+    await control('#groupType .tw-group-head').click()
+    await control('.tw-scroll').evaluate((node) => {
+      node.scrollTop = node.scrollHeight
+    })
+    const layoutBeforeToggle = await control('.tw-layout').boundingBox()
+    const typeToggle = control('label[for="inHasType"]')
+    assert.ok(layoutBeforeToggle && (await typeToggle.isVisible()))
+    await typeToggle.click()
+    assert.equal(await control('#inHasType').isChecked(), true)
+    assert.equal(
+      await control('#inHasType').evaluate((node) => node === node.getRootNode().activeElement),
+      true,
+    )
+    assert.deepEqual(await control('.tw-layout').boundingBox(), layoutBeforeToggle)
+    assert.equal(
+      await control('.theme-workspace').evaluate((node) => node.scrollTop),
+      0,
+    )
+    // The font picker is a real searchable list (not a datalist filtered to the current value),
+    // backed by the installed system fonts plus a curated fallback catalogue.
+    await control('#inFont').click()
+    await control('#fontMenu').waitFor()
+    await control('#fontStatus').filter({ hasText: '已读取' }).waitFor()
+    assert.ok((await control('.tw-font-option').count()) >= 10)
+    await control('#inFont').fill('Noto')
+    await page.waitForFunction(() => {
+      const picker = document.querySelector('#whale-gallery')?.shadowRoot
+      return picker?.querySelectorAll('.tw-font-option').length === 2
+    })
+    assert.deepEqual(
+      await control('.tw-font-option').evaluateAll((nodes) => nodes.map((node) => node.dataset.font)),
+      ['Noto Sans SC', 'Noto Serif SC'],
+    )
+    assert.doesNotMatch(
+      await page
+        .locator('#fixture-new-chat')
+        .evaluate((node) => getComputedStyle(node).fontFamily),
+      /Noto/,
+    )
+    await control('.tw-font-option[data-font="Noto Sans SC"]').click()
+    assert.equal(await control('#fontMenu').isVisible(), false)
+    assert.equal(await control('#inFont').inputValue(), 'Noto Sans SC')
+    const pickedFont = await page.locator('#fixture-new-chat').evaluate((node) => {
+      const style = getComputedStyle(node)
+      return { family: style.fontFamily, size: style.fontSize }
+    })
+    assert.match(pickedFont.family, /Noto Sans SC/)
+    assert.equal(pickedFont.size, '15px')
+    assert.doesNotMatch(
+      await page.locator('.market-card-title').nth(1).evaluate((node) => getComputedStyle(node).fontFamily),
+      /Noto Sans SC/,
+    )
+    await typeToggle.click()
+    assert.equal(await control('#inHasType').isChecked(), false)
+    assert.deepEqual(await control('.tw-layout').boundingBox(), layoutBeforeToggle)
     await pickPreview('[data-composer-card]')
-    assert.equal(await control('#componentName').textContent(), '对话输入框')
+    assert.equal(await control('#componentName').textContent(), '点选 · 对话输入框')
     await page.keyboard.press('Escape')
     assert.equal(await control('#pick').getAttribute('aria-pressed'), 'false')
     await pickPreview('#host-bubble')
-    assert.equal(await control('#componentName').textContent(), '对话输入框')
+    assert.equal(await control('#componentName').textContent(), '点选 · 对话输入框')
     await click('#pick')
 
     // 预设和滑杆直接作用到真实页面。
@@ -1431,7 +1552,7 @@ test('native window reopens with a working DSH preview after closing during insp
     const rect = await preview.boundingBox()
     assert.ok(rect && rect.x > 0 && rect.x + rect.width <= width && rect.y + rect.height <= 720)
     await popup.mouse.click(rect.x + rect.width * 0.07, rect.y + rect.height / 2)
-    assert.equal(await popup.locator('#componentName').textContent(), '左侧边栏')
+    assert.equal(await popup.locator('#componentName').textContent(), '点选 · 左侧边栏')
     await popup.close()
   }
   assert.deepEqual(errors, [])
