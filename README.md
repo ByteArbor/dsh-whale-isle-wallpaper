@@ -136,8 +136,8 @@ dsh-whale-isle-wallpaper
 <summary><strong>本地与隐私 · Local-first</strong></summary>
 
 - 壁纸、导入副本、缩略图、作品工程与样式设置都保存在这台电脑的本地存储中，不会上传云端。
-- 仅「按需安装」动态预设时会联网下载视频。下载优先使用 **npmmirror 国内源**（`registry.npmmirror.com` 上的版本化媒体包 tarball），失败后回退直连 GitHub 及公共加速源（`gh-proxy.com`、`ghfast.top`）。下载遵循 Windows 系统代理、`HTTPS_PROXY` / `HTTP_PROXY` 环境变量，也可用 `DSH_WHALE_MEDIA_PROXY` 单独指定代理。
-- 可用 `DSH_WHALE_MEDIA_NPM_BASE` 覆盖 npmmirror 源地址，设为 `off` 可关闭国内源；`DSH_WHALE_MEDIA_MIRRORS` 可替换公共加速源列表（设为 `off` 只使用直连），`DSH_WHALE_MEDIA_BASE` 指向自建镜像目录。修改环境变量后需完全重启 DSH。
+- 仅「按需安装」动态预设时会联网下载视频。下载源按出口 IP 选择：**中国大陆 IP 优先 npmmirror**（`registry.npmmirror.com` 上的版本化媒体包 tarball），**其他地区优先 GitHub 直连**；任一来源失败时自动回退到其余来源（含公共加速源 `gh-proxy.com`、`ghfast.top`）。下载遵循 Windows 系统代理、`HTTPS_PROXY` / `HTTP_PROXY` 环境变量，也可用 `DSH_WHALE_MEDIA_PROXY` 单独指定代理。
+- 可用 `DSH_WHALE_MEDIA_REGION` 设为 `cn` 或 `global` 固定区域选择（默认按公网 IP 归属地自动判断，会向公共 IP 归属地服务发送轻量请求）；`DSH_WHALE_MEDIA_NPM_BASE` 覆盖 npmmirror 源地址（设为 `off` 可关闭国内源）；`DSH_WHALE_MEDIA_MIRRORS` 可替换公共加速源列表（设为 `off` 只使用直连）；`DSH_WHALE_MEDIA_BASE` 指向自建镜像目录。修改环境变量后需完全重启 DSH。
 - 清除 DSH WebView 的站点数据后，导入的壁纸副本与本地作品也可能被清除，请保留原始文件。
 
 </details>

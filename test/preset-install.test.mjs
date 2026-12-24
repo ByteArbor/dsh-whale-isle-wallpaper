@@ -124,6 +124,7 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   process.env.DSH_WHALE_MEDIA_MIRRORS =
     'http://127.0.0.1:' + String(mediaServer.address().port) + '/mirror/'
   process.env.DSH_WHALE_MEDIA_NPM_BASE = 'off'
+  process.env.DSH_WHALE_MEDIA_REGION = 'cn'
 
   const plugin = await import(pathToFileURL(join(libDir, 'index.js')).href)
   let registration
@@ -296,6 +297,21 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   )
   await assert.rejects(stat(join(presetDir, 'anime-girl.mp4.part')))
   await assert.rejects(stat(join(presetDir, 'anime-girl.mp4.tgz.part')))
+  response = await fetch(base + '/whale-gallery/presets/anime-girl', { method: 'DELETE' })
+  assert.equal(response.status, 200)
+
+  // Outside mainland China the GitHub asset is preferred; npmmirror stays a fallback.
+  process.env.DSH_WHALE_MEDIA_REGION = 'global'
+  const npmBeforeGlobal = npmRequests
+  response = await fetch(base + '/whale-gallery/presets/anime-girl/install', { method: 'POST' })
+  assert.equal(response.status, 202)
+  const globalGirl = await waitFor(async () => {
+    const value = await status('anime-girl')
+    return value.installed && !value.state ? value : undefined
+  }, 'anime-girl installed from GitHub for global region')
+  assert.equal(globalGirl.installed, true)
+  assert.equal(npmRequests, npmBeforeGlobal, 'global region should not request npmmirror first')
+  assert.equal((await stat(installedFile)).size, media.length)
   response = await fetch(base + '/whale-gallery/presets/anime-girl', { method: 'DELETE' })
   assert.equal(response.status, 200)
 })
