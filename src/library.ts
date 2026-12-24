@@ -58,6 +58,15 @@ const presets: PresetArt[] = [
   { id: 'genshin-blade', name: '原神 · 太刀 · 星空', isVideo: true, width: 3840, height: 2160 },
   { id: 'genshin-purple', name: '剑 · 原神 · 紫色', isVideo: true, width: 3847, height: 2160 },
   { id: 'vocaloid', name: 'VOCALOID · 二次元', isVideo: true, width: 2560, height: 1440 },
+  { id: 'bubbly-doll', name: '丑萌玩偶 · 吹泡泡', isVideo: false, width: 3840, height: 2160 },
+  { id: 'sakura-girl', name: '樱花少女', isVideo: false, width: 4080, height: 2160 },
+  { id: 'city-skyline', name: '城市天际线', isVideo: false, width: 4080, height: 2160 },
+  { id: 'jk-lilia', name: 'JK 制服 · LiLiA', isVideo: false, width: 4736, height: 2688 },
+  { id: 'cozy-portrait', name: '居家 · 蓝格', isVideo: false, width: 3840, height: 2160 },
+  { id: 'deepseek-chibi', name: 'DeepSeek 拟人 · Q版', isVideo: true, width: 3840, height: 2160 },
+  { id: 'anime-street', name: '二次元 · 街头', isVideo: true, width: 3756, height: 2160 },
+  { id: 'light-anime', name: '光影 · 水色', isVideo: true, width: 3840, height: 2160 },
+  { id: 'anime-basket', name: '动漫场景 · 小白', isVideo: true, width: 3840, height: 2160 },
 ]
 export const builtins: Wallpaper[] = presets.map(({ id, name, isVideo, width, height }) => ({
   id,

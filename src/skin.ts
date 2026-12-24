@@ -68,7 +68,8 @@ export function surface(style: CSSStyleDeclaration, s: Skin): void {
     style.setProperty('background-color', tint(s.fill, s.opacity), 'important')
     style.setProperty('background-image', 'none', 'important')
   }
-  style.setProperty('backdrop-filter', 'blur(' + String(s.blur) + 'px) saturate(1.25)', 'important')
+  if (s.blur > 0)
+    style.setProperty('backdrop-filter', 'blur(' + String(s.blur) + 'px) saturate(1.25)', 'important')
   style.setProperty('border', String(s.border) + 'px solid ' + tint(s.edge, s.line), 'important')
   style.setProperty('border-radius', String(s.radius) + 'px', 'important')
   style.setProperty('box-shadow', '0 8px 32px ' + tint('#0e1835', s.shadow), 'important')
