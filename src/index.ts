@@ -1,6 +1,8 @@
 import stars from './stars.css'
 import hostStyles from './host.css'
 import { Gallery } from './gallery'
+import { loadPreferences } from './library'
+import type { Language } from './i18n'
 
 interface LaunchProps {
   wide: boolean
@@ -22,26 +24,42 @@ interface Client {
   on: (event: 'dispose', cleanup: () => void) => void
 }
 
+function brandName(language: Language): string {
+  return language === 'en' ? 'Whale Isle Wallpaper' : '鲸屿壁纸'
+}
+
 function Launcher({ wide, openGallery }: LaunchProps): unknown {
   const create = hostReact.createElement
+  const language = loadPreferences().language
+  const label = brandName(language)
   return create(
     'button',
     {
       type: 'button',
       className: 'whale-gallery-launch',
       'data-wide': String(wide),
-      title: '鲸屿壁纸 · Alt + Shift + W',
-      'aria-label': '鲸屿壁纸',
+      title: label + ' · Alt + Shift + W',
+      'aria-label': label,
       onClick: openGallery,
     },
     create('img', {
       className: 'whale-gallery-mark',
-      src: resolveAsset('whale-logo.png'),
+        src: resolveAsset('whale-mark.svg'),
       alt: '',
       'aria-hidden': true,
     }),
-    wide ? '鲸屿壁纸' : null,
+    wide ? create('span', { className: 'whale-gallery-launch-label' }, label) : null,
   )
+}
+
+function syncLauncher(language: Language): void {
+  const label = brandName(language)
+  for (const button of document.querySelectorAll<HTMLElement>('.whale-gallery-launch')) {
+    button.title = label + ' · Alt + Shift + W'
+    button.setAttribute('aria-label', label)
+    const text = button.querySelector<HTMLElement>('.whale-gallery-launch-label')
+    if (text) text.textContent = label
+  }
 }
 
 export const inject = ['slots']
@@ -170,7 +188,7 @@ export function apply(ctx: Client): void {
     const box = document.createElement('div')
     box.id = 'whale-gallery-window-fallback'
     box.setAttribute('role', 'dialog')
-    box.setAttribute('aria-label', '鲸屿壁纸')
+    box.setAttribute('aria-label', brandName(loadPreferences().language))
     box.setAttribute('aria-modal', 'false')
     box.style.cssText =
       'position:fixed;left:auto;bottom:auto;z-index:2147483000;margin:0;top:44px;right:28px;width:min(1080px,calc(100vw - 48px));height:min(820px,calc(100vh - 84px));display:flex;min-height:0;overflow:hidden;border-radius:11px;border:1px solid rgba(192,222,255,.24);background:#06101e;color:inherit;padding:0;box-shadow:0 40px 100px rgba(0,4,14,.62),0 4px 16px rgba(0,4,14,.4),0 0 0 1px rgba(2,8,18,.55);'
@@ -297,7 +315,8 @@ export function apply(ctx: Client): void {
     }
     const grip = document.createElement('span')
     grip.className = 'wg-window-resize'
-    grip.title = '拖动调整窗口大小'
+    grip.title =
+      loadPreferences().language === 'en' ? 'Drag to resize window' : '拖动调整窗口大小'
     grip.setAttribute('aria-hidden', 'true')
     grip.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return
@@ -389,8 +408,8 @@ export function apply(ctx: Client): void {
     if (win) {
       try {
         popup = win
-        win.document.title = '鲸屿壁纸'
-        win.document.documentElement.lang = 'zh-CN'
+        win.document.title = brandName(loadPreferences().language)
+        win.document.documentElement.lang = loadPreferences().language === 'en' ? 'en' : 'zh-CN'
         win.document.documentElement.style.cssText =
           'margin:0;width:100%;height:100%;overflow:hidden;background:#071321'
         win.document.body.style.cssText =
@@ -479,7 +498,18 @@ export function apply(ctx: Client): void {
       Launcher,
     ),
   )
+  const onLanguage = (event: Event): void => {
+    const language: unknown = (event as CustomEvent<unknown>).detail
+    if (language !== 'en' && language !== 'zh') return
+    syncLauncher(language)
+    if (popup && !popup.closed) {
+      popup.document.title = brandName(language)
+      popup.document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN'
+    }
+  }
+  window.addEventListener('whale-gallery-language', onLanguage)
   ctx.on('dispose', () => {
+    window.removeEventListener('whale-gallery-language', onLanguage)
     const active: unknown = Reflect.get(window, cleanupKey)
     if (active === dispose) Reflect.deleteProperty(window, cleanupKey)
     dispose()

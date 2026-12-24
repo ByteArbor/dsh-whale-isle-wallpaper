@@ -6,6 +6,7 @@ import { newArt, makeLayer, draw, dimensions, hitTest, photoSize, positionPhoto 
 import { linkedURL, readFile, readProject, updateLibrary } from './library'
 import { inspect, maxBytes } from './media'
 import { StudioFonts } from './studioFonts'
+import { translateText } from './i18n'
 import {
   studioLayout,
   layerIcon,
@@ -117,6 +118,8 @@ async function png(art: Art, images: ImageBitmap[], title: string): Promise<File
 }
 export async function studio(work: Workspace): Promise<void> {
   const { root, item, signal, db, notify } = work
+  const language = (): 'zh' | 'en' =>
+    root.closest('.wg-shell')?.getAttribute('lang') === 'en' ? 'en' : 'zh'
   root.classList.add('studio-workspace')
   root.innerHTML = studioLayout
   const fonts = new StudioFonts(root, signal)
@@ -191,7 +194,7 @@ export async function studio(work: Workspace): Promise<void> {
   }
   root.inert = true
   try {
-    title.value = item.name + ' · 新作'
+    title.value = translateText(item.name, language()) + (language() === 'en' ? ' · New' : ' · 新作')
     if (item.project) {
       const project = await readProject(db, item.id)
       if (!projectData(project)) throw new Error('工程缺失')
@@ -216,7 +219,7 @@ export async function studio(work: Workspace): Promise<void> {
         art.panX = ((100 - width) * (Number(art.x) - 50)) / 100
         art.panY = ((100 - height) * (Number(art.y) - 50)) / 100
       }
-      title.value = item.name + ' · 副本'
+      title.value = translateText(item.name, language()) + (language() === 'en' ? ' · Copy' : ' · 副本')
       selected = art.layers.length - 1
     } else if (!item.isVideo) {
       const source = item.source ?? linkedURL(item.linked)
@@ -1043,7 +1046,7 @@ export async function studio(work: Workspace): Promise<void> {
   async function finish(isExport: boolean): Promise<void> {
     root.inert = true
     try {
-      const file = await png(art, images, title.value.trim() || '我的壁纸')
+      const file = await png(art, images, title.value.trim() || (language() === 'en' ? 'My Wallpaper' : '我的壁纸'))
       signal.throwIfAborted()
       if (isExport) {
         const link = document.createElement('a')

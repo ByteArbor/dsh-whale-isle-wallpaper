@@ -8,7 +8,7 @@
 
 ![Wallpaper Library: living wallpapers, on-demand install, and Wallpaper Engine sync](media/gallery.jpg)
 
-**Wallpaper Library** — Twenty built-in wallpapers; fourteen living wallpapers install on demand. Local imports, search, favorites, framing, and Wallpaper Engine sync all live in one window.
+**Wallpaper Library** — All twenty official wallpapers download online on demand, with details sliding in only when a wallpaper is clicked. Local imports, search, favorites, wallpaper creation, and Wallpaper Engine sync all live in one window.
 
 ![Interface Atelier: single-element picking, material presets, and local fonts](media/theme.jpg)
 

@@ -2,11 +2,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 10px;
   margin: 3px 10px 5px;
   flex: 1;
-  min-width: 28px;
-  min-height: 34px;
+  min-width: 36px;
+  min-height: 38px;
   cursor: pointer;
   border-radius: 9px;
   background: transparent;
@@ -30,12 +30,14 @@
 .whale-gallery-mark {
   display: block;
   flex: none;
-  width: 24px;
-  height: 24px;
-  object-fit: cover;
-  border: 1px solid #ffffffaa;
-  border-radius: 6px;
-  background: #fafdff;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: transparent;
+}
+body[data-ds-dark-theme] .whale-gallery-mark {
+  filter: brightness(2.1) saturate(1.05);
 }
 .whale-gallery-launch:hover {
   background: var(--dsw-alias-interactive-bg-hover, #8882);

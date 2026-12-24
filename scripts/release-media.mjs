@@ -1,6 +1,9 @@
-// Publish the preset videos as GitHub Release assets (tag: media-v1).
-// Usage: GITHUB_TOKEN=<token with repo access> node scripts/release-media.mjs
+// Publish the live wallpaper videos as GitHub Release assets (tag: media-v1).
+// Source videos are intentionally not bundled with the plugin; point WHALE_MEDIA_SOURCE_DIR
+// at a local folder containing the full-size <id>.mp4 files.
+// Usage: GITHUB_TOKEN=<token with repo access> WHALE_MEDIA_SOURCE_DIR=<folder> node scripts/release-media.mjs
 import { readFile, readdir } from 'node:fs/promises'
+import { join } from 'node:path'
 
 const repo = process.env.GITHUB_REPOSITORY || 'ByteArbor/dsh-whale-isle-wallpaper'
 const tag = process.env.WHALE_MEDIA_TAG || 'media-v1'
@@ -41,13 +44,18 @@ try {
   console.log('Created release ' + release.html_url)
 }
 const uploaded = new Set((release.assets ?? []).map((asset) => asset.name))
-const files = (await readdir('art')).filter((name) => name.endsWith('.mp4') && name !== 'background.mp4')
+const sourceDir = process.env.WHALE_MEDIA_SOURCE_DIR?.trim()
+if (!sourceDir) {
+  console.error('Set WHALE_MEDIA_SOURCE_DIR to a local folder containing the full-size wallpaper videos.')
+  process.exit(1)
+}
+const files = (await readdir(sourceDir)).filter((name) => name.endsWith('.mp4') && name !== 'background.mp4')
 for (const name of files.sort()) {
   if (uploaded.has(name)) {
     console.log('skip ' + name + ' (already uploaded)')
     continue
   }
-  const data = await readFile('art/' + name)
+  const data = await readFile(join(sourceDir, name))
   console.log('upload ' + name + ' (' + (data.length / 1024 / 1024).toFixed(1) + ' MB)…')
   await github(
     'https://uploads.github.com/repos/' +

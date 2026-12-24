@@ -1,7 +1,15 @@
 import type { Wallpaper } from './library'
-import { intervals } from './library'
+import { categories } from './library'
+import { collections, highlights, labelsFor } from './discover'
 
 const paths = {
+  globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z',
+  gear: 'M9 4l1-2h4l1 2 2 1 2-.5 2 3-1 2 .5 2L22 13l-1 4-2.5.2-1.5 1.5-.5 2.3-4 .8-1.5-2-2-.6-2.5.6-2.5-3 1-2L4 13l-2-1 1-4 2-.5 1.5-1.7V4zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+  monitor: 'M4 3h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V5q0-2 2-2ZM12 17v4m-4 0h8',
+  bulb: 'M9 18h6M10 21h4M9 16c0-3-3-3-3-7a6 6 0 1 1 12 0c0 4-3 4-3 7M10 9l2 2 2-2m-2 2v5M2 8H1M4 3 3 2m17 1 1-1m1 6h1M4 14l-1 1m17-1 1 1',
+  cat: 'M3 12 4 3l5 4q3-1 6 0l5-4 1 9q2 9-9 9T3 12ZM8 12h.2m7.8 0h.2M10 15q2 2 4 0',
+  hills: 'M2 18 5 6q1-3 4-3h6q3 0 4 3l3 12q0 3-4 3H6q-4 0-4-3ZM5 16l4-4 4 4 4-3 2 2',
+  tiles: 'M5 2h4q1 0 1 2v4q0 2-2 2H5q-3 0-3-2V5q0-3 3-3Zm11 0h4q2 0 2 2v4q0 2-2 2h-4q-2 0-2-2V4q0-2 2-2ZM4 14h4q2 0 2 2v4q0 2-2 2H4q-2 0-2-2v-4q0-2 2-2Zm12 0h4q2 0 2 2v4q0 2-2 2h-4q-2 0-2-2v-4q0-2 2-2Z',
   picture: 'M3 4h18v16H3zM3 17l5-5 4 4 4-5 5 6M11 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0',
   gradient: 'M3 3h18v18H3ZM3 21 21 3M8 21 21 8M13 21l8-8M18 21l3-3',
   sticker: 'M21 12v1l-8 8h-1a9 9 0 1 1 9-9ZM13 21v-5q0-3 3-3h5M8 9h.2M14 9h.2M8 13q1 1 2 1',
@@ -50,6 +58,7 @@ const paths = {
   shuffle: 'M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3M14 9c1-2 2-3 4-3h3m-3-3 3 3-3 3',
   chevron: 'm6 9 6 6 6-6',
   info: 'M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20ZM12 11v6M12 7.5v.01',
+  upload: 'M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4',
 }
 export function icon(name: keyof typeof paths): string {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="${paths[name]}"/></svg>`
@@ -57,91 +66,108 @@ export function icon(name: keyof typeof paths): string {
 export function button(id: string, iconName: keyof typeof paths, label: string): string {
   return `<button class="round" id="${id}" aria-label="${label}" title="${label}">${icon(iconName)}</button>`
 }
-export const logo = `<img class="logo brand" src="${resolveAsset('whale-logo.png')}" alt="鲸屿壁纸">`
+export const logo = `<img class="logo brand" src="${resolveAsset('whale-mark.svg')}" alt="鲸屿壁纸">`
+function more(route: string, label: string): string {
+  return `<button class="see-more" data-route="${route}" aria-label="查看更多${label}">查看更多${icon('right')}</button>`
+}
+
+// The whale glyph cut from the original brand wordmark is the single icon used everywhere.
+const mark = `<img class="vista-mark" src="${resolveAsset('whale-mark.svg')}" alt="" aria-hidden="true">`
+
 export const template = `<dialog class="wg-shell" aria-label="鲸屿壁纸">
  <video class="wg-window-bg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/whale-gallery/background.mp4" type="video/mp4"></video>
  <section class="panel">
   <header class="topbar">
-   <div class="identity">${logo}<div class="identity-text"><h1>鲸屿壁纸</h1><span class="identity-kicker">WALLPAPER STUDIO</span></div></div>
-   <span class="spacer"></span>
-   ${button('close', 'close', '关闭鲸屿壁纸')}
+   <div class="identity" title="鲸屿壁纸 · Whale Isle Wallpaper" data-i18n-skip>${mark}<div class="identity-text"><h1>鲸屿壁纸</h1><span class="identity-kicker" lang="en">WHALE ISLE WALLPAPER</span></div></div>
+   <label class="library-search">${icon('search')}<input type="search" id="searchWall" placeholder="搜索高清壁纸" aria-label="搜索壁纸、分类或风格"></label>
+    <div class="appbar-actions">
+     <input id="files" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.avif,.mp4,.webm" hidden>
+    ${button('close','close','关闭鲸屿壁纸')}
+   </div>
   </header>
-  <header class="appbar">
-   <div class="appbar-title"><h1>壁纸库</h1><p><b id="wallCount"></b> 张壁纸<span></span><b id="usingCount">1</b> 张正在使用</p></div>
-   <div class="appbar-actions">
-    <button class="primary" id="create" title="制作壁纸">${icon('pen')}<span class="create-label">制作壁纸</span></button>
-    <input id="files" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.avif,.mp4,.webm" hidden>
-    <details class="menu" id="addMenu">
-     <summary class="round" title="添加壁纸" aria-label="添加壁纸">${icon('plus')}</summary>
+  <div class="workspace">
+   <nav class="vista-nav" aria-label="主导航">
+    <button data-route="discover">${icon('star')}发现</button>
+    <button data-route="hot">${icon('tiles')}分类</button>
+    <button data-route="saved">${icon('heart')}收藏</button>
+    <button data-route="downloaded">${icon('download')}我的壁纸</button>
+    <button id="create" class="nav-create" type="button" title="制作壁纸">${icon('pen')}<span>制作壁纸</span></button>
+    <button id="theme" type="button" title="界面样式">${icon('style')}<span class="nav-label" data-i18n-skip><span class="lang-zh">界面样式</span><span class="lang-en">Style</span></span></button>
+    <details class="menu nav-import" id="importMenu">
+     <summary title="导入壁纸">${icon('upload')}<span class="nav-label" data-i18n-skip><span class="lang-zh">导入壁纸</span><span class="lang-en">Import</span></span>${icon('chevron')}</summary>
      <div class="menu-panel">
-      <button class="menu-item" id="import">${icon('plus')}<span><b>导入本地文件</b><small>选择图片、GIF、MP4 或 WebM，也可以直接拖入</small></span></button>
+      <button class="menu-item" id="import">${icon('upload')}<span><b>导入本地文件</b><small>选择图片、GIF、MP4 或 WebM，也可以直接拖入</small></span></button>
       <button class="menu-item" id="sync">${icon('shuffle')}<span><b>Wallpaper Engine 同步</b><small>读取本机 Steam 中已安装的壁纸项目</small></span></button>
      </div>
     </details>
-    <details class="menu" id="toolsMenu">
-     <summary class="round" title="更多工具" aria-label="更多工具">${icon('style')}</summary>
-     <div class="menu-panel">
-      <button class="menu-item" id="theme">${icon('style')}<span><b>界面样式</b><small>在预览中点选组件，调整材质、字体与光效</small></span></button>
-      <button class="menu-item" id="studio">${icon('pen')}<span><b>制作壁纸</b><small>用渐变、底图、文字和图层创作自己的壁纸</small></span></button>
-     </div>
-    </details>
-   </div>
-  </header>
-
-  <div class="workspace">
-   <aside class="current-panel" aria-label="当前壁纸与显示设置">
-    <div class="current-head"><span class="eyebrow">当前壁纸</span><span class="mode"></span></div>
-    <div class="stage">
-     <div class="cover"></div><div class="live-cover"></div><div class="stage-shade"></div>
-     <div class="wg-stars"></div>
-     <span class="stage-tag">${icon('picture')}<span>实时预览</span></span>
-     <span class="stage-res" id="stageRes"></span>
-    </div>
-    <div class="current-meta">
-     <div class="current-meta-copy"><h2></h2><div class="description"></div></div>
-     <button class="now-fav" id="favCurrent" type="button" aria-label="收藏当前壁纸" aria-pressed="false">${icon('heart')}</button>
-    </div>
-    <div class="preset-bar" hidden>
-     <span class="preset-summary"></span><span class="spacer"></span>
-     <button class="preset-action" id="presetInstall" type="button"></button>
-     <button class="preset-action" id="presetRemove" type="button">卸载</button>
-    </div>
-    <div class="actions">
-     <button class="action" id="prev" title="上一张">${icon('left')}<span>上一张</span></button>
-     <button class="action" id="next" title="下一张"><span>下一张</span>${icon('right')}</button>
-     <button class="action" id="shuffle" title="随机切换">${icon('shuffle')}<span>随机</span></button>
-     <button class="action" id="frame" title="调整画面">${icon('zoom')}<span>构图</span></button>
-    </div>
-    <div class="settings">
-     <div class="display-head"><span class="display-title">${icon('style')}<span>显示设置</span></span><button id="reset" title="恢复可见度和模糊的默认值">恢复默认</button></div>
-     <div class="setting-row">
-      <label class="toggle"><input type="checkbox" id="enabled"><i></i><span>显示壁纸</span></label>
-      <div class="scope"><button id="chatOnly">仅聊天区</button><button id="full">铺满窗口</button></div>
-     </div>
-     <div class="slider-grid">
-      <label class="range"><span>可见度<output></output></span><input id="visibility" type="range" min="10" max="100"></label>
-      <label class="range"><span>模糊<output></output></span><input id="blur" type="range" min="0" max="20"></label>
-     </div>
-     <div class="setting-row rotation-row">
-      <label class="rotation" title="按顺序轮播全部壁纸">${icon('clock')}<span>轮播</span>
-       <select aria-label="轮播间隔">${intervals.map((n) => `<option value="${String(n)}">${n ? String(n) + ' 分钟' : '关闭'}</option>`).join('')}</select>
-      </label>
-     </div>
-    </div>
-    <div class="privacy-note">${icon('lock')}<span>壁纸只保存在这台电脑，不上传云端。</span></div>
-   </aside>
-
+    <span>主题风格</span>
+    <button id="appearance" type="button" title="切换至国际版（全英文界面）" aria-label="切换至国际版（全英文界面）">${icon('globe')}<span class="nav-label" data-i18n-skip><span class="lang-zh">国际版</span><span class="lang-en">Chinese</span></span><span class="lang-chip" aria-hidden="true" data-i18n-skip><span class="lang-zh">EN</span><span class="lang-en">ZH</span></span></button>
+   </nav>
    <section class="library" aria-label="壁纸库">
-    <div class="library-head">
-     <label class="library-search">${icon('search')}<input type="search" id="searchWall" placeholder="搜索壁纸、颜色或风格" aria-label="搜索壁纸、颜色或风格"></label>
-     <div class="density">${button('normal', 'picture', '大图浏览')}${button('dense', 'grid', '紧凑浏览')}</div>
-    </div>
+    <div class="scroll">
+     <div class="discover">
+      <div class="section-heading featured-heading"><h2>精选壁纸</h2><button id="featureHelp" aria-label="精选壁纸使用说明">?</button>${more('featured','精选壁纸')}</div>
+      <div class="hero" aria-label="精选壁纸轮播">
+       <div class="hero-flow">
+        ${highlights.map((item,index)=>`<button class="hero-slide" type="button" data-preview="${item.id}" data-hero-index="${String(index)}" aria-label="预览精选壁纸「${item.name}」"><img class="hero-art" src="${item.hero ?? item.thumbnail}" alt="" draggable="false"><span class="download-count" aria-label="下载量" title="下载量">${icon('download')}<span class="download-label">下载量</span><b class="download-count-value">${String(item.downloads ?? 0)}</b></span></button>`).join('')}
+       </div>
+       <div class="pager" aria-label="选择精选壁纸">${highlights.map((item,index)=>'<button data-slide="' + String(index) + '" aria-label="' + item.name + '"></button>').join('')}</div>
+       <button id="advance" aria-label="下一张精选壁纸"></button>
+      </div>
+      <div class="section-heading"><h3>热门分类</h3>${more('hot','热门分类')}</div>
+      <div class="tile-row genres">${collections.map(({key, label, glyph}) => '<button data-route="' + key + '"><img src="' + resolveAsset('vista-' + key + '.webp') + '" alt=""><span>' + icon(glyph) + '<span>' + label + '<small></small></span></span></button>').join('')}</div>
+       <div class="section-heading latest-heading"><h3>热门壁纸</h3></div>
+       <div class="tile-row recent"></div>
+      </div>
+      <div class="discover-end" hidden><span>已经到底啦~</span></div>
+     <section class="catalog">
+      <div class="library-head"><h2 id="resultTitle">壁纸库</h2>
+       <div class="density">${button('normal', 'picture', '大图浏览')}${button('dense', 'grid', '紧凑浏览')}</div>
+      </div>
     <div class="bar" aria-label="壁纸分类">
-     <button data-tab="all">全部<small></small></button><button data-tab="saved">收藏<small></small></button><button data-tab="local">本地<small></small></button><button data-tab="collected">收录<small></small></button><button data-tab="works">作品<small></small></button>
+     <button data-tab="hot">热门<small></small></button>${categories.map(({ key, label }) => `<button data-tab="${key}">${label}<small></small></button>`).join('')}<button data-tab="saved">收藏<small></small></button>
     </div>
-    <div class="scroll"><div class="grid"></div><div class="empty"></div></div>
+    <div class="bar mine-bar" aria-label="我的壁纸分类" hidden>
+     <button data-tab="downloaded">已下载<small></small></button><button data-tab="synced">已同步壁纸<small></small></button>
+    </div>
+
+      <div class="grid"></div><div class="empty"></div>
+     </section>
+    </div>
+    <button id="backToTop" class="back-to-top" type="button" aria-label="回到顶部" title="回到顶部" hidden>${icon('up')}</button>
    </section>
+   <aside class="current-panel" aria-label="壁纸预览" inert aria-hidden="true">
+    <button id="closeDetails" class="round" type="button" aria-label="关闭详情" title="关闭详情">${icon('close')}</button>
+    <div class="inspector-view" tabindex="-1">
+     <div class="stage">
+      <div class="cover"></div><div class="live-cover"></div><div class="stage-shade"></div><div class="wg-stars"></div>
+      <div class="current-meta"><h2></h2><button id="stageFavorite" aria-label="收藏预览壁纸">${icon('heart')}</button></div>
+     </div>
+     <div class="meta-tags"></div>
+     <div class="primary-actions">
+      <button id="downloadWall">${icon('download')}<span>下载壁纸</span></button>
+      <button id="favCurrent" aria-pressed="false">${icon('heart')}<span>收藏</span></button>
+      <button id="applyWall">${icon('monitor')}<span>应用</span></button>
+     </div>
+     <div class="preset-bar" hidden>
+      <span class="preset-summary"></span><span class="spacer"></span>
+      <button class="preset-action" id="presetInstall" type="button"></button>
+      <button class="preset-action" id="presetRemove" type="button">卸载</button>
+     </div>
+     <div class="section-heading"><h3>壁纸信息</h3></div>
+     <dl class="facts">
+      <div><dt>分辨率</dt><dd id="stageRes"></dd></div>
+      <div><dt>格式</dt><dd id="fileType"></dd></div>
+      <div><dt>大小</dt><dd id="fileSize"></dd></div>
+      <div><dt>标签</dt><dd class="description"></dd></div>
+     </dl>
+     <div class="section-heading"><h3>相关推荐</h3>${more('related','相关壁纸')}</div>
+     <div class="tile-row related"></div>
+     <button class="explore" data-route="featured">${icon('bulb')}<span>喜欢这张壁纸？<small>探索更多精美壁纸</small></span>${icon('right')}</button>
+    </div>
+   </aside>
   </div>
+  <footer>高清壁纸让每一天更美好</footer>
   <div class="drop">松开即可导入图片或视频</div>
  </section>
  <section class="lab"></section>
@@ -153,14 +179,17 @@ export function makeCard(item: Wallpaper, isSaved: boolean): HTMLElement {
   const card = document.createElement('article')
   card.dataset.id = item.id
   card.innerHTML = `<button class="choose"><img loading="lazy" alt=""><span class="tick">${icon('check')}</span>
- ${item.isVideo ? '<span class="video">' + icon('play') + '</span>' : ''}</button>
+ ${item.isVideo ? '<span class="video">' + icon('play') + '</span>' : ''}<span class="download-count" aria-label="下载量" title="下载量">${icon('download')}<span class="download-label">下载量</span><b class="download-count-value"></b></span></button>
  <span class="name"></span><small class="dimensions"></small>
+ <button class="inspect round" aria-label="预览壁纸" title="预览壁纸">${icon('eye')}</button>
  <button class="favorite round">${icon('heart')}</button>
- ${item.presetId && item.isVideo ? '<button class="install" type="button" hidden></button>' : ''}
+  ${item.presetId ? '<button class="install" type="button" hidden></button>' : ''}
  ${item.source ? '' : '<button class="delete round">' + icon('remove') + '</button>'}`
   find(card, 'img', HTMLImageElement).src = item.thumbnail
   find(card, '.name').textContent = item.name
   find(card, '.dimensions').textContent = String(item.width) + ' × ' + String(item.height)
+  find(card, '.download-count-value').textContent = String(item.downloads ?? 0)
+  find(card, '.inspect').setAttribute('aria-label', '预览 ' + item.name)
   const choice = find(card, '.choose')
   choice.title = item.name
   choice.setAttribute('aria-label', '应用 ' + item.name)
@@ -192,4 +221,45 @@ export function find(
   const element = root.querySelector(selector)
   if (!isKind(element, kind)) throw new Error('Missing UI element ' + selector)
   return element
+}
+
+export function paintTiles(row: HTMLElement, items: Wallpaper[], saved: string[]): void {
+  row.replaceChildren(...items.map((item) => {
+    const tile = row.ownerDocument.createElement('button')
+    tile.dataset.preview = item.id
+    tile.title = '预览「' + item.name + '」'
+    tile.setAttribute('aria-label', tile.title)
+    const isRelated = row.classList.contains('related')
+    tile.innerHTML =
+      '<img alt=""><span>' +
+      (isRelated ? icon('heart') : '') +
+      '<b></b></span><span class="download-count" aria-label="下载量" title="下载量">' +
+      icon('download') +
+      '<span class="download-label">下载量</span><b class="download-count-value"></b></span>'
+    find(tile, 'img', HTMLImageElement).src = item.thumbnail
+    find(tile, 'b').textContent = isRelated ? item.name : (labelsFor(item)[0] ?? item.name)
+    find(tile, '.download-count-value').textContent = String(item.downloads ?? 0)
+    tile.classList.toggle('is-saved', saved.includes(item.id))
+    return tile
+  }))
+}
+
+export function paintHero(root: ShadowRoot, index: number): void {
+  const count = highlights.length
+  if (!count) return
+  const hero = find(root, '.hero')
+  const active = ((index % count) + count) % count
+  hero.dataset.index = String(active)
+  for (const slide of hero.querySelectorAll<HTMLElement>('.hero-slide')) {
+    const slideIndex = Number(slide.dataset.heroIndex) || 0
+    let offset = (slideIndex - active + count) % count
+    if (offset > count / 2) offset -= count
+    slide.dataset.offset = String(offset)
+    slide.classList.toggle('is-active', slideIndex === active)
+    slide.tabIndex = slideIndex === active ? 0 : -1
+    slide.setAttribute('aria-current', String(slideIndex === active))
+  }
+  find(hero, '#advance').textContent = String(active + 1) + '/' + String(count)
+  for (const dot of hero.querySelectorAll<HTMLElement>('[data-slide]'))
+    dot.setAttribute('aria-pressed', String(Number(dot.dataset.slide) === active))
 }
