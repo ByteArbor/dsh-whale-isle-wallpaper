@@ -6,12 +6,12 @@ import { createServer } from 'node:http'
 
 test('bundled presets replace legacy wallpapers', async () => {
   const assets = await readdir('lib/assets')
-  assert.equal(assets.filter((name) => /-sm\.[a-f0-9]{12}\.webp$/.test(name)).length, 11)
-  // The popup backdrop is always bundled; the ten preset videos are Release assets and
+  assert.equal(assets.filter((name) => /-sm\.[a-f0-9]{12}\.webp$/.test(name)).length, 20)
+  // The popup backdrop is always bundled; the preset videos are Release assets and
   // may be absent from a source checkout (npm installs download them on demand).
   const videos = assets.filter((name) => /\.[a-f0-9]{12}\.mp4$/.test(name)).length
-  assert.ok(videos === 11 || videos === 1, 'backdrop plus optional preset videos')
-  assert.equal(assets.filter((name) => /\.[a-f0-9]{12}\.jpg$/.test(name)).length, 1)
+  assert.ok(videos === 15 || videos === 1, 'backdrop plus optional preset videos')
+  assert.equal(assets.filter((name) => /\.[a-f0-9]{12}\.jpg$/.test(name)).length, 6)
   for (const legacy of ['whale', 'coast', 'mist', 'orbit', 'aurora', 'gate', 'jelly', 'desert'])
     assert.equal(
       assets.some((name) => name.startsWith(legacy + '.') || name.startsWith(legacy + '-sm.')),
@@ -53,25 +53,50 @@ test('bundled presets stream through the plugin server', async (t) => {
     'genshin-blade',
     'genshin-purple',
     'vocaloid',
+    'bubbly-doll',
+    'sakura-girl',
+    'city-skyline',
+    'jk-lilia',
+    'cozy-portrait',
+    'deepseek-chibi',
+    'anime-street',
+    'light-anime',
+    'anime-basket',
   ]
+  const videoIds = new Set([
+    'anime-girl',
+    'fat-fish',
+    'deepseek-q',
+    'cartoon-3d',
+    'anime',
+    'kitten',
+    'anime-girl-2',
+    'genshin-blade',
+    'genshin-purple',
+    'vocaloid',
+    'deepseek-chibi',
+    'anime-street',
+    'light-anime',
+    'anime-basket',
+  ])
   let videos = 0
   const localVideos =
-    (await readdir('lib/assets')).filter((name) => /\.[a-f0-9]{12}\.mp4$/.test(name)).length === 11
+    (await readdir('lib/assets')).filter((name) => /\.[a-f0-9]{12}\.mp4$/.test(name)).length === 15
   for (const id of ids) {
     // Without local videos the server proxies the GitHub Release asset, which needs network.
-    if (id !== 'deepseek' && !localVideos) continue
+    if (videoIds.has(id) && !localVideos) continue
     const res = await fetch(url + '/whale-gallery/preset/' + id, { method: 'HEAD' })
     assert.equal(res.status, 200, id)
     assert.ok(Number(res.headers.get('content-length')) > 50000, id)
     assert.equal(res.headers.get('accept-ranges'), 'bytes', id)
-    if (id === 'deepseek') assert.equal(res.headers.get('content-type'), 'image/jpeg')
+    if (!videoIds.has(id)) assert.equal(res.headers.get('content-type'), 'image/jpeg', id)
     else {
       assert.equal(res.headers.get('content-type'), 'video/mp4', id)
       videos++
     }
   }
   if (localVideos) {
-    assert.equal(videos, 10)
+    assert.equal(videos, videoIds.size)
     const range = await fetch(url + '/whale-gallery/preset/anime-girl', {
       headers: { Range: 'bytes=0-11' },
     })
@@ -107,7 +132,32 @@ const presetIds = [
   'genshin-blade',
   'genshin-purple',
   'vocaloid',
+  'bubbly-doll',
+  'sakura-girl',
+  'city-skyline',
+  'jk-lilia',
+  'cozy-portrait',
+  'deepseek-chibi',
+  'anime-street',
+  'light-anime',
+  'anime-basket',
 ]
+const fixtureVideoIds = new Set([
+  'anime-girl',
+  'fat-fish',
+  'deepseek-q',
+  'cartoon-3d',
+  'anime',
+  'kitten',
+  'anime-girl-2',
+  'genshin-blade',
+  'genshin-purple',
+  'vocaloid',
+  'deepseek-chibi',
+  'anime-street',
+  'light-anime',
+  'anime-basket',
+])
 const fixture = async (options = {}) => {
   const onDemand = new Set(options.onDemand ?? [])
   const installDelay = options.installDelay ?? 350
@@ -124,7 +174,7 @@ const fixture = async (options = {}) => {
   const serialize = () =>
     [...state].map(([id, value]) => ({
       id,
-      isVideo: id !== 'deepseek',
+      isVideo: fixtureVideoIds.has(id),
       bytes: value.bytes,
       installed: value.installed,
       bundled: value.bundled,
@@ -331,7 +381,7 @@ const fixture = async (options = {}) => {
         res.writeHead(404).end()
         return
       }
-      if (preset[1] === 'deepseek') {
+      if (!fixtureVideoIds.has(preset[1])) {
         res.setHeader('Content-Type', 'image/webp')
         res.end(await readFile('test/photo.webp'))
       } else {
@@ -442,7 +492,7 @@ test('gallery with Chromium', async (t) => {
     await Promise.all(images.map((image) => image.decode()))
     return images.map((image) => image.naturalWidth)
   })
-  assert.equal(sizes.length, 11)
+  assert.equal(sizes.length, 20)
   assert.ok(sizes.every((width) => width > 0))
   await control('#addMenu summary').click()
   assert.equal(await control('#import').isVisible(), true)
@@ -678,8 +728,8 @@ test('gallery with Chromium', async (t) => {
     await notice('已开启显示壁纸')
     await active('anime-girl')
   })
-  await t.test('eleven bundled wallpapers and rapid selection', async () => {
-    assert.equal(await control('article').count(), 11)
+  await t.test('twenty bundled wallpapers and rapid selection', async () => {
+    assert.equal(await control('article').count(), 20)
     await click('[data-id=anime-girl] .choose')
     await active('anime-girl')
     await control('#next').evaluate((button) => {
@@ -754,6 +804,44 @@ test('gallery with Chromium', async (t) => {
     await click('[data-id=deepseek] .choose')
     await active('deepseek')
     await oneLayer()
+  })
+  await t.test('new built-in wallpapers carry a tuned appearance', async () => {
+    await click('[data-id=bubbly-doll] .choose')
+    await active('bubbly-doll')
+    await page.waitForFunction(() => {
+      const card = document.querySelector('[data-composer-card]')
+      return card && getComputedStyle(card).backdropFilter.includes('22px')
+    })
+    const look = await page.locator('[data-composer-card]').first().evaluate((node) => {
+      const style = getComputedStyle(node)
+      return {
+        backgroundImage: style.backgroundImage,
+        borderRadius: style.borderRadius,
+        color: style.color,
+      }
+    })
+    assert.match(look.backgroundImage, /linear-gradient/)
+    assert.equal(look.borderRadius, '24px')
+    assert.equal(look.color, 'rgb(17, 52, 77)')
+    assert.equal(
+      await page.evaluate(
+        () => getComputedStyle(document.querySelector('[data-slot="sidebar"] > div')).backdropFilter,
+      ),
+      'none',
+    )
+    await clickTool('theme')
+    await control('.tw-editor').waitFor()
+    assert.equal(await control('.tw-editor').getAttribute('data-scope'), 'one')
+    await click('#back')
+    await click('[data-id=deepseek] .choose')
+    await active('deepseek')
+    assert.doesNotMatch(
+      await page
+        .locator('[data-composer-card]')
+        .first()
+        .evaluate((node) => getComputedStyle(node).backdropFilter),
+      /22px/,
+    )
   })
   await t.test('image and invalid file in one batch, restore after reload', async () => {
     await control('#files').setInputFiles([

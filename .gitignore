@@ -5,7 +5,7 @@ node_modules/
 Thumbs.db
 .DS_Store
 
-# The ten large preset videos are published as GitHub Release assets (media-v1).
+# The large preset videos are published as GitHub Release assets (media-v1).
 art/*.mp4
 !art/background.mp4
 lib/assets/*.mp4

@@ -5,6 +5,7 @@ import { WorkbenchPreview } from './sample'
 import type { PreviewTarget } from './sample'
 import { glass, surface, targets, typography } from './skin'
 import type { Skin } from './skin'
+import { builtinTheme } from './wallpaper-themes'
 
 export const lights = { count: 32, speed: 50, kind: '星芒', color: '#fff8da' }
 interface Theme {
@@ -97,7 +98,7 @@ export class Appearance {
     }
   }
   apply(id: string, isEnabled: boolean, draft?: Theme): void {
-    const state = draft ?? read(id) ?? read('all') ?? defaults()
+    const state = draft ?? read(id) ?? read('all') ?? builtinTheme(id) ?? defaults()
     const stamp = isEnabled ? JSON.stringify(state) : 'off'
     if (this.stamp === stamp) return
     this.stamp = stamp
@@ -580,8 +581,12 @@ function defaultSkin(name: string): Skin {
 
 export function customize(work: Workspace, appearance: Appearance): void {
   const { item, root, signal, notify } = work
-  let scope: string = read(item.id) ? item.id : 'all'
-  let state: Theme = read(scope) ?? defaults()
+  const stored = read(item.id)
+  const shared = read('all')
+  const builtin = builtinTheme(item.id)
+  // A bundled theme is this wallpaper's default; it stays editable as a per-wallpaper style.
+  let scope: string = stored ? item.id : shared || !builtin ? 'all' : item.id
+  let state: Theme = stored ?? shared ?? builtin ?? defaults()
   let key = '对话输入框'
   let inspectMode = false
   let idleTimer = 0
@@ -1767,7 +1772,7 @@ export function customize(work: Workspace, appearance: Appearance): void {
   }
   button('#unlink').addEventListener('click', () => {
     appearance.remove(item.id)
-    state = read('all') ?? defaults()
+    state = read('all') ?? builtinTheme(item.id) ?? defaults()
     setScope('all', false)
     initial = JSON.stringify([scope, state.skins, state.light])
     refreshMenuOptions()

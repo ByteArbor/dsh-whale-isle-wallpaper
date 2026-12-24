@@ -66,6 +66,15 @@ const presets = {
   'genshin-blade': './assets/genshin-blade.mp4',
   'genshin-purple': './assets/genshin-purple.mp4',
   vocaloid: './assets/vocaloid.mp4',
+  'bubbly-doll': './assets/bubbly-doll.jpg',
+  'sakura-girl': './assets/sakura-girl.jpg',
+  'city-skyline': './assets/city-skyline.jpg',
+  'jk-lilia': './assets/jk-lilia.jpg',
+  'cozy-portrait': './assets/cozy-portrait.jpg',
+  'deepseek-chibi': './assets/deepseek-chibi.mp4',
+  'anime-street': './assets/anime-street.mp4',
+  'light-anime': './assets/light-anime.mp4',
+  'anime-basket': './assets/anime-basket.mp4',
 }
 const mime = {
   '.mp4': 'video/mp4',

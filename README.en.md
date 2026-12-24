@@ -40,7 +40,7 @@
 
 <p align="center"><img src="docs/media/gallery.jpg" alt="Wallpaper Library: living wallpapers, on-demand install, and Wallpaper Engine sync" width="100%"></p>
 
-<p align="center"><sub><strong>Chapter One · Wallpaper Library</strong> — Eleven built-in wallpapers; ten living wallpapers install on demand. Local imports, search, favorites, framing, and Wallpaper Engine sync all live in one window.</sub></p>
+<p align="center"><sub><strong>Chapter One · Wallpaper Library</strong> — Twenty built-in wallpapers; fourteen living wallpapers install on demand. Local imports, search, favorites, framing, and Wallpaper Engine sync all live in one window.</sub></p>
 
 <p align="center"><img src="docs/media/theme.jpg" alt="Interface Atelier: single-element picking, material presets, and local fonts" width="100%"></p>
 
@@ -96,7 +96,8 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 <summary><strong>Wallpaper Library & Living Wallpapers</strong></summary>
 
 - **A window of its own** — Opens in a separate window or a draggable, resizable floating window. The current wallpaper and display settings sit on the left; the searchable library sits on the right with tabs for *All / Favorites / Local / Collected / Works* and large or compact density.
-- **Living wallpapers** — Ten dynamic presets install on demand. Cards and details show download progress, with cancel, retry, and uninstall. Once installed they play locally and offline; downloads are verified by SHA-256 against `lib/preset-meta.json`.
+- **Living wallpapers** — Fourteen dynamic presets install on demand. Cards and details show download progress, with cancel, retry, and uninstall. Once installed they play locally and offline; downloads are verified by SHA-256 against `lib/preset-meta.json`.
+- **Tuned preset appearances** — Each of the nine new official wallpapers ships with its own tuned interface style. Picking one applies a matching glass composer, sidebar, message bubbles, reply card, and light effect automatically; everything remains editable in Interface Atelier, and restoring the shared style is one click.
 - **Display settings** — Wallpaper visibility, *Chat only* / *Fill window*, visibility 10–100%, blur 0–20 px, and rotation intervals of off, 1, 5, 15, 30, or 60 minutes.
 - **Framing** — Per-wallpaper fit mode (cover, contain, stretch), zoom, horizontal/vertical offset, and matte color. Zoom with the wheel and drag to reposition.
 - **Import & sync** — PNG, JPG, GIF, WebP, AVIF, MP4, and WebM up to 200 MB per file, via multi-select or drag-and-drop. Sync from Wallpaper Engine in bulk with automatic de-duplication.

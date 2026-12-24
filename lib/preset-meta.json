@@ -1,4 +1,8 @@
 {
+  "anime-basket": {
+    "bytes": 32700468,
+    "sha256": "6d2a03a4293d2c23c19a2858fddf36e1db0bed4200ebafeddc2728bb53c0234a"
+  },
   "anime-girl-2": {
     "bytes": 13962723,
     "sha256": "a93f4c5aa1a381683fc9822f1a601d6a81dac88c794389d460201e5399687003"
@@ -7,6 +11,10 @@
     "bytes": 11258838,
     "sha256": "e4f4f76b9a4cdadab38dc5e96ca66c803a5e16802512abe5156c82bfe78303a5"
   },
+  "anime-street": {
+    "bytes": 34730800,
+    "sha256": "52dc6ceeca6259756db09086be34414615456cd811df62e361dd2b1f6804cb92"
+  },
   "anime": {
     "bytes": 43576159,
     "sha256": "e28e3999d8ba13b78abda48db5550997ee4cec1fe73a624afb9fed4256665e38"
@@ -14,6 +22,10 @@
   "cartoon-3d": {
     "bytes": 29444476,
     "sha256": "f3749c1bdd6f378a2abab5c538c40de74e6fd0e0874500f8176672f750bf5f93"
+  },
+  "deepseek-chibi": {
+    "bytes": 57688357,
+    "sha256": "a64e8db2606dc86564cf5b216290e3a06bb1577ba157fc24422328518a5a2f9f"
   },
   "deepseek-q": {
     "bytes": 97921730,
@@ -34,6 +46,10 @@
   "kitten": {
     "bytes": 28915115,
     "sha256": "412220508875515c5daf9cd61cfcb8d42793e8ba076d3193f303c2a724804c3f"
+  },
+  "light-anime": {
+    "bytes": 20375525,
+    "sha256": "fd809617a18643cd7a21fa358548ff55dc56600174e45b19e1158650d218be07"
   },
   "vocaloid": {
     "bytes": 14883761,

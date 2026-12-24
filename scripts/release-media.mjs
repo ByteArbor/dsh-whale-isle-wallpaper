@@ -1,4 +1,4 @@
-// Publish the ten preset videos as GitHub Release assets (tag: media-v1).
+// Publish the preset videos as GitHub Release assets (tag: media-v1).
 // Usage: GITHUB_TOKEN=<token with repo access> node scripts/release-media.mjs
 import { readFile, readdir } from 'node:fs/promises'
 
@@ -33,7 +33,7 @@ try {
     body: JSON.stringify({
       tag_name: tag,
       name: '鲸屿壁纸动态壁纸资源 · media-v1',
-      body: '10 个内置动态壁纸视频资源，供 npm 版鲸屿壁纸按需安装时下载。',
+      body: '内置动态壁纸视频资源，供 npm 版鲸屿壁纸按需安装时下载。',
       draft: false,
       prerelease: false,
     }),
