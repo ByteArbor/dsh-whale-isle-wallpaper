@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/ByteArbor/dsh-whale-isle-wallpaper">
-    <img src="docs/media/banner-en.jpg" alt="Whale Isle Wallpaper for DeepSeek Harness" width="100%">
+    <img src="docs/media/banner-en.jpg?v=2.2.0" alt="Whale Isle Wallpaper for DeepSeek Harness" width="100%">
   </a>
 </p>
 
@@ -38,15 +38,15 @@
 <a id="chapters"></a>
 ## 01 · Three Chapters, Three Moods
 
-<p align="center"><img src="docs/media/gallery.jpg" alt="Wallpaper Library: focused CoverFlow, all wallpapers, and online downloads" width="100%"></p>
+<p align="center"><img src="docs/media/gallery.jpg?v=2.2.0" alt="Wallpaper Library: focused CoverFlow, all wallpapers, and online downloads" width="100%"></p>
 
 <p align="center"><sub><strong>Chapter One · Wallpaper Library</strong> — All twenty official wallpapers download online on demand. Local imports, search, favorites, wallpaper creation, and Wallpaper Engine sync all live in one window.</sub></p>
 
-<p align="center"><img src="docs/media/theme.jpg" alt="Interface Atelier: single-element picking, material presets, and local fonts over a live wallpaper" width="100%"></p>
+<p align="center"><img src="docs/media/theme.jpg?v=2.2.0" alt="Interface Atelier: single-element picking, material presets, and local fonts over a live wallpaper" width="100%"></p>
 
 <p align="center"><sub><strong>Chapter Two · Interface Atelier</strong> — Shape exactly what you click. Select one element inside the mirrored DSH workbench and tune material, type, and light. Local fonts, search, and live preview stay in view.</sub></p>
 
-<p align="center"><img src="docs/media/studio.jpg" alt="Wallpaper Studio: layers, templates, typography, and motion preview" width="100%"></p>
+<p align="center"><img src="docs/media/studio.jpg?v=2.2.0" alt="Wallpaper Studio: layers, templates, typography, and motion preview" width="100%"></p>
 
 <p align="center"><sub><strong>Chapter Three · Wallpaper Studio</strong> — Twelve layer types, four layout templates, importable fonts, and five motion previews. Drag an idea onto the canvas, then export a PNG or save it straight as your wallpaper.</sub></p>
 
@@ -56,19 +56,19 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/media/preview.mp4"><img src="docs/media/preview.webp" alt="Whale Isle product film · autoplay loop preview" width="100%"></a><br>
+      <a href="docs/media/preview.mp4?v=2.2.0"><img src="docs/media/preview.webp?v=2.2.0" alt="Whale Isle product film · autoplay loop preview" width="100%"></a><br>
       <strong>Product Film · 00:31</strong><br>
       <sub>Autoplay loop preview · click to watch the compressed MP4 (about 4.0 MB)<br>From the CoverFlow Discover page to interface styling over a live wallpaper and the Wallpaper Studio — a short film about changing the view. Bilingual captions · silent.</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="docs/media/operation.mp4"><img src="docs/media/operation.webp" alt="Whale Isle walkthrough · autoplay loop preview" width="100%"></a><br>
+      <a href="docs/media/operation.mp4?v=2.2.0"><img src="docs/media/operation.webp?v=2.2.0" alt="Whale Isle walkthrough · autoplay loop preview" width="100%"></a><br>
       <strong>Walkthrough · 00:27</strong><br>
       <sub>Autoplay loop preview · click to watch the compressed MP4 (about 3.0 MB)<br>Three steps: download and apply a wallpaper, pick and tune an interface style, then add templates and layers in Wallpaper Studio. Bilingual captions · silent.</sub>
     </td>
   </tr>
 </table>
 
-<p align="center"><a href="docs/media/preview.mp4">▶ Play the product film</a> · <a href="docs/media/operation.mp4">▶ Play the walkthrough</a></p>
+<p align="center"><a href="docs/media/preview.mp4?v=2.2.0">▶ Play the product film</a> · <a href="docs/media/operation.mp4?v=2.2.0">▶ Play the walkthrough</a></p>
 
 <p align="center"><img src="docs/media/ornament-tide.svg" width="480" alt=""></p>
 
@@ -146,9 +146,12 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 
 ### Fresh from the tide
 
-- **A richer font picker** — A searchable font dropdown replaces the old datalist, reads installed system fonts, keeps a curated fallback, and adds groups, live previews, and keyboard selection.
-- **Picking affects one element** — Interface picks now resolve to a unique selector, restyling only the component you clicked instead of a whole region.
-- **A steadier layout** — Fixed the workspace jumping upward and leaving blank space after enabling custom typography; button, card, and type changes now stay where you put them.
+**2.2.0 · 2026-12-24**
+
+- **A new Discover** — Featured wallpapers now use a focused CoverFlow: the active card sits enlarged in the centre while its neighbours shrink, tilt, and recede behind it. It advances every five seconds with high-resolution covers and no headline overlay.
+- **Every wallpaper and its downloads** — The “view more” link is gone from *Popular Wallpapers*; Discover now shows every wallpaper directly in cards of at most four columns. Each card shows its download count at the lower-left, with “You've reached the end~” and a floating back-to-top button at the bottom.
+- **All official wallpapers online** — None of the 20 official wallpapers (6 static, 14 live) ship with the plugin. They download on first use, verify by SHA-256, support progress, cancel, retry, and uninstall, and both static and live installs appear under *Downloaded*.
+- **A more complete interface** — New whale brand mark, a full English edition, wallpaper details that slide in on click and close at any time, a simplified sidebar, and a clearer live background.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
