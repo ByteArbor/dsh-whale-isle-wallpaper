@@ -105,6 +105,10 @@ export interface Art {
   hue: number
   starSize: number
   seed: number
+  grain: number
+  leak: number
+  aberration: number
+  halo: number
 }
 export interface Project {
   art: Art
@@ -159,6 +163,10 @@ export function newArt(): Art {
     hue: 0,
     starSize: 100,
     seed: 1,
+    grain: 30,
+    leak: 20,
+    aberration: 40,
+    halo: 60,
     layers: [],
   }
 }
@@ -213,17 +221,60 @@ function drawBase(
       phase !== undefined && art.motion === '推进' ? ((1 - Math.cos(phase)) * art.amplitude) / 1000 : 0
     const width = (w * widthPercent * (1 + pulse)) / 100
     const height = (h * heightPercent * (1 + pulse)) / 100
+    const imageX = (w - width) / 2 + (w * art.panX) / 100
+    const imageY = (h - height) / 2 + (h * art.panY) / 100
     ctx.save()
     if (art.exposure !== 100 || art.contrast !== 100 || art.hue || art.saturation !== 100 || art.blur)
       ctx.filter = `brightness(${String(art.exposure)}%) contrast(${String(art.contrast)}%) hue-rotate(${String(art.hue)}deg) saturate(${String(art.saturation)}%) blur(${String(art.blur * scale)}px)`
     ctx.globalAlpha = art.alpha / 100
-    ctx.drawImage(
-      img,
-      (w - width) / 2 + (w * art.panX) / 100,
-      (h - height) / 2 + (h * art.panY) / 100,
-      width,
-      height,
-    )
+    ctx.drawImage(img, imageX, imageY, width, height)
+    if (art.aberration > 0) {
+      // A soft twin exposure fringes the image edges, giving a chromatic-glass feel.
+      const offset = (w * 0.006 * art.aberration) / 100
+      ctx.save()
+      ctx.globalCompositeOperation = 'screen'
+      ctx.globalAlpha = (art.alpha / 100) * (art.aberration / 100) * 0.32
+      ctx.drawImage(img, imageX - offset, imageY, width, height)
+      ctx.drawImage(img, imageX + offset, imageY, width, height)
+      ctx.restore()
+    }
+    ctx.restore()
+  }
+  if (art.leak > 0) {
+    ctx.save()
+    ctx.globalCompositeOperation = 'screen'
+    const leak = ctx.createLinearGradient(0, h, w, 0)
+    leak.addColorStop(0, `rgba(255, 174, 102, ${String((art.leak / 100) * 0.34)})`)
+    leak.addColorStop(0.48, 'rgba(255, 174, 102, 0)')
+    leak.addColorStop(1, `rgba(255, 112, 164, ${String((art.leak / 100) * 0.22)})`)
+    ctx.fillStyle = leak
+    ctx.fillRect(0, 0, w, h)
+    ctx.restore()
+  }
+  if (art.halo > 0) {
+    ctx.save()
+    ctx.globalCompositeOperation = 'screen'
+    const halo = ctx.createRadialGradient(w * 0.5, h * 0.45, 0, w * 0.5, h * 0.45, Math.hypot(w, h) * 0.5)
+    halo.addColorStop(0, `rgba(255, 255, 255, ${String((art.halo / 100) * 0.2)})`)
+    halo.addColorStop(0.56, `rgba(140, 200, 255, ${String((art.halo / 100) * 0.07)})`)
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)')
+    ctx.fillStyle = halo
+    ctx.fillRect(0, 0, w, h)
+    ctx.restore()
+  }
+  if (art.grain > 0) {
+    ctx.save()
+    ctx.fillStyle = '#ffffff'
+    const dots = Math.round(art.grain * 2.4)
+    const random = (seed: number): number => {
+      const value = Math.sin(seed * 12.9898 + art.seed * 7.233) * 43758.5453
+      return value - Math.floor(value)
+    }
+    for (let i = 0; i < dots; i++) {
+      ctx.globalAlpha = (0.03 + random(i * 1.71 + 3) * 0.08) * (art.grain / 100)
+      const size = Math.max(0.8, w / 1100)
+      ctx.fillRect(random(i * 2.39 + 1) * w, random(i * 3.17 + 2) * h, size, size)
+    }
     ctx.restore()
   }
   ctx.save()

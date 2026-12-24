@@ -2411,3 +2411,50 @@ test('preset install, cancel, uninstall and local download stay independent in t
   await control('#closeDetails').click()
   assert.deepEqual(errors, [])
 })
+
+test('wallpaper studio exposes the new pages, AI placeholder and works header', async (t) => {
+  const host = await fixture()
+  t.after(() => host.close())
+  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
+  t.after(async () => await browser.close())
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await page.goto(host.url, { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await page.locator('.whale-gallery-launch').click()
+  const gallery = page.locator('#whale-gallery')
+  const control = (sel) => gallery.locator(sel)
+  await control('dialog[open]').waitFor()
+  await control('#create').click()
+  await control('.studio-selection').waitFor()
+
+  assert.deepEqual(await control('.studio-rail button').allInnerTexts(), ['首页', '素材库', 'AI生成', '作品'])
+  await control('#aiGenerate').click()
+  assert.equal(await control('[role=status]').innerText(), '正在全力开发中.....')
+  assert.equal(await control('.studio-app').getAttribute('data-page'), 'home')
+
+  await control('[data-studio-page=library]').click()
+  assert.equal(await control('#studioHeading').innerText(), '素材库')
+  assert.equal(await control('.studio-material').count(), 10)
+  const layersBefore = await control('#layers>div').count()
+  await control('.studio-material-pick').first().click()
+  await page.waitForFunction(
+    (before) =>
+      (document.querySelector('#whale-gallery')?.shadowRoot?.querySelectorAll('#layers>div').length ??
+        0) > before,
+    layersBefore,
+  )
+  assert.equal(await control('.studio-app').getAttribute('data-page'), 'home')
+
+  await control('[data-studio-page=works]').click()
+  assert.equal(await control('#studioHeading').innerText(), '我的作品')
+  assert.match(await control('#studioSubline').innerText(), /^共 \d+ 件作品$/)
+  assert.equal(await control('#worksSearch').isVisible(), true)
+  assert.equal(await control('#worksSort').isVisible(), true)
+  assert.equal(await control('[data-work-density]').count(), 2)
+  assert.equal(await control('#workBatch').innerText(), '批量管理')
+  assert.equal(await control('#newWork').innerText(), '新建作品')
+  await control('#newWork').click()
+  assert.equal(await control('.studio-app').getAttribute('data-page'), 'home')
+  assert.equal(await control('#title').inputValue(), '新作品')
+  await control('#back').click()
+  await control('.workspace').waitFor()
+})

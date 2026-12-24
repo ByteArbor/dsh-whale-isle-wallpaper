@@ -30,6 +30,7 @@ import studioStyles from './studio.css'
 import stars from './stars.css'
 import vistaStyles from './vista.css'
 import motion from './motion.css'
+import studioShell from './studioShell.css'
 const categoryKeys: ReadonlySet<string> = new Set(categories.map(({ key }) => key))
 export class Gallery {
   private readonly lifetime = new AbortController()
@@ -69,7 +70,7 @@ export class Gallery {
     this.onClose = onClose
     this.host.id = 'whale-gallery'
     this.root.innerHTML =
-      '<style>' + styles + css + themeStyles + sidebarStyles + studioStyles + stars + vistaStyles + motion + '</style>' + template
+      '<style>' + styles + css + themeStyles + sidebarStyles + studioStyles + stars + vistaStyles + motion + studioShell + '</style>' + template
     this.dialog = find(this.root, 'dialog', HTMLDialogElement)
     this.dialog.classList.add('embedded')
     this.confirm = find(this.root, '#confirm', HTMLDialogElement)
@@ -990,6 +991,13 @@ export class Gallery {
       root,
       item: this.current(),
       items: this.items,
+      applied: this.prefs.current,
+      edit: async (target) => {
+        if (this.workspace !== ctrl) return
+        this.leave()
+        await this.select(target)
+        this.enter('studio')
+      },
       notify: (message, tone) => {
         this.notify(message, tone)
       },
