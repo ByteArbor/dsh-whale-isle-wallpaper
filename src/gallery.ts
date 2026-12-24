@@ -473,7 +473,7 @@ export class Gallery {
           : this.tab === 'works'
             ? '点击「制作壁纸」，保存的作品会出现在这里。'
             : this.tab === 'collected'
-              ? '点击「添加壁纸」，从文件夹或壁纸引擎中添加。'
+              ? '点击「添加壁纸」，从本地文件导入或读取 Wallpaper Engine。'
               : '拖入图片或视频，或点击右上角「添加壁纸」。'
     this.refresh()
   }
@@ -782,7 +782,7 @@ export class Gallery {
       })
     else if (mode === 'theme') customize(work, this.appearance)
     else if (mode === 'frame') framing(work, this.wall.element)
-    else collect(work, mode === 'sync')
+    else collect(work)
     find(root, '#back').onclick = work.back
   }
   private bindControls(): void {
@@ -819,7 +819,7 @@ export class Gallery {
     click('normal', () => {
       density(false)
     })
-    for (const id of ['studio', 'theme', 'collect', 'frame', 'sync'])
+    for (const id of ['studio', 'theme', 'frame', 'sync'])
       click(id, () => {
         this.enter(id)
       })

@@ -99,8 +99,8 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 - **Living wallpapers** — Ten dynamic presets install on demand. Cards and details show download progress, with cancel, retry, and uninstall. Once installed they play locally and offline; downloads are verified by SHA-256 against `lib/preset-meta.json`.
 - **Display settings** — Wallpaper visibility, *Chat only* / *Fill window*, visibility 10–100%, blur 0–20 px, and rotation intervals of off, 1, 5, 15, 30, or 60 minutes.
 - **Framing** — Per-wallpaper fit mode (cover, contain, stretch), zoom, horizontal/vertical offset, and matte color. Zoom with the wheel and drag to reposition.
-- **Import & collect** — PNG, JPG, GIF, WebP, AVIF, MP4, and WebM up to 200 MB per file, via multi-select or drag-and-drop. Collect from a local folder or Wallpaper Engine with automatic de-duplication.
-- **Wallpaper Engine** — Reads installed projects from your local Steam libraries, preferring a project's embedded MP4. Falls back to its cover when no usable video exists; originals are not copied and Wallpaper Engine does not need to run.
+- **Import & sync** — PNG, JPG, GIF, WebP, AVIF, MP4, and WebM up to 200 MB per file, via multi-select or drag-and-drop. Sync from Wallpaper Engine in bulk with automatic de-duplication.
+- **Wallpaper Engine** — Open **Add wallpaper → Wallpaper Engine sync** to read installed projects from your local Steam libraries, preferring a project's embedded MP4. Falls back to its cover when no usable video exists; originals are not copied and Wallpaper Engine does not need to run.
 
 </details>
 

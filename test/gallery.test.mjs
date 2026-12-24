@@ -1,8 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile, readdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
-import { tmpdir } from 'node:os'
+import { readFile, readdir } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { createServer } from 'node:http'
 
@@ -448,7 +446,7 @@ test('gallery with Chromium', async (t) => {
   assert.ok(sizes.every((width) => width > 0))
   await control('#addMenu summary').click()
   assert.equal(await control('#import').isVisible(), true)
-  assert.equal(await control('#collect').isVisible(), true)
+  assert.equal(await control('#collect').count(), 0)
   assert.equal(await control('#sync').isVisible(), true)
   await control('#toolsMenu summary').click()
   assert.equal(await control('#addMenu').evaluate((menu) => menu.open), false)
@@ -507,7 +505,18 @@ test('gallery with Chromium', async (t) => {
       )
     assert.match(await fill(), /^rgba\(/)
     // The native Windows caption overlay must not add a second tint over the translucent strip.
-    await probe('rgba(0, 0, 0, 0)')
+    // It must also not forward an all-zero colour, which Windows treats as an unset overlay and
+    // paints with the opaque frame fallback (the dark block beside the caption buttons).
+    await probe('rgba(0, 0, 0, 0.01)')
+    const captionAlpha = await page.locator('#caption-probe').evaluate((node) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 1
+      const context = canvas.getContext('2d', { willReadFrequently: true })
+      context.fillStyle = getComputedStyle(node).backgroundColor
+      context.fillRect(0, 0, 1, 1)
+      return context.getImageData(0, 0, 1, 1).data[3]
+    })
+    assert.ok(captionAlpha > 0, 'caption overlay colour must survive canvas quantization')
     await click('#chatOnly')
     assert.equal(await fill(), '')
     await probe('rgb(34, 34, 34)')
@@ -521,7 +530,7 @@ test('gallery with Chromium', async (t) => {
       ),
       'none',
     )
-    await probe('rgba(0, 0, 0, 0)')
+    await probe('rgba(0, 0, 0, 0.01)')
     const light = await fill()
     await page.evaluate(() => {
       document.body.setAttribute('data-ds-dark-theme', '')
@@ -542,7 +551,40 @@ test('gallery with Chromium', async (t) => {
     await click('.toggle')
     await active('deepseek')
     await tinted(light)
-    await probe('rgba(0, 0, 0, 0)')
+    await probe('rgba(0, 0, 0, 0.01)')
+  })
+  await t.test('composer caret stays visible and follows the editable text colour', async () => {
+    await page.evaluate(() => {
+      const card = document.createElement('div')
+      card.id = 'composer-caret-card'
+      card.dataset.composerCard = ''
+      card.style.color = 'rgb(235, 242, 250)'
+      const input = document.createElement('div')
+      input.id = 'composer-caret-probe'
+      input.dataset.composerInput = ''
+      input.setAttribute('contenteditable', 'true')
+      // DSH's author rule uses the fixed business-blue accent for the caret.
+      input.style.caretColor = 'rgb(122, 170, 255)'
+      const chip = document.createElement('div')
+      chip.id = 'composer-chip-probe'
+      chip.dataset.composerInput = ''
+      chip.setAttribute('data-composer-chip-selected', '')
+      chip.setAttribute('contenteditable', 'true')
+      chip.style.caretColor = 'transparent'
+      card.append(input, chip)
+      document.body.append(card)
+    })
+    const caret = (id) =>
+      page.locator('#' + id).evaluate((node) => getComputedStyle(node).caretColor)
+    assert.equal(await caret('composer-caret-probe'), 'rgb(235, 242, 250)')
+    // A themed text colour must carry over to the caret, not leave the hard-coded blue behind.
+    await page
+      .locator('#composer-caret-card')
+      .evaluate((card) => (card.style.color = 'rgb(20, 42, 64)'))
+    assert.equal(await caret('composer-caret-probe'), 'rgb(20, 42, 64)')
+    // A selected command chip intentionally hides the caret; keep that host behaviour.
+    assert.equal(await caret('composer-chip-probe'), 'rgba(0, 0, 0, 0)')
+    await page.evaluate(() => document.querySelector('#composer-caret-card')?.remove())
   })
   await t.test('full-window wallpaper adapts the junction, composer mask, and caption strip', async () => {
     await page.evaluate(() => {
@@ -657,6 +699,61 @@ test('gallery with Chromium', async (t) => {
     await control('#blur').fill('6')
     await control('#visibility').fill('46')
     await control('select').selectOption('15')
+  })
+  await t.test('a stalled fade never blocks later wallpaper switches', async () => {
+    await control('[data-tab=all]').click()
+    await page.evaluate(() => {
+      window.__galleryAnimate = Element.prototype.animate
+      Element.prototype.animate = function () {
+        return { finished: new Promise(() => {}), cancel() {} }
+      }
+    })
+    await click('[data-id=deepseek] .choose')
+    await active('deepseek')
+    await click('[data-id=anime-girl] .choose')
+    await active('anime-girl')
+    await page.evaluate(() => {
+      Element.prototype.animate = window.__galleryAnimate
+      delete window.__galleryAnimate
+    })
+    await click('[data-id=deepseek] .choose')
+    await active('deepseek')
+    await oneLayer()
+  })
+  await t.test('a kept-alive hidden conversation never pins the wallpaper', async () => {
+    await click('#chatOnly')
+    await page.evaluate(() => {
+      const old = document.querySelector('[data-phase]')
+      if (!(old instanceof HTMLElement)) throw new Error('missing phase root')
+      const fresh = document.createElement('main')
+      fresh.dataset.phase = 'active'
+      fresh.dataset.slot = 'main'
+      fresh.innerHTML = '<div data-composer-card>test</div>'
+      old.after(fresh)
+      old.style.display = 'none'
+    })
+    await click('[data-id=anime-girl] .choose')
+    await active('anime-girl')
+    await oneLayer()
+    const pinned = await page.evaluate(() => {
+      const wall = document.querySelector('.whale-gallery-wall[data-current]')
+      const old = document.querySelector('main[data-phase][style]')
+      const fresh = document.querySelector('main[data-phase]:not([style])')
+      return {
+        connected: !!wall && wall.isConnected,
+        inHiddenOld: !!wall && !!old && old.contains(wall),
+        inFresh: !!wall && !!fresh && fresh.contains(wall),
+      }
+    })
+    assert.deepEqual(pinned, { connected: true, inHiddenOld: false, inFresh: true })
+    await page.evaluate(() => {
+      const old = document.querySelector('[data-phase][style]')
+      document.querySelector('main[data-phase]:not([style])')?.remove()
+      if (old instanceof HTMLElement) old.style.display = ''
+    })
+    await click('[data-id=deepseek] .choose')
+    await active('deepseek')
+    await oneLayer()
   })
   await t.test('image and invalid file in one batch, restore after reload', async () => {
     await control('#files').setInputFiles([
@@ -1274,36 +1371,6 @@ test('gallery with Chromium', async (t) => {
     await click('#remove')
     await active('deepseek')
   })
-  await t.test('local project folder and duplicate detection', async () => {
-    const dir = await mkdtemp(resolve(tmpdir(), 'gallery-project-'))
-    try {
-      await writeFile(
-        resolve(dir, 'project.json'),
-        JSON.stringify({ title: '本地工程', file: 'sea.webp', preview: 'preview.webp', type: 'image' }),
-      )
-      await writeFile(resolve(dir, 'sea.webp'), await readFile('test/photo.webp'))
-      await writeFile(resolve(dir, 'preview.webp'), await readFile('test/cover.webp'))
-      await clickTool('collect')
-      await control('#directory').setInputFiles(dir)
-      await control('.results input').waitFor()
-      assert.equal(await control('.results input').count(), 1)
-      await click('#checkAll')
-      await click('#addChecked')
-      await control('[data-tab=collected][aria-pressed=true]').waitFor()
-      await control('.choose[aria-pressed=true]').first().waitFor()
-      await oneLayer()
-      assert.equal(await control('.name').textContent(), '本地工程')
-      await clickTool('collect')
-      await control('#directory').setInputFiles(dir)
-      await control('.results input:disabled').waitFor()
-      await click('#back')
-      await click('.delete')
-      await click('#remove')
-      await active('deepseek')
-    } finally {
-      await rm(dir, { recursive: true, force: true })
-    }
-  })
   await t.test(
     'Steam sync dialog, linked video, matching preset, filter, deduplication and cleanup',
     async () => {
@@ -1400,80 +1467,6 @@ test('gallery with Chromium', async (t) => {
       await page.unroute('**/wallpaper-engine/glass-presets**')
       for (const part of ['inventory', 'media/*', 'preview/*'])
         await page.unroute('**/whale-gallery/' + part)
-    },
-  )
-  await t.test(
-    'engine inventory fixture, copy image, scene cover, embedded MP4, reject foreign links',
-    async () => {
-      await page.route('**/wallpaper-engine/**', async (r) => {
-        const u = new URL(r.request().url())
-        if (u.pathname.endsWith('glass-presets'))
-          return r.fulfill({ json: { presets: [{ id: 'ocean', name: '深海' }] } })
-        if (u.pathname.endsWith('/ocean'))
-          return r.fulfill({
-            json: { values: { glassAlpha: 44, blur: 19, glassColor: { light: '#aadfff' } } },
-          })
-        if (u.pathname.endsWith('/inventory'))
-          return r.fulfill({
-            json: {
-              wallpapers: [
-                {
-                  type: 'image',
-                  id: 'a',
-                  title: '海岸',
-                  media: '/wallpaper-engine/media/abc?v=12',
-                  mediaExt: 'webp',
-                },
-                { type: 'scene', id: 'b', title: '林海', preview: '/wallpaper-engine/preview/def' },
-                { type: 'scene', id: 'c', title: '动景', sceneVideo: '/wallpaper-engine/scene-video/ghi' },
-                { type: 'web', id: 'd', title: '外部', preview: 'https://example.invalid/no.jpg' },
-              ],
-            },
-          })
-        if (u.pathname.includes('scene-video'))
-          return r.fulfill({ contentType: 'video/mp4', body: await readFile('test/clip.mp4') })
-        return r.fulfill({
-          contentType: 'image/webp',
-          body: await readFile(`test/${u.pathname.includes('preview') ? 'cover' : 'photo'}.webp`),
-        })
-      })
-      await clickTool('collect')
-      await click('#engine')
-      await control('.results input').first().waitFor()
-      assert.equal(await control('.results input').count(), 3)
-      await control('#preset').selectOption('we-ocean')
-      await click('#checkAll')
-      await click('#addChecked')
-      await control('[data-tab=collected][aria-pressed=true]').waitFor()
-      await control('.choose[aria-pressed=true]').first().waitFor()
-      assert.match(
-        await page
-          .locator('[data-composer-card]')
-          .first()
-          .evaluate((n) => getComputedStyle(n).backdropFilter),
-        /19px/,
-      )
-      await oneLayer()
-      assert.equal(await control('article').count(), 3)
-      await page.unroute('**/wallpaper-engine/**')
-      await click('#next')
-      await oneLayer()
-      await click('#next')
-      await page.locator('.whale-gallery-wall video').waitFor()
-      for (let i = 0; i < 3; i++) {
-        await control('.delete').first().click()
-        await click('#remove')
-        await page.waitForFunction(
-          (length) =>
-            document.querySelector('#whale-gallery').shadowRoot.querySelectorAll('article').length ===
-            length,
-          2 - i,
-        )
-      }
-      await active('deepseek')
-      await click('[data-tab=all]')
-      await click('#close')
-      await control('.panel').waitFor({ state: 'hidden' })
     },
   )
   if (!process.env.DSH_GALLERY_URL)
