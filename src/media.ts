@@ -125,8 +125,22 @@ export class Backdrop {
   private caption: string | undefined
   private captionBefore = ''
   private captionPriority = ''
-  private readonly watcher = new MutationObserver(() => {
-    this.attach()
+  private readonly watcher = new MutationObserver((records) => {
+    let force = false
+    for (const record of records) {
+      if (record.type === 'attributes') {
+        force = true
+        break
+      }
+      for (const node of record.addedNodes) {
+        if (node instanceof Element && (node.matches('[data-phase]') || node.querySelector('[data-phase]'))) {
+          force = true
+          break
+        }
+      }
+      if (force) break
+    }
+    this.attach(force)
   })
   private readonly themeWatcher = new MutationObserver(() => {
     this.refreshCaptionTint()
@@ -134,11 +148,26 @@ export class Backdrop {
   constructor(signal: AbortSignal) {
     this.element.className = 'whale-gallery-wall'
     this.element.setAttribute('aria-hidden', 'true')
-    this.watcher.observe(document.body, { childList: true, subtree: true })
+    this.watcher.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-phase'],
+    })
     this.themeWatcher.observe(document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme'] })
     document.addEventListener(
       'visibilitychange',
       () => {
+        if (!document.hidden) {
+          // A fade that started while the host window was hidden may still be paused. Finish it
+          // so the latest wallpaper and the removal of the previous layer do not wait for a
+          // repaint that only a new conversation would trigger.
+          try {
+            this.transition?.finish()
+          } catch {
+            /* The animation may already have been cancelled by a newer switch. */
+          }
+        }
         this.syncPlayback()
       },
       { signal },
@@ -155,14 +184,30 @@ export class Backdrop {
     this.attach()
   }
   private attach(force = false): void {
-    if (!force && this.element.isConnected && this.phase?.isConnected) return
-    this.phase = document.querySelector('[data-phase="hero"],[data-phase="active"],[data-phase="settling"]')
     const frame = this.isFull ? document.querySelector('[data-shell-overlay]')?.parentElement : null
-    const anchor = this.phase && (frame?.contains(this.phase) ? frame : this.phase)
+    const phase = this.phaseElement()
+    const anchor = phase && (frame?.contains(phase) ? frame : phase)
+    if (!force && phase === this.phase && anchor === this.element.parentElement) return
+    this.phase = phase
     this.element.toggleAttribute('data-full', !!frame && anchor === frame)
     if (anchor && anchor !== this.element.parentElement) anchor.prepend(this.element)
     if (!anchor) this.element.remove()
     this.syncPlayback()
+  }
+  /**
+   * The conversation root currently on screen. The host keeps a resident conversation skeleton
+   * and can leave an older, hidden phase node connected while a new conversation mounts; always
+   * prefer the rendered one so a wallpaper switch never paints into an invisible root.
+   */
+  private phaseElement(): Element | null {
+    const candidates = Array.from(
+      document.querySelectorAll('[data-phase="hero"],[data-phase="active"],[data-phase="settling"]'),
+    ).filter((element) => !(element instanceof HTMLElement && element.isContentEditable))
+    const rendered = candidates.find(
+      (element) =>
+        element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden',
+    )
+    return rendered ?? candidates[0] ?? null
   }
   private syncPlayback(): void {
     const video = this.current
@@ -229,11 +274,19 @@ export class Backdrop {
     const url = blob ? URL.createObjectURL(blob) : src
     if (!url) throw new Error('无法读取壁纸')
     const next = await prepare(url, entry.isVideo, signal)
-    // Finish an existing fade before compositing the next layer. Only the newest request can commit.
-    if (this.transition && !signal.aborted) await this.transition.finished.catch(() => undefined)
     if (signal.aborted) {
       free(next)
       return false
+    }
+    // A new conversation may have mounted while the image was decoding. Re-anchor to the visible
+    // phase before painting. Do not await the previous fade's `finished`: in a hidden/throttled
+    // host window that promise can stay pending, which would block every later wallpaper switch.
+    this.attach(true)
+    this.transition?.cancel()
+    this.transition = undefined
+    if (this.previous) {
+      free(this.previous)
+      this.previous = undefined
     }
     const f = readFrame(entry.id)
     this.element.style.backgroundColor = f.base
@@ -244,8 +297,13 @@ export class Backdrop {
     this.element.dataset.current = entry.id
     this.syncPlayback()
     this.refreshCaptionTint()
+    if (document.hidden || reduced.matches) {
+      if (this.previous) free(this.previous)
+      this.previous = undefined
+      return true
+    }
     const animation = next.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: reduced.matches ? 0 : 380,
+      duration: 380,
       easing: 'ease-in-out',
     })
     this.transition = animation

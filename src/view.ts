@@ -75,7 +75,6 @@ export const template = `<dialog class="wg-shell" aria-label="鲸屿壁纸">
      <summary class="round" title="添加壁纸" aria-label="添加壁纸">${icon('plus')}</summary>
      <div class="menu-panel">
       <button class="menu-item" id="import">${icon('plus')}<span><b>导入本地文件</b><small>选择图片、GIF、MP4 或 WebM，也可以直接拖入</small></span></button>
-      <button class="menu-item" id="collect">${icon('box')}<span><b>收录文件夹或壁纸引擎</b><small>从本地目录或已启用的壁纸引擎批量挑选</small></span></button>
       <button class="menu-item" id="sync">${icon('shuffle')}<span><b>Wallpaper Engine 同步</b><small>读取本机 Steam 中已安装的壁纸项目</small></span></button>
      </div>
     </details>

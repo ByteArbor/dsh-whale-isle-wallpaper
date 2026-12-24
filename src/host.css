@@ -82,6 +82,19 @@ body[data-ds-dark-theme] [data-phase='active'] > .whale-gallery-wall {
   }
 }
 /*
+ * DSH paints the composer caret with the fixed blue accent token. Over a translucent or
+ * custom-coloured composer that blue can fade into the background, so follow the editable
+ * text's own colour instead. Keep DSH's deliberate transparent caret while a command chip is
+ * selected.
+ */
+body:has(.whale-gallery-wall[data-current])
+  :where(
+    [data-composer-card] :is(input, textarea, [contenteditable='true']),
+    [data-composer-input]
+  ):not([data-composer-chip-selected]) {
+  caret-color: currentColor !important;
+}
+/*
  * One continuous image behind the grid and the left column. The Windows caption strip and the
  * native caption buttons both paint --dsw-specific-sidebar-fill, which Backdrop tints while the
  * full-window wallpaper is active.
@@ -93,6 +106,12 @@ body[data-ds-dark-theme] [data-phase='active'] > .whale-gallery-wall {
  * full-window wallpaper is active so the native overlay stays transparent and the tinted strip
  * underneath shows through unchanged. The probe's text colour (the caption symbol colour) is
  * deliberately left alone.
+ *
+ * Do not use "transparent" / rgba(0, 0, 0, 0) here: Windows treats a zero overlay colour as
+ * unset and falls back to the opaque window frame, which shows up as a dark block behind the
+ * caption buttons. DSH also passes the probe colour through a 1x1 canvas before forwarding it, so
+ * a zero-alpha rgba(1, 0, 0, 0) loses its RGB components as well. A 1% black overlay is
+ * visually indistinguishable from transparent but keeps a non-zero alpha through that round-trip.
  */
 /*
  * The wallpaper layer needs to override the host's own opaque fills, so these rules carry
@@ -104,7 +123,7 @@ body[data-ds-dark-theme] [data-phase='active'] > .whale-gallery-wall {
 :where(
   body:has(.whale-gallery-wall[data-current][data-full]) > span[style*='--dsw-specific-sidebar-fill']
 ) {
-  background-color: transparent !important;
+  background-color: rgba(0, 0, 0, 0.01) !important;
 }
 /* One continuous image behind the grid and the left column. */
 :has(> .whale-gallery-wall[data-full][data-current]) {

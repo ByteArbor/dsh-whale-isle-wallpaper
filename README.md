@@ -97,8 +97,8 @@ dsh-whale-isle-wallpaper
 - **动态壁纸**：10 张动态预设按需安装；卡片与详情显示下载进度，可取消、重试、卸载。安装后完全本地播放、断网可用；下载文件按 `lib/preset-meta.json` 做 SHA-256 校验。
 - **显示设置**：显示壁纸开关；仅聊天区 / 铺满窗口；可见度 10–100%；模糊 0–20 px；轮播间隔可选关闭、1、5、15、30、60 分钟。
 - **构图**：对当前壁纸单独设置画面适配（等比铺满 / 完整显示 / 拉伸）、缩放、横向 / 纵向位置与留白底色；滚轮缩放、拖动调整位置。
-- **导入与收录**：支持 PNG、JPG、GIF、WebP、AVIF、MP4、WebM（单个文件不超过 200 MB），可多选或直接拖入；也可以从本地文件夹或 Wallpaper Engine 批量收录并自动去重。
-- **Wallpaper Engine**：读取本机 Steam 库中已安装的壁纸项目，优先使用项目内嵌 MP4；没有可用视频时显示封面，不复制原项目文件，也不运行 Wallpaper Engine。
+- **导入与同步**：支持 PNG、JPG、GIF、WebP、AVIF、MP4、WebM（单个文件不超过 200 MB），可多选或直接拖入；也可以从 Wallpaper Engine 批量同步并自动去重。
+- **Wallpaper Engine**：在「添加壁纸 → Wallpaper Engine 同步」中读取本机 Steam 库已安装的壁纸项目，优先使用项目内嵌 MP4；没有可用视频时显示封面，不复制原项目文件，也不运行 Wallpaper Engine。
 
 </details>
 
