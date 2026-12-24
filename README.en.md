@@ -138,8 +138,8 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 <summary><strong>Local-first & Privacy</strong></summary>
 
 - Wallpapers, imported copies, thumbnails, project files, and style settings are stored on this computer and are never uploaded to the cloud.
-- Network access is used only for on-demand preset downloads. Downloads respect Windows system proxy settings and `HTTPS_PROXY` / `HTTP_PROXY`, or a dedicated proxy via `DSH_WHALE_MEDIA_PROXY`.
-- When GitHub is unreachable, built-in public mirrors (`gh-proxy.com`, `ghproxy.net`) are tried automatically. Set `DSH_WHALE_MEDIA_MIRRORS` to a comma-separated list to replace them, or `off` to use direct connections only. `DSH_WHALE_MEDIA_BASE` points to your own mirror directory. Fully restart DSH after changing environment variables.
+- Network access is used only for on-demand preset downloads. Downloads prefer the **npmmirror domestic source** (versioned media-package tarballs on `registry.npmmirror.com`), then fall back to GitHub directly and public accelerators (`gh-proxy.com`, `ghfast.top`). Downloads respect Windows system proxy settings and `HTTPS_PROXY` / `HTTP_PROXY`, or a dedicated proxy via `DSH_WHALE_MEDIA_PROXY`.
+- `DSH_WHALE_MEDIA_NPM_BASE` overrides the npmmirror base URL, or set it to `off` to disable the domestic source. `DSH_WHALE_MEDIA_MIRRORS` replaces the public accelerator list (or `off` for direct connections only), and `DSH_WHALE_MEDIA_BASE` points to your own mirror directory. Fully restart DSH after changing environment variables.
 - Clearing the DSH WebView's site data may also remove imported wallpaper copies and local projects; keep your original files.
 
 </details>

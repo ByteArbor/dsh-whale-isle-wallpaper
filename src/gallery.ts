@@ -193,7 +193,9 @@ export class Gallery {
   }
   private presetError(code: string | undefined): string {
     if (code === 'checksum-failed' || code === 'verify-failed') return '文件校验失败，请重试'
-    if (code === 'download-failed' || code === 'server-range') return '下载失败，请检查网络或代理后重试'
+    if (code === 'archive-unpack-failed') return '安装包解压失败，请重试'
+    if (code === 'download-failed' || code === 'server-range' || code === 'npm-download-failed')
+      return '下载失败，请检查网络或代理后重试'
     return '安装失败，请重试'
   }
   private async fetchPresets(): Promise<void> {

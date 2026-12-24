@@ -3,6 +3,12 @@
 `README.md` 始终介绍当前版本的产品与使用方法；每个版本的更新记录在本文件。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.1.7] - 2026-12-24
+
+### Fixed
+
+- 修复壁纸下载的稳定性。
+
 ## [2.1.6] - 2026-12-24
 
 ### Added

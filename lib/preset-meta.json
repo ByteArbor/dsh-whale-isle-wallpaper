@@ -1,58 +1,114 @@
 {
   "anime-basket": {
     "bytes": 32700468,
-    "sha256": "6d2a03a4293d2c23c19a2858fddf36e1db0bed4200ebafeddc2728bb53c0234a"
+    "sha256": "6d2a03a4293d2c23c19a2858fddf36e1db0bed4200ebafeddc2728bb53c0234a",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.13"
+    }
   },
   "anime-girl-2": {
     "bytes": 13962723,
-    "sha256": "a93f4c5aa1a381683fc9822f1a601d6a81dac88c794389d460201e5399687003"
+    "sha256": "a93f4c5aa1a381683fc9822f1a601d6a81dac88c794389d460201e5399687003",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.6"
+    }
   },
   "anime-girl": {
     "bytes": 11258838,
-    "sha256": "e4f4f76b9a4cdadab38dc5e96ca66c803a5e16802512abe5156c82bfe78303a5"
+    "sha256": "e4f4f76b9a4cdadab38dc5e96ca66c803a5e16802512abe5156c82bfe78303a5",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.0"
+    }
   },
   "anime-street": {
     "bytes": 34730800,
-    "sha256": "52dc6ceeca6259756db09086be34414615456cd811df62e361dd2b1f6804cb92"
+    "sha256": "52dc6ceeca6259756db09086be34414615456cd811df62e361dd2b1f6804cb92",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.11"
+    }
   },
   "anime": {
     "bytes": 43576159,
-    "sha256": "e28e3999d8ba13b78abda48db5550997ee4cec1fe73a624afb9fed4256665e38"
+    "sha256": "e28e3999d8ba13b78abda48db5550997ee4cec1fe73a624afb9fed4256665e38",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.4"
+    }
   },
   "cartoon-3d": {
     "bytes": 29444476,
-    "sha256": "f3749c1bdd6f378a2abab5c538c40de74e6fd0e0874500f8176672f750bf5f93"
+    "sha256": "f3749c1bdd6f378a2abab5c538c40de74e6fd0e0874500f8176672f750bf5f93",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.3"
+    }
   },
   "deepseek-chibi": {
     "bytes": 57688357,
-    "sha256": "a64e8db2606dc86564cf5b216290e3a06bb1577ba157fc24422328518a5a2f9f"
+    "sha256": "a64e8db2606dc86564cf5b216290e3a06bb1577ba157fc24422328518a5a2f9f",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.10"
+    }
   },
   "deepseek-q": {
     "bytes": 97921730,
-    "sha256": "92069567ff67a189e66c45553cbc86586e99410ed1201ecc47ee86f512b83b80"
+    "sha256": "92069567ff67a189e66c45553cbc86586e99410ed1201ecc47ee86f512b83b80",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.2"
+    }
   },
   "fat-fish": {
     "bytes": 5028327,
-    "sha256": "c5826ea2bd6a3bd89e96eb5a6db650db3f479cbc51d6a864fa36f196da8ec02f"
+    "sha256": "c5826ea2bd6a3bd89e96eb5a6db650db3f479cbc51d6a864fa36f196da8ec02f",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.1"
+    }
   },
   "genshin-blade": {
     "bytes": 29649936,
-    "sha256": "88b81666807575002b33d655c2c4ec6eee0341c8f611fa08bd01233a355735c3"
+    "sha256": "88b81666807575002b33d655c2c4ec6eee0341c8f611fa08bd01233a355735c3",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.7"
+    }
   },
   "genshin-purple": {
     "bytes": 55393581,
-    "sha256": "9e7ee486f150562a5fe8b4d6507ad0b67529e37e391390b5e2c78fb2b566b6c8"
+    "sha256": "9e7ee486f150562a5fe8b4d6507ad0b67529e37e391390b5e2c78fb2b566b6c8",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.8"
+    }
   },
   "kitten": {
     "bytes": 28915115,
-    "sha256": "412220508875515c5daf9cd61cfcb8d42793e8ba076d3193f303c2a724804c3f"
+    "sha256": "412220508875515c5daf9cd61cfcb8d42793e8ba076d3193f303c2a724804c3f",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.5"
+    }
   },
   "light-anime": {
     "bytes": 20375525,
-    "sha256": "fd809617a18643cd7a21fa358548ff55dc56600174e45b19e1158650d218be07"
+    "sha256": "fd809617a18643cd7a21fa358548ff55dc56600174e45b19e1158650d218be07",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.12"
+    }
   },
   "vocaloid": {
     "bytes": 14883761,
-    "sha256": "b459441e55ed0530f05d6b78c3a4a207f865dcd440992ef0fa62c704139c3679"
+    "sha256": "b459441e55ed0530f05d6b78c3a4a207f865dcd440992ef0fa62c704139c3679",
+    "npm": {
+      "package": "dsh-whale-isle-wallpaper-media",
+      "version": "1.0.9"
+    }
   }
 }
