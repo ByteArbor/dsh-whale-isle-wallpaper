@@ -145,13 +145,13 @@ export const template = `<dialog class="wg-shell" aria-label="鲸屿壁纸">
      </div>
      <div class="meta-tags"></div>
      <div class="primary-actions">
-      <button id="downloadWall">${icon('download')}<span>下载壁纸</span></button>
+      <button id="presetInstall" type="button">${icon('download')}<span>安装壁纸</span></button>
+      <button id="downloadWall">${icon('download')}<span>下载到本地</span></button>
       <button id="favCurrent" aria-pressed="false">${icon('heart')}<span>收藏</span></button>
       <button id="applyWall">${icon('monitor')}<span>应用</span></button>
      </div>
      <div class="preset-bar" hidden>
       <span class="preset-summary"></span><span class="spacer"></span>
-      <button class="preset-action" id="presetInstall" type="button"></button>
       <button class="preset-action" id="presetRemove" type="button">卸载</button>
      </div>
      <div class="section-heading"><h3>壁纸信息</h3></div>
@@ -183,8 +183,7 @@ export function makeCard(item: Wallpaper, isSaved: boolean): HTMLElement {
  <span class="name"></span><small class="dimensions"></small>
  <button class="inspect round" aria-label="预览壁纸" title="预览壁纸">${icon('eye')}</button>
  <button class="favorite round">${icon('heart')}</button>
-  ${item.presetId ? '<button class="install" type="button" hidden></button>' : ''}
- ${item.source ? '' : '<button class="delete round">' + icon('remove') + '</button>'}`
+  ${item.source ? '' : '<button class="delete round">' + icon('remove') + '</button>'}`
   find(card, 'img', HTMLImageElement).src = item.thumbnail
   find(card, '.name').textContent = item.name
   find(card, '.dimensions').textContent = String(item.width) + ' × ' + String(item.height)

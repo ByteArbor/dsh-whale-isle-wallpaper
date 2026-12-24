@@ -594,7 +594,7 @@
   font-weight: 550;
   gap: .48em;
 }
-#downloadWall {
+#presetInstall {
   background: radial-gradient(ellipse at 98% 106%,#ef91ff,transparent 40%),linear-gradient(115deg,#a474ff,#724aea 55%,#9d55fb);
   box-shadow: 0 5px 13px #9f44e83d,inset 0 0 12px #bb9bff61;
 }
@@ -603,6 +603,7 @@
   background: radial-gradient(ellipse at 50% 105%,#c186f9,transparent 29%),linear-gradient(110deg,#589bfc,#6856f2 24%,#9147e2 49%,#6b60f9 72%,#5eb4ff);
   box-shadow: 0 4px 17px #7043ed55, inset 0 0 14px #a3c6ff47;
 }
+.primary-actions:has(#presetInstall:not([hidden])) #applyWall { grid-column: auto }
 .inspector-view .preset-bar { grid-row: 4; margin-top: 8px }
 .inspector-view .section-heading:first-of-type { grid-row: 5 }
 .inspector-view .primary-actions ~ .section-heading { grid-row: 5; padding-top: calc(22 * var(--v)) }
