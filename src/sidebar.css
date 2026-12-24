@@ -71,11 +71,12 @@
   flex: none;
   width: 34px;
   height: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.86);
+  border: 0;
   border-radius: 9px;
   object-fit: cover;
-  background: #fff;
-  box-shadow: 0 3px 12px rgba(84, 168, 224, 0.18);
+  background: transparent;
+  box-shadow: none;
+  filter: brightness(2.1) saturate(1.05);
 }
 .wg-shell .identity-text {
   display: flex;
@@ -702,8 +703,8 @@
   margin-bottom: 10px;
 }
 .wg-shell .lab .logo.brand {
-  width: 52px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 9px;
 }
 .wg-shell .lab h1 {
@@ -818,10 +819,10 @@
 .wg-shell .topbar .logo.brand {
   width: 22px;
   height: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.86);
+  border: 0;
   border-radius: 5px;
   object-fit: cover;
-  background: #fff;
+  background: transparent;
   box-shadow: none;
 }
 .wg-shell .topbar .identity {

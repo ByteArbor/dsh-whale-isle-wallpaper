@@ -1,14 +1,18 @@
 import type { PresetState, Wallpaper } from './library'
 import {
   builtins,
+  categories,
   loadPreferences,
   savePreferences,
   openLibrary,
   readLibrary,
+  readFile,
+  linkedURL,
   updateLibrary,
 } from './library'
 import { Backdrop, inspect } from './media'
-import { find, makeCard, template, icon } from './view'
+import { find, makeCard, template, icon, paintHero, paintTiles } from './view'
+import { collections, defaultPreview, highlights, labelsFor, matches, relatedTo, scenes } from './discover'
 import css from './gallery.css'
 
 import { Preview, framing, deleteFrame } from './frame'
@@ -17,11 +21,15 @@ import { collect } from './collection'
 import { Appearance, customize } from './theme'
 import type { NoticeTone, Workspace } from './controls'
 import { setStars } from './controls'
+import { Localizer } from './i18n'
+import type { Language } from './i18n'
 import styles from './lab.css'
 import themeStyles from './theme.css'
 import sidebarStyles from './sidebar.css'
 import studioStyles from './studio.css'
 import stars from './stars.css'
+import vistaStyles from './vista.css'
+const categoryKeys: ReadonlySet<string> = new Set(categories.map(({ key }) => key))
 export class Gallery {
   private readonly lifetime = new AbortController()
   private readonly host = document.createElement('div')
@@ -32,14 +40,19 @@ export class Gallery {
   private readonly feature = new Preview()
   private readonly hover = new Preview()
   private readonly appearance = new Appearance(this.wall.element, this.lifetime.signal)
+  private readonly localizer: Localizer
   private workspace: AbortController | undefined
   private readonly prefs = loadPreferences()
   private db: IDBDatabase | undefined
   private items = [...builtins]
-  private tab = 'all'
+  private tab = 'discover'
+  private mineTab: 'downloaded' | 'synced' = 'downloaded'
+  private heroIndex = 0
+  private preview: Wallpaper | undefined
   private pending = ''
   private revision = 0
   private timer = 0
+  private heroTimer = 0
   private toast = 0
   private target: Wallpaper | undefined
   private isBusy = false
@@ -56,10 +69,12 @@ export class Gallery {
     this.onClose = onClose
     this.host.id = 'whale-gallery'
     this.root.innerHTML =
-      '<style>' + styles + css + themeStyles + sidebarStyles + studioStyles + stars + '</style>' + template
+      '<style>' + styles + css + themeStyles + sidebarStyles + studioStyles + stars + vistaStyles + '</style>' + template
     this.dialog = find(this.root, 'dialog', HTMLDialogElement)
     this.dialog.classList.add('embedded')
     this.confirm = find(this.root, '#confirm', HTMLDialogElement)
+    this.localizer = new Localizer(this.root, this.prefs.language)
+    this.syncLanguageUi()
     this.host.hidden = true
     this.host.style.display = 'none'
     document.body.append(this.host)
@@ -68,6 +83,25 @@ export class Gallery {
     this.bindImport()
     this.render()
     void this.initialize()
+  }
+  private syncLanguageUi(): void {
+    const language = this.prefs.language
+    this.dialog.lang = language === 'en' ? 'en' : 'zh-CN'
+    this.dialog.dataset.lang = language
+    this.localizer.setLanguage(language)
+    const toggle = find(this.root, '#appearance')
+    const label = language === 'en' ? 'Switch to Chinese' : '切换至国际版（全英文界面）'
+    toggle.title = label
+    toggle.setAttribute('aria-label', label)
+  }
+  private setLanguage(language: Language): void {
+    if (this.prefs.language === language) return
+    this.prefs.language = language
+    this.syncLanguageUi()
+    this.persist()
+    this.render()
+    this.notify(language === 'en' ? 'Switched to English' : '已切换为中文界面')
+    window.dispatchEvent(new CustomEvent('whale-gallery-language', { detail: language }))
   }
   private isVisible(): boolean {
     const view = this.host.ownerDocument.defaultView
@@ -107,6 +141,7 @@ export class Gallery {
       if (!this.attached || this.disposed) return
       this.live()
       this.schedule()
+      this.syncHeroTimer()
     })
     if (this.warning) this.notify(this.warning, 'info')
     void this.fetchPresets()
@@ -136,6 +171,7 @@ export class Gallery {
     this.root.querySelector<HTMLVideoElement>('video.wg-window-bg')?.pause()
     document.body.append(this.host)
     this.schedule()
+    this.syncHeroTimer()
   }
   private async initialize(): Promise<void> {
     try {
@@ -165,16 +201,22 @@ export class Gallery {
     }
   }
   private current(): Wallpaper {
-    const item = this.items.find((entry) => entry.id === this.prefs.current) ?? builtins[0]
+    const item = this.items.find((entry) => entry.id === this.prefs.current)
+      ?? scenes.find((entry) => entry.id === this.prefs.current)
+      ?? builtins[0]
     if (!item) throw new Error('Empty gallery')
     return item
+  }
+  private inspected(): Wallpaper {
+    const isHome = this.tab === 'discover' && !this.search().value.trim()
+    return this.preview ?? (isHome ? defaultPreview : this.current())
   }
   private presetOf(item: Wallpaper): PresetState | undefined {
     return item.presetId ? this.presets.get(item.presetId) : undefined
   }
   private ready(item: Wallpaper): boolean {
     const preset = this.presetOf(item)
-    return !preset || preset.installed || !preset.isVideo
+    return !preset || preset.installed
   }
   private sizeLabel(bytes: number): string {
     if (!bytes) return ''
@@ -350,7 +392,7 @@ export class Gallery {
   }
   private refreshPresetBar(): void {
     const bar = find(this.root, '.preset-bar')
-    const item = this.current()
+    const item = this.inspected()
     const preset = this.presetOf(item)
     if (!preset) {
       bar.hidden = true
@@ -386,7 +428,7 @@ export class Gallery {
       summary.textContent = '已安装到本机 · ' + this.sizeLabel(preset.bytes)
       install.hidden = true
     } else {
-      summary.textContent = '内置动态壁纸 · ' + this.sizeLabel(preset.bytes)
+      summary.textContent = (preset.isVideo ? '在线动态壁纸 · ' : '在线壁纸 · ') + this.sizeLabel(preset.bytes)
       install.disabled = false
       install.textContent = '安装'
     }
@@ -402,16 +444,92 @@ export class Gallery {
     this.refreshPresetBar()
   }
   private readonly search = (): HTMLInputElement => find(this.root, '#searchWall', HTMLInputElement)
+  private downloaded(item: Wallpaper): boolean {
+    if (item.collectionKey) return false
+    if (this.prefs.downloads.includes(item.id)) return true
+    if (item.project) return true
+    if (item.presetId) {
+      const preset = this.presetOf(item)
+      return !!preset?.installed && !preset.bundled
+    }
+    return !item.source
+  }
   private visible(tab = this.tab): Wallpaper[] {
     const query = this.search().value.trim().toLowerCase()
-    return this.items.filter((item) => {
-      if (query && !item.name.toLowerCase().includes(query)) return false
-      if (tab === 'works') return !!item.project
-      if (tab === 'collected') return !!item.collectionKey
+    const language = this.prefs.language
+    const collection = collections.find((entry) => entry.key === tab)
+    if (tab === 'discover' && !query) return []
+    const all = [...this.items, ...scenes]
+    if (tab === 'related') return relatedTo(this.inspected(), all).filter((item) => matches(item, query, language))
+    if (tab === 'latest') {
+      return [...new Set([...this.items, ...scenes])]
+        .filter((item) => matches(item, query, language))
+        .sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0))
+    }
+    const list = all.filter((item) => {
+      if (query && !matches(item, query, language)) return false
+      if (collection) return matches(item, collection.label, language)
+      if (tab === 'discover') return true
+      if (tab === 'featured') return highlights.some((entry) => entry.id === item.id)
       if (tab === 'saved') return this.prefs.favorites.includes(item.id)
-      if (tab === 'local') return !item.source && !item.project && !item.collectionKey
-      return true
+      if (tab === 'downloaded') return this.downloaded(item)
+      if (tab === 'synced') return !!item.collectionKey
+      if (tab === 'hot') return !!item.category
+      return item.category === tab
     })
+    return tab === 'hot' ? list.sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0)) : list
+  }
+  private navigate(tab: string, clearSearch = false): void {
+    if (clearSearch) this.search().value = ''
+    this.tab = tab
+    if (tab === 'downloaded' || tab === 'synced') this.mineTab = tab
+    this.preview = undefined
+    this.setDetailsOpen(false)
+    this.render()
+    find(this.root, '.workspace').scrollTop = 0
+    find(this.root, '.library .scroll').scrollTop = 0
+    find(this.root, '.current-panel').scrollTop = 0
+    this.syncBackToTop()
+    this.syncHeroTimer()
+  }
+  private toggleFavorite(item: Wallpaper): void {
+    const list = this.prefs.favorites
+    const isSaved = list.includes(item.id)
+    this.prefs.favorites = isSaved ? list.filter((entry) => entry !== item.id) : [...list, item.id]
+    this.persist()
+    this.render()
+    this.notify(isSaved ? '已取消收藏「' + item.name + '」' : '已收藏「' + item.name + '」')
+  }
+  private async download(item: Wallpaper): Promise<void> {
+    if (!this.ready(item)) {
+      const preset = this.presetOf(item)
+      if (preset?.state === 'downloading') await this.cancelPreset(item)
+      else if (!preset?.state || preset.state === 'error') await this.installPreset(item)
+      return
+    }
+    try {
+      let url = item.source ?? linkedURL(item.linked)
+      let format = item.format
+      if (!url && this.db) {
+        const file = await readFile(this.db, item.id)
+        format ??= file.type.split('/')[1]
+        url = URL.createObjectURL(file)
+      }
+      if (!url) throw new Error('无法读取原文件')
+      const link = this.root.ownerDocument.createElement('a')
+      link.href = url
+      link.download = item.name + '.' + (format?.toLowerCase() || (item.isVideo ? 'mp4' : 'jpg'))
+      link.click()
+      if (url.startsWith('blob:')) window.setTimeout(() => { URL.revokeObjectURL(url) }, 60000)
+      if (item.source && !this.prefs.downloads.includes(item.id)) {
+        this.prefs.downloads.push(item.id)
+        this.persist()
+        this.render()
+      }
+      this.notify('已发起下载「' + item.name + '」')
+    } catch {
+      this.notify('文件读取失败，请重试', 'error')
+    }
   }
   private clearNotice(): void {
     clearTimeout(this.toast)
@@ -429,6 +547,7 @@ export class Gallery {
     text.className = 'notice-text'
     text.textContent = message
     status.replaceChildren(mark, text)
+    this.localizer.refresh()
     clearTimeout(this.toast)
     this.toast = window.setTimeout(
       () => {
@@ -443,7 +562,8 @@ export class Gallery {
   }
   private render(): void {
     const items = this.visible()
-    find(this.root, '#wallCount').textContent = String(this.items.length)
+    const mine = this.tab === 'downloaded' || this.tab === 'synced'
+    find(this.root, '.mine-bar').hidden = !mine
     for (const tab of this.root.querySelectorAll<HTMLElement>('[data-tab]')) {
       const key = tab.dataset.tab
       tab.setAttribute('aria-pressed', String(this.tab === key))
@@ -472,23 +592,81 @@ export class Gallery {
         ? '当前分类中没有匹配的壁纸，试试其他名称或分类。'
         : this.tab === 'saved'
           ? '点击壁纸右上角的心形，收藏喜欢的壁纸。'
-          : this.tab === 'works'
-            ? '点击「制作壁纸」，保存的作品会出现在这里。'
-            : this.tab === 'collected'
-              ? '点击「添加壁纸」，从本地文件导入或读取 Wallpaper Engine。'
-              : '拖入图片或视频，或点击右上角「添加壁纸」。'
+          : this.tab === 'downloaded'
+            ? '已下载的动态壁纸、导入的本地文件和保存的作品会出现在这里。'
+            : this.tab === 'synced'
+              ? '同步的 Wallpaper Engine 壁纸会出现在这里。'
+              : this.tab === 'hot' || categoryKeys.has(this.tab)
+                ? '这个分类暂时还没有壁纸。'
+                : '拖入图片或视频，或点击右上角「添加壁纸」。'
+    this.paintDiscover()
+    this.refresh()
+    this.localizer.refresh()
+  }
+  private paintDiscover(): void {
+    const discover = find(this.root, '.discover')
+    const catalog = find(this.root, '.catalog')
+    const isDiscover = this.tab === 'discover' && !this.search().value.trim()
+    discover.hidden = !isDiscover
+    find(this.root, '.discover-end').hidden = !isDiscover
+    catalog.hidden = isDiscover
+    const titles: Record<string, string> = {
+      hot: '热门壁纸', saved: '收藏', downloaded: '已下载', synced: '已同步壁纸',
+      featured: '精选壁纸', latest: '热门壁纸', related: '相关推荐', discover: '搜索结果',
+    }
+    const group = [...categories, ...collections].find((entry) => entry.key === this.tab)
+    find(catalog, '#resultTitle').textContent = group?.label ?? titles[this.tab] ?? '壁纸库'
+    const active = this.tab === 'synced' ? 'downloaded' : group ? 'hot' : this.tab
+    for (const nav of this.root.querySelectorAll<HTMLElement>('.vista-nav [data-route]'))
+      nav.setAttribute('aria-current', nav.dataset.route === active ? 'page' : 'false')
+    if (!isDiscover) return
+    for (const card of discover.querySelectorAll<HTMLElement>('.genres button')) {
+      find(card, 'small').textContent = String(this.visible(card.dataset.route).length) + '张'
+    }
+    paintHero(this.root, this.heroIndex)
+    paintTiles(find(discover, '.recent'), this.visible('latest'), this.prefs.favorites)
+  }
+  private syncBackToTop(): void {
+    const button = find(this.root, '#backToTop', HTMLButtonElement)
+    const library = find(this.root, '.library .scroll')
+    const workspace = find(this.root, '.workspace')
+    button.hidden = Math.max(library.scrollTop, workspace.scrollTop) < 80
+  }
+  private setDetailsOpen(open: boolean): void {
+    const panel = find(this.root, '.current-panel')
+    const active = this.root.activeElement
+    if (!open && active instanceof HTMLElement && panel.contains(active)) active.blur()
+    this.dialog.classList.toggle('details-open', open)
+    panel.inert = !open
+    panel.setAttribute('aria-hidden', String(!open))
+    if (open) find(this.root, '#closeDetails').focus({ preventScroll: true })
+  }
+  private previewWallpaper(item: Wallpaper): void {
+    this.preview = item
+    this.refresh()
+    this.setDetailsOpen(true)
+    this.syncHeroTimer()
+  }
+  private closeDetails(): void {
+    if (!this.dialog.classList.contains('details-open') && !this.preview) return
+    this.preview = undefined
+    this.setDetailsOpen(false)
     this.refresh()
   }
   private refresh(): void {
     const item = this.current()
+    const preview = this.inspected()
     const ready = this.ready(item)
     const enabled = this.prefs.isEnabled && ready
     const cover = find(this.root, '.cover')
-    if (cover.dataset.id !== item.id) {
+    if (cover.dataset.id !== preview.id) {
       const art = new Image()
       art.alt = ''
-      art.src = item.isVideo ? item.thumbnail : (item.source ?? item.thumbnail)
-      cover.dataset.id = item.id
+      art.src =
+        preview.isVideo || !this.ready(preview)
+          ? preview.thumbnail
+          : (preview.source ?? preview.thumbnail)
+      cover.dataset.id = preview.id
       cover.append(art)
       const reveal = (): void => {
         art.onanimationend = null
@@ -503,46 +681,51 @@ export class Gallery {
       art.onerror = reveal
       if (!this.isVisible() || matchMedia('(prefers-reduced-motion: reduce)').matches) reveal()
     }
-    find(this.root, '.current-meta h2').textContent = item.name
-    find(this.root, '.mode').textContent = this.pending
-      ? '正在载入…'
-      : !ready
-        ? '尚未安装'
-        : enabled
-          ? '正在使用'
-          : '已关闭壁纸'
+    find(this.root, '.current-meta h2').textContent = preview.name
     this.dialog.classList.toggle('off', !enabled)
-    const type =
-      (item.origin ? item.origin + (item.preset ? ' · ' + item.preset : '') : undefined) ??
-      (item.project ? '我的作品' : item.source ? '内置壁纸' : item.isVideo ? '本地视频' : '本地图片')
-    find(this.root, '.description').textContent = type
-    const resolution = item.width > 0 && item.height > 0
+    const format = preview.format ?? (preview.presetId ? (preview.isVideo ? 'MP4' : 'JPG') : preview.isVideo ? '视频' : '图片')
+    const bytes = preview.bytes ?? this.presetOf(preview)?.bytes ?? 0
+    find(this.root, '#fileType').textContent = format
+    find(this.root, '#fileSize').textContent = this.sizeLabel(bytes) || '—'
+    find(this.root, '#downloadWall span').textContent = this.ready(preview) ? '下载壁纸' : '安装壁纸'
+    const tags = labelsFor(preview).slice(0, 4)
+    const quality = preview.width >= 3840 ? '4K' : preview.width >= 1920 ? '高清' : format
+    const badges = [quality, preview.isVideo ? '动态' : '静态', ...tags.slice(-2)]
+    const chips = (labels: string[]): HTMLElement[] => labels.map((label) => {
+      const chip = this.root.ownerDocument.createElement('span')
+      chip.textContent = label
+      return chip
+    })
+    find(this.root, '.description').replaceChildren(...chips(tags))
+    find(this.root, '.meta-tags').replaceChildren(...chips(badges))
+    const resolution = preview.width > 0 && preview.height > 0
     find(this.root, '#stageRes').textContent = resolution
-      ? String(item.width) + ' × ' + String(item.height)
-      : ''
-    find(this.root, '#stageRes').hidden = !resolution
-    find(this.root, '#usingCount').textContent = enabled ? '1' : '0'
-    const currentFavorite = this.prefs.favorites.includes(item.id)
+      ? String(preview.width) + ' × ' + String(preview.height)
+      : '—'
+    const currentFavorite = this.prefs.favorites.includes(preview.id)
     const favoriteButton = find(this.root, '#favCurrent')
     favoriteButton.setAttribute('aria-pressed', String(currentFavorite))
-    favoriteButton.setAttribute('aria-label', (currentFavorite ? '取消收藏' : '收藏') + '当前壁纸')
+    favoriteButton.setAttribute('aria-label', (currentFavorite ? '取消收藏 ' : '收藏 ') + preview.name)
+    find(favoriteButton, 'span').textContent = currentFavorite ? '已收藏' : '收藏'
+    favoriteButton.classList.toggle('is-saved', currentFavorite)
+    const stageFavorite = find(this.root, '#stageFavorite')
+    stageFavorite.setAttribute('aria-pressed', String(currentFavorite))
+    stageFavorite.classList.toggle('is-saved', currentFavorite)
+    stageFavorite.setAttribute('aria-label', (currentFavorite ? '取消收藏 ' : '收藏 ') + preview.name)
+    const related = find(this.root, '.related')
+    if (related.dataset.for !== preview.id || related.dataset.saved !== this.prefs.favorites.join(',')) {
+      paintTiles(related, relatedTo(preview, [...scenes, ...this.items]).slice(0, 3), this.prefs.favorites)
+      related.dataset.for = preview.id
+      related.dataset.saved = this.prefs.favorites.join(',')
+    }
     for (const card of this.root.querySelectorAll('article')) {
       find(card, '.choose').setAttribute('aria-pressed', String(enabled && card.dataset.id === item.id))
     }
-    find(this.root, '#enabled', HTMLInputElement).checked = enabled
-    find(this.root, '.rotation select', HTMLSelectElement).value = String(this.prefs.interval)
-    for (const name of ['visibility', 'blur'] as const) {
-      const input = find(this.root, '#' + name, HTMLInputElement)
-      input.value = String(this.prefs[name])
-      find(input.closest('label') ?? input, 'output').textContent =
-        input.value + (name === 'blur' ? ' px' : '%')
-    }
     this.wall.adjust(this.prefs)
-    find(this.root, '#full').setAttribute('aria-pressed', String(this.prefs.isFull))
-    find(this.root, '#chatOnly').setAttribute('aria-pressed', String(!this.prefs.isFull))
     this.appearance.apply(item.id, enabled)
     this.updatePresetUi()
     this.live()
+    this.localizer.refresh()
   }
   private live(): void {
     if (!this.isVisible() || this.workspace || document.hidden) {
@@ -550,7 +733,7 @@ export class Gallery {
       this.hover.clear()
       return
     }
-    const item = this.current()
+    const item = this.inspected()
     const container = find(this.root, '.live-cover')
     if (this.ready(item) && (!item.source || item.isVideo))
       void this.feature.show(container, item, this.db, false)
@@ -564,9 +747,9 @@ export class Gallery {
     }
     const revision = ++this.revision
     this.pending = item.id
-    find(this.root, '.mode').textContent = '正在载入…'
     try {
       if (!(await this.wall.switchTo(item, this.db)) || this.revision !== revision) return false
+      if (notice || this.prefs.current !== item.id) this.preview = item
       this.prefs.current = item.id
       this.prefs.isEnabled = true
       this.persist()
@@ -609,14 +792,37 @@ export class Gallery {
       this.move(1, true)
     }, this.prefs.interval * 60000)
   }
-  private pause(): void {
-    this.revision++
-    this.pending = ''
-    this.prefs.isEnabled = false
-    this.wall.clear()
-    this.persist()
-    this.refresh()
-    this.schedule()
+  private advanceHero(): void {
+    if (!highlights.length) return
+    this.heroIndex = (this.heroIndex + 1) % highlights.length
+    paintHero(this.root, this.heroIndex)
+    this.localizer.refresh()
+  }
+  private syncHeroTimer(): void {
+    clearInterval(this.heroTimer)
+    this.heroTimer = 0
+    if (
+      this.disposed ||
+      !this.attached ||
+      this.workspace ||
+      this.tab !== 'discover' ||
+      this.search().value.trim() ||
+      this.host.ownerDocument.hidden
+    )
+      return
+    this.heroTimer = window.setInterval(() => {
+      if (
+        this.disposed ||
+        !this.attached ||
+        this.workspace ||
+        this.tab !== 'discover' ||
+        this.search().value.trim() ||
+        this.host.ownerDocument.hidden ||
+        !this.isVisible()
+      )
+        return
+      this.advanceHero()
+    }, 5000)
   }
   private eventElement(event: Event): Element | null {
     const target = event.target
@@ -626,17 +832,34 @@ export class Gallery {
   private dispatchClick(event: MouseEvent): void {
     const button = this.eventElement(event)?.closest('button')
     if (!button) return
-    if (button.dataset.tab) {
-      this.tab = button.dataset.tab
-      this.render()
-      find(this.root, '.workspace').scrollTop = 0
-      find(this.root, '.library .scroll').scrollTop = 0
+    if (button.dataset.route || button.dataset.tab) {
+      this.navigate(button.dataset.route ?? button.dataset.tab ?? this.mineTab, !!button.dataset.route)
+      return
+    }
+    if (button.dataset.slide) {
+      this.heroIndex = Number(button.dataset.slide) || 0
+      paintHero(this.root, this.heroIndex)
+      this.localizer.refresh()
+      this.syncHeroTimer()
+      return
+    }
+    if (button.dataset.preview) {
+      const item = [...this.items, ...scenes].find((entry) => entry.id === button.dataset.preview)
+      if (!item) return
+      if (button.closest('.hero') && button.dataset.heroIndex !== undefined) {
+        this.heroIndex = Number(button.dataset.heroIndex) || 0
+        paintHero(this.root, this.heroIndex)
+        this.localizer.refresh()
+      }
+      this.previewWallpaper(item)
       return
     }
     const id = button.closest('article')?.dataset.id
-    const item = this.items.find((entry) => entry.id === id)
+    const item = [...this.items, ...scenes].find((entry) => entry.id === id)
     if (!item) return
+    if (button.classList.contains('inspect')) this.previewWallpaper(item)
     if (button.classList.contains('choose')) {
+      this.previewWallpaper(item)
       if (!this.ready(item)) {
         this.applyAfterInstall = item.id
         void this.installPreset(item)
@@ -653,19 +876,13 @@ export class Gallery {
         void this.installPreset(item)
       return
     }
-    if (button.classList.contains('favorite')) {
-      const list = this.prefs.favorites
-      const saved = list.includes(item.id)
-      this.prefs.favorites = saved ? list.filter((entry) => entry !== item.id) : [...list, item.id]
-      this.persist()
-      this.render()
-      this.notify(saved ? '已取消收藏「' + item.name + '」' : '已收藏「' + item.name + '」')
-    }
+    if (button.classList.contains('favorite')) this.toggleFavorite(item)
     if (button.classList.contains('delete') && !item.source) {
       this.target = item
       find(this.confirm, 'h3').textContent = '移除这张壁纸？'
       find(this.confirm, 'p').textContent = '“' + item.name + '” 将从本地壁纸库移除，电脑上的源文件会保留。'
       this.confirm.showModal()
+      this.localizer.refresh()
     }
   }
   private async remove(): Promise<void> {
@@ -682,6 +899,7 @@ export class Gallery {
       this.appearance.remove(item.id)
       deleteFrame(item.id)
       if (this.lifetime.signal.aborted) return
+      if (this.preview?.id === item.id) this.preview = undefined
       this.items = this.items.filter((entry) => entry.id !== item.id)
       this.prefs.favorites = this.prefs.favorites.filter((id) => id !== item.id)
       const isSelected = this.prefs.current === item.id
@@ -700,7 +918,10 @@ export class Gallery {
     const preset = this.presetOf(item)
     const size = this.sizeLabel(preset?.bytes ?? 0)
     if (this.prefs.current === item.id) {
-      const fallback = builtins.find((entry) => !entry.isVideo) ?? builtins[0]
+      const fallback =
+        this.items.find((entry) => entry.id !== item.id && this.ready(entry)) ??
+        builtins.find((entry) => !entry.isVideo) ??
+        builtins[0]
       if (fallback) {
         this.prefs.current = fallback.id
         if (this.prefs.isEnabled) await this.select(fallback)
@@ -714,6 +935,8 @@ export class Gallery {
       if (!response.ok) throw new Error('remove ' + String(response.status))
       this.appearance.remove(item.id)
       deleteFrame(item.id)
+      this.prefs.downloads = this.prefs.downloads.filter((id) => id !== item.id)
+      if (this.preview?.id === item.id) this.preview = undefined
       this.persist()
       await this.fetchPresets()
       this.render()
@@ -725,13 +948,17 @@ export class Gallery {
   private leave(): void {
     this.workspace?.abort()
     this.workspace = undefined
+    this.preview = undefined
+    this.setDetailsOpen(false)
     this.dialog.classList.remove('designing', 'theme-mode')
     find(this.root, '.lab').replaceChildren()
     find(this.root, '.workspace').scrollTop = 0
     find(this.root, '.library .scroll').scrollTop = 0
+    this.syncBackToTop()
     const background = this.root.querySelector<HTMLVideoElement>('video.wg-window-bg')
     if (background) void background.play().catch(() => undefined)
     this.refresh()
+    this.syncHeroTimer()
   }
   private enter(mode: string): void {
     this.clearNotice()
@@ -762,19 +989,25 @@ export class Gallery {
         if (ctrl.signal.aborted || !items[0]) return
         this.items = [...items, ...this.items]
         this.search().value = ''
-        this.tab = items[0].project ? 'works' : 'collected'
+        this.tab = items[0].project ? 'downloaded' : 'synced'
+        this.mineTab = this.tab === 'downloaded' ? 'downloaded' : 'synced'
         this.leave()
         this.render()
         find(this.root, '.workspace').scrollTop = 0
         find(this.root, '.library .scroll').scrollTop = 0
+        this.syncBackToTop()
         await this.select(items[0])
       },
     }
+    this.preview = undefined
+    this.setDetailsOpen(false)
     this.dialog.classList.add('designing')
+    this.syncHeroTimer()
     this.root.querySelector<HTMLVideoElement>('video.wg-window-bg')?.pause()
     this.live()
     find(this.root, '.workspace').scrollTop = 0
     find(this.root, '.library .scroll').scrollTop = 0
+    this.syncBackToTop()
     if (mode === 'studio')
       void studio(work).catch(() => {
         if (!ctrl.signal.aborted) {
@@ -795,19 +1028,30 @@ export class Gallery {
     click('create', () => {
       this.enter('studio')
     })
-    click('favCurrent', () => {
-      const item = this.current()
-      const list = this.prefs.favorites
-      const saved = list.includes(item.id)
-      this.prefs.favorites = saved ? list.filter((entry) => entry !== item.id) : [...list, item.id]
-      this.persist()
-      this.render()
-      this.notify(saved ? '已取消收藏「' + item.name + '」' : '已收藏「' + item.name + '」')
+    const toggleFavorite = (): void => { this.toggleFavorite(this.inspected()) }
+    click('favCurrent', toggleFavorite)
+    click('stageFavorite', toggleFavorite)
+    click('downloadWall', () => { void this.download(this.inspected()) })
+    click('applyWall', () => {
+      const item = this.inspected()
+      void this.select(item, '已应用「' + item.name + '」')
+    })
+    click('featureHelp', () => {
+      this.notify('点击圆点切换精选，点击图片预览，选择“应用”后更换背景。', 'info')
+    })
+    click('advance', () => {
+      this.advanceHero()
+      this.syncHeroTimer()
+    })
+    click('appearance', () => {
+      this.setLanguage(this.prefs.language === 'en' ? 'zh' : 'en')
     })
     this.search().oninput = () => {
       this.render()
       find(this.root, '.workspace').scrollTop = 0
       find(this.root, '.library .scroll').scrollTop = 0
+      this.syncBackToTop()
+      this.syncHeroTimer()
     }
     const density = (dense: boolean): void => {
       find(this.root, '.grid').classList.toggle('dense', dense)
@@ -821,7 +1065,7 @@ export class Gallery {
     click('normal', () => {
       density(false)
     })
-    for (const id of ['studio', 'theme', 'frame', 'sync'])
+    for (const id of ['theme', 'sync'])
       click(id, () => {
         this.enter(id)
       })
@@ -835,25 +1079,30 @@ export class Gallery {
         for (const menu of this.root.querySelectorAll<HTMLDetailsElement>('details.menu'))
           if (menu !== summary.parentElement) menu.open = false
       })
-    for (const id of ['full', 'chatOnly'])
-      click(id, () => {
-        this.prefs.isFull = id === 'full'
-        this.refresh()
-        this.persist()
-        this.notify(id === 'full' ? '已切换为铺满窗口' : '已切换为仅聊天区')
-      })
     click('close', () => {
       if (this.onClose) this.onClose()
       else this.detach(this.host.parentElement ?? this.host)
     })
-    click('prev', () => {
-      this.move(-1)
+    click('closeDetails', () => {
+      this.closeDetails()
     })
-    click('next', () => {
-      this.move(1)
+    click('backToTop', () => {
+      const behavior: ScrollBehavior = matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth'
+      find(this.root, '.library .scroll').scrollTo({ top: 0, behavior })
+      find(this.root, '.workspace').scrollTo({ top: 0, behavior })
     })
-    click('shuffle', () => {
-      this.move(0)
+    const syncBackToTop = (): void => {
+      this.syncBackToTop()
+    }
+    find(this.root, '.library .scroll').addEventListener('scroll', syncBackToTop, {
+      passive: true,
+      signal,
+    })
+    find(this.root, '.workspace').addEventListener('scroll', syncBackToTop, {
+      passive: true,
+      signal,
     })
     click('cancel', () => {
       this.confirm.close()
@@ -862,7 +1111,7 @@ export class Gallery {
       void this.remove()
     })
     click('presetInstall', () => {
-      const item = this.current()
+      const item = this.inspected()
       const preset = this.presetOf(item)
       if (!preset) return
       if (preset.state === 'downloading') void this.cancelPreset(item)
@@ -870,52 +1119,16 @@ export class Gallery {
         void this.installPreset(item)
     })
     click('presetRemove', () => {
-      const item = this.current()
+      const item = this.inspected()
       const preset = this.presetOf(item)
       if (!preset?.installed || preset.bundled || preset.state) return
       this.target = item
-      find(this.confirm, 'h3').textContent = '卸载这张动态壁纸？'
+      find(this.confirm, 'h3').textContent = '卸载这张壁纸？'
       find(this.confirm, 'p').textContent =
         '“' + item.name + '”将从本机移除（释放 ' + this.sizeLabel(preset.bytes) + '），之后可随时重新安装。'
       this.confirm.showModal()
+      this.localizer.refresh()
     })
-    click('reset', () => {
-      this.prefs.visibility = 66
-      this.prefs.blur = 0
-      this.refresh()
-      this.persist()
-      this.notify('已恢复默认显示设置')
-    })
-    const toggle = find(this.root, '#enabled', HTMLInputElement)
-    toggle.onchange = () => {
-      if (toggle.checked) void this.select(this.current(), '已开启显示壁纸')
-      else {
-        this.pause()
-        this.notify('已关闭显示壁纸')
-      }
-    }
-    const interval = find(this.root, '.rotation select', HTMLSelectElement)
-    interval.onchange = () => {
-      this.prefs.interval = Number(interval.value)
-      this.persist()
-      this.schedule()
-      this.notify(
-        this.prefs.interval ? '已开启轮播：每 ' + String(this.prefs.interval) + ' 分钟' : '已关闭轮播',
-      )
-    }
-    for (const key of ['visibility', 'blur'] as const) {
-      const input = find(this.root, '#' + key, HTMLInputElement)
-      input.oninput = () => {
-        this.prefs[key] = input.valueAsNumber
-        this.refresh()
-        this.persist()
-      }
-      input.onchange = () => {
-        this.notify(
-          key === 'blur' ? '模糊已调整为 ' + input.value + ' px' : '可见度已调整为 ' + input.value + '%',
-        )
-      }
-    }
     this.dialog.onclick = (event) => {
       if (this.workspace) return
       for (const menu of this.root.querySelectorAll<HTMLDetailsElement>('details.menu'))
@@ -932,6 +1145,16 @@ export class Gallery {
           for (const menu of menus) menu.open = false
           return
         }
+      }
+      if (
+        event.key === 'Escape' &&
+        this.dialog.classList.contains('details-open') &&
+        !this.workspace &&
+        !this.confirm.open
+      ) {
+        event.preventDefault()
+        this.closeDetails()
+        return
       }
       if (this.workspace || this.confirm.open || this.eventElement(event)?.matches('input, select')) return
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -963,6 +1186,7 @@ export class Gallery {
       () => {
         this.live()
         this.schedule()
+        this.syncHeroTimer()
       },
       { signal },
     )
@@ -1028,10 +1252,12 @@ export class Gallery {
       if (first) {
         this.items = [...added, ...this.items]
         this.search().value = ''
-        this.tab = 'local'
+        this.tab = 'downloaded'
+        this.mineTab = 'downloaded'
         this.render()
         find(this.root, '.workspace').scrollTop = 0
         find(this.root, '.library .scroll').scrollTop = 0
+        this.syncBackToTop()
         await this.select(first)
       }
       const failed = files.length - added.length
@@ -1055,9 +1281,11 @@ export class Gallery {
     this.lifetime.abort()
     this.hover.clear()
     this.feature.clear()
+    this.localizer.disconnect()
     this.wall.element.remove()
     this.host.remove()
     clearTimeout(this.timer)
+    clearInterval(this.heroTimer)
     clearTimeout(this.toast)
     this.db?.close()
   }

@@ -68,12 +68,16 @@ export async function inspect(file: File, signal: AbortSignal): Promise<Wallpape
   if (!supported.test(file.name) || !file.size || file.type === 'image/svg+xml')
     throw new Error('不支持该文件')
   if (file.size > maxBytes) throw new Error('单个文件不能超过 200 MB')
-  return await inspectUrl(
+  const item = await inspectUrl(
     URL.createObjectURL(file),
     /\.(mp4|webm)$/i.test(file.name),
     file.name.replace(supported, '') || file.name,
     signal,
   )
+  item.bytes = file.size
+  const extension = file.name.split('.').pop()
+  if (extension) item.format = extension.toUpperCase()
+  return item
 }
 export async function inspectUrl(
   url: string,

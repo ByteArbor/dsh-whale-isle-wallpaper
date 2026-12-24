@@ -8,7 +8,8 @@
   display: flex !important;
   height: clamp(32px, 2.85cqw, 40px);
 }
-.wg-shell.designing:has(.studio-workspace) .panel > .workspace {
+.wg-shell.designing:has(.studio-workspace) .panel > .workspace,
+.wg-shell.designing:has(.studio-workspace) .panel > footer {
   display: none;
 }
 .wg-shell.embedded.designing:not(.peeking) .lab.studio-workspace {
@@ -71,6 +72,55 @@
 }
 .studio-workspace input[type='number']::-webkit-inner-spin-button {
   appearance: none;
+}
+
+/* Studio keeps only the brand and close control in the slim window strip. */
+.wg-shell.designing:has(.studio-workspace) .panel > .topbar {
+  display: flex !important;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px;
+}
+.wg-shell.designing:has(.studio-workspace) .topbar .library-search,
+.wg-shell.designing:has(.studio-workspace) .topbar .appbar-actions > :not(#close) {
+  display: none !important;
+}
+.wg-shell.designing:has(.studio-workspace) .topbar .vista-mark {
+  width: 24px;
+  filter: brightness(2.05) saturate(1.08);
+}
+.wg-shell.designing:has(.studio-workspace) .topbar .identity { gap: 7px }
+.wg-shell.designing:has(.studio-workspace) .topbar .identity h1 {
+  font-size: 14px;
+  letter-spacing: .06em;
+}
+.wg-shell.designing:has(.studio-workspace) .topbar .identity-kicker {
+  font-size: 7px;
+  letter-spacing: .11em;
+}
+
+/* English labels need slightly tighter button type in the narrow tool rail. */
+.wg-shell:lang(en) .studio-add-button {
+  gap: 2px;
+  font-size: 9.5px;
+  letter-spacing: -.015em;
+}
+.wg-shell:lang(en) .studio-cards button {
+  overflow: hidden;
+}
+.wg-shell:lang(en) .studio-cards button b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 12px;
+}
+.wg-shell:lang(en) .studio-type {
+  flex-wrap: wrap;
+}
+.wg-shell:lang(en) .studio-type .studio-tabs {
+  flex: 1 0 100%;
+  margin-right: 0;
 }
 .studio-workspace input[type='number']:invalid {
   outline: 1px solid #fcb4aa;

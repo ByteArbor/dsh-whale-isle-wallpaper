@@ -23,7 +23,7 @@ data/plugins/ByteArbor__dsh-whale-isle-wallpaper.yml
 | 仓库创建满 1 天 | ✅ 创建于 2026-12-19T12:36:00Z，已满 1 天 |
 | 可选：图标 | ✅ 条目已声明 `icon`（GitHub 托管的 256×256 PNG） |
 | 可选：截图 | ✅ 仓库根目录新增 `screenshots.json`（3 张） |
-| 可选：npm 包 | ✅ 已发布；`latest` 2.1.3，`preview` 2.1.1-preview |
+| 可选：npm 包 | ✅ 已发布；`latest` 2.2.0，`preview` 2.1.1-preview |
 
 注意：仓库年龄由上游 CI 自动检查；现已满 1 天。PR 已创建，后续内容变更继续更新同一分支即可。
 

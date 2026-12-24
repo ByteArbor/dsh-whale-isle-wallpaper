@@ -5,7 +5,7 @@
 - Category: `theme`
 - Entry file: `data/plugins/ByteArbor__dsh-whale-isle-wallpaper.yml`
 
-鲸屿壁纸是一款 DeepSeek Harness 外观插件：在应用内管理本地与内置壁纸、按需安装动态壁纸预设、读取 Wallpaper Engine 项目，提供可点选单个元素的界面玻璃样式编辑器、可搜索的本机字体选择，以及用图层、文字和素材制作壁纸的壁纸工作台。
+鲸屿壁纸是一款 DeepSeek Harness 外观插件：在应用内管理本地与在线官方壁纸、按需下载壁纸预设、读取 Wallpaper Engine 项目，提供可点选单个元素的界面玻璃样式编辑器、可搜索的本机字体选择，以及用图层、文字和素材制作壁纸的壁纸工作台。
 
 ### Checklist
 
@@ -21,6 +21,6 @@
 - The entry also declares the optional `icon` (GitHub-hosted 256×256 PNG: `icon.png` on `main`).
 - Screenshots are declared in the plugin repository via `screenshots.json` (壁纸库 / 界面样式 / 壁纸工作台) and were refreshed for 2.1.3.
 - README is available in Simplified Chinese and English, with redesigned screenshots and two short demo films.
-- 10 preset wallpaper videos are hosted as GitHub Release assets (`media-v1`) and installed on demand into the user's local data directory; they are not bundled in the npm package.
-- npm: `latest` = `2.1.3` (fixes layout jump and whole-region picking, adds single-element picking, searchable local fonts, and refreshed docs/media), `preview` = `2.1.1-preview`; both declare `engines.dsh` `>=0.3.0-rc.4 <0.3.1-0`, and the package's `repository` points back at this repo.
+- All 20 official wallpaper presets (6 static and 14 live) are hosted online and installed on demand into the user's local data directory; none are bundled in the npm package.
+- npm: `latest` = `2.2.0` (online-only official wallpapers, refreshed Discover with CoverFlow, full English UI, sliding details), `preview` = `2.1.1-preview`; both declare `engines.dsh` `>=0.3.0-rc.4 <0.3.1-0`, and the package's `repository` points back at this repo.
 - `package.json` has no runtime `dependencies`; the official DSH packages are provided by the host through `dsh.client.inject`.

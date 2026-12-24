@@ -1,0 +1,1053 @@
+/* Dimensions follow the 1920 × 1080 artwork. Keep type legible in the smaller plugin window. */
+.wg-shell[open] {
+  container-type: size;
+  background: #061024 !important;
+}
+.wg-shell > .wg-window-bg {
+  opacity: .7;
+  filter: blur(.6px) saturate(1.1) brightness(.74);
+  transform: scale(1.02);
+  transform-origin: center;
+}
+.wg-shell::after {
+  background:
+    linear-gradient(180deg, rgba(4, 12, 26, .5) 0%, rgba(4, 14, 30, .1) 26%, rgba(4, 13, 26, .44) 100%),
+    radial-gradient(66% 70% at 57% 45%, rgba(4, 13, 28, .08), rgba(3, 10, 24, .18) 100%);
+  backdrop-filter: none;
+}
+.wg-shell .panel {
+  --u: clamp(.65px, .05208333cqw, 1.6px);
+  --v: clamp(.64px, min(.0925926cqh, .075cqw), 1.6px);
+  --edge: 1px solid #b6caff52;
+  --glass: inset 0 0 28px #759cff14, 0 8px 30px #02061b55;
+  font: 400 calc(18 * var(--u))/1.4 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+  color: #f7f9ff;
+  text-shadow: 0 1px 4px #05092375;
+}
+.wg-shell .panel [hidden] { display: none !important }
+.wg-shell .panel :is(button, summary) { text-shadow: inherit }
+.wg-shell .panel :is(.vista-nav, .section-heading, .primary-actions, .explore, .topbar, .tile-row, .hero, .current-meta) svg {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  stroke-width: 1.5;
+}
+.wg-shell .panel > header.topbar {
+  display: grid;
+  grid-template-columns: 33% 34.2% 1fr;
+  gap: 0;
+  height: calc(92 * var(--v));
+  padding: 0 1.9%;
+  background: linear-gradient(180deg, rgba(9, 22, 43, .5), rgba(7, 19, 37, .2));
+  border-bottom-color: rgba(198, 219, 255, .18);
+  backdrop-filter: blur(20px);
+}
+.wg-shell .panel .topbar .identity { gap: max(9px, calc(12 * var(--u))) }
+.wg-shell .panel .topbar .vista-mark {
+  width: max(36px, calc(56 * var(--u)));
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  flex: none;
+  filter: brightness(2.05) saturate(1.08) drop-shadow(0 5px 11px #2f63e05c);
+}
+.wg-shell .panel .topbar .identity-text {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 2px;
+}
+.wg-shell .panel .topbar .identity h1 {
+  font: 700 max(20px, calc(31 * var(--u)))/1.14 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans SC', 'Segoe UI', sans-serif;
+  letter-spacing: .09em;
+  color: #f8fbff;
+  text-shadow: 0 2px 10px #05092380;
+}
+.wg-shell .panel .topbar .identity-kicker {
+  display: block;
+  margin-left: .08em;
+  font: 600 max(8.5px, calc(11 * var(--u)))/1.35 'Segoe UI', Arial, sans-serif;
+  letter-spacing: .16em;
+  color: #aebee1;
+  white-space: nowrap;
+}
+.wg-shell .topbar .library-search {
+  width: 96%;
+  height: calc(52 * var(--u));
+  max-height: 74%;
+  gap: .62em;
+  padding: 0 1em;
+  margin: 0;
+  font-size: calc(20 * var(--u));
+  color: white;
+  background: #455e8c51;
+  border: 1px solid #98b1f177;
+  border-radius: 99px;
+  box-shadow: inset 0 0 12px #728ce00c;
+}
+.wg-shell .topbar .library-search:focus-within { border-color: #bfcaff }
+.wg-shell .topbar .library-search input { font: inherit; padding: 0; height: 100% }
+.wg-shell .topbar .library-search input::placeholder { color: #b5bfda; letter-spacing: .04em }
+.wg-shell .topbar .appbar-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: calc(10 * var(--u));
+}
+.wg-shell .panel .topbar .round {
+  width: max(30px, calc(42 * var(--u)));
+  height: max(30px, calc(42 * var(--u)));
+  color: #f1f4ff;
+  font-size: calc(22 * var(--u));
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.wg-shell .panel .topbar .round:hover, .wg-shell .topbar [open] summary { background: #b4c7ff26 }
+.wg-shell .panel > .workspace {
+  display: grid;
+  grid-template-columns: 14.33% 1.77% minmax(0, 1fr) 0% 0% 0%;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  padding: 0 1.9% calc(8 * var(--v));
+  overflow: hidden;
+  align-items: stretch;
+  transition: grid-template-columns .42s cubic-bezier(.22,.75,.22,1);
+}
+.wg-shell.details-open .panel > .workspace {
+  grid-template-columns: 14.33% 1.77% minmax(0, 1fr) 2.29% 23.7% 2.08%;
+}
+.wg-shell .workspace > .vista-nav, .wg-shell .workspace > .current-panel {
+  min-width: 0;
+  width: auto;
+  height: auto;
+  overflow: auto;
+  border: var(--edge);
+  border-radius: calc(24 * var(--u));
+  box-shadow: var(--glass);
+  backdrop-filter: blur(20px);
+  scrollbar-width: none;
+}
+.wg-shell .workspace > .current-panel {
+  position: relative;
+  opacity: 0;
+  transform: translateX(28px);
+  pointer-events: none;
+  transition:
+    opacity .24s ease,
+    transform .38s cubic-bezier(.22,.75,.22,1);
+}
+.wg-shell.details-open .workspace > .current-panel {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity .3s ease .06s,
+    transform .42s cubic-bezier(.22,.75,.22,1);
+}
+#closeDetails {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 8;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #e5f0ff;
+  background: rgba(6, 16, 34, .72);
+  box-shadow:
+    inset 0 0 0 1px rgba(192, 217, 255, .4),
+    0 4px 14px rgba(0, 0, 0, .28);
+}
+#closeDetails:hover {
+  color: #fff;
+  background: rgba(32, 55, 95, .94);
+}
+#closeDetails svg { width: 15px; height: 15px }
+.vista-nav {
+  position: relative;
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(7 * var(--v));
+  padding: calc(36 * var(--v)) 7% 16px 9%;
+  margin: calc(20 * var(--v)) 0 calc(5 * var(--v));
+  background:
+    radial-gradient(115% 42% at 10% 0%, rgba(157, 190, 255, .2), transparent 66%),
+    linear-gradient(152deg, rgba(73, 102, 158, .55) 0%, rgba(32, 51, 92, .66) 44%, rgba(23, 40, 78, .68) 100%);
+}
+.wg-shell .workspace > .vista-nav {
+  border-color: #c1d4ff66;
+  box-shadow:
+    inset 0 1px 0 rgba(235, 244, 255, .2),
+    inset 0 0 34px rgba(127, 163, 255, .1),
+    0 12px 32px rgba(2, 8, 26, .3);
+}
+.wg-shell .workspace > .vista-nav:has(#importMenu[open]) { overflow: visible }
+.vista-nav > button {
+  justify-content: flex-start;
+  flex: none;
+  height: max(36px, calc(52 * var(--v)));
+  padding-inline: 10%;
+  gap: .64em;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  font-size: calc(21 * var(--u));
+  white-space: nowrap;
+}
+.vista-nav > button:hover { background: #92abff21 }
+.vista-nav > button[aria-current=page], .vista-nav > button[aria-expanded=true] {
+  border-color: #e2e4ffcf;
+  background: radial-gradient(ellipse at 86% 110%, #ed82ff, transparent 35%),linear-gradient(115deg,#5379e0,#384ba9 62%,#aa5aff);
+  box-shadow: inset 0 0 10px #c1e5ff91, 0 0 14px #7256f7aa;
+  font-weight: 600;
+}
+.vista-nav [data-route=discover] svg { fill: currentColor }
+.vista-nav > span { margin: calc(20 * var(--v)) 0 0 9%; font-size: calc(16 * var(--u)); color: #a4afcd }
+.vista-nav #appearance svg { color: #be8aff; background: #975eff40; border-radius: 50% }
+.vista-nav #create {
+  margin-block: calc(3 * var(--v));
+  border-color: #ded7ff45;
+  color: #f3f2ff;
+  background: linear-gradient(115deg, #5f70e052, #735ed442 55%, #a468dd47);
+  box-shadow: inset 0 1px 0 #ffffff24, inset 0 0 16px #a2a0ff18, 0 7px 20px #090e3529;
+}
+.vista-nav #create svg { color: #ddd6ff }
+.vista-nav #create:hover {
+  border-color: #e8ddff85;
+  color: #fff;
+  background: linear-gradient(115deg, #6b7de56c, #816bd85e 55%, #b077e766);
+  box-shadow: inset 0 1px 0 #ffffff36, 0 8px 22px #090e3538;
+}
+.vista-nav #appearance { gap: .48em; padding-inline: 7% }
+.vista-nav .nav-label { display: inline-flex; align-items: center }
+.vista-nav #theme > svg { color: #c4ccff }
+.vista-nav .nav-import {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 100%;
+  position: relative;
+}
+.vista-nav .nav-import > summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: max(36px, calc(52 * var(--v)));
+  padding-inline: 10%;
+  gap: .64em;
+  list-style: none;
+  user-select: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  font-size: calc(21 * var(--u));
+  font-weight: 500;
+  color: inherit;
+  white-space: nowrap;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.vista-nav .nav-import > summary::-webkit-details-marker { display: none }
+.vista-nav .nav-import > summary > svg:first-child { color: #a9d8ff }
+.vista-nav .nav-import > summary > svg:last-child {
+  width: 1em;
+  height: 1em;
+  margin-left: auto;
+  opacity: .58;
+  transition: rotate .18s ease;
+}
+.vista-nav .nav-import > summary:hover { background: #92abff21 }
+.vista-nav .nav-import[open] > summary {
+  border-color: #d1dcff5c;
+  background: #92abff29;
+  color: #fff;
+}
+.vista-nav .nav-import[open] > summary > svg:last-child { rotate: 180deg }
+.vista-nav .nav-import .menu-panel {
+  position: absolute;
+  top: auto;
+  right: auto;
+  bottom: -6px;
+  left: calc(100% + 12px);
+  z-index: 40;
+  width: min(318px, 38cqw);
+  gap: 4px;
+  padding: 8px;
+  border-color: #bbceff5c;
+  border-radius: 16px;
+  background: rgba(14, 30, 53, .97);
+  box-shadow: 0 22px 64px rgba(1, 7, 18, .64), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.vista-nav .nav-import .menu-item {
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 11px;
+}
+.vista-nav .nav-import .menu-item > svg {
+  width: 19px;
+  height: 19px;
+  color: #c0b4ff;
+}
+.vista-nav .nav-import .menu-item b { font-size: 14px }
+.vista-nav .nav-import .menu-item small { font-size: 12px; color: #aebfe0 }
+.vista-nav .lang-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 17px;
+  margin-left: 3px;
+  padding: 0 5px;
+  border-radius: 99px;
+  color: #ebe4ff;
+  font: 700 max(9px, calc(11 * var(--u)))/1 'Segoe UI', Arial, sans-serif;
+  letter-spacing: .05em;
+  background: #a878f53b;
+  box-shadow: inset 0 0 0 1px #d8c3ff4d;
+}
+.wg-shell .lang-en { display: none }
+.wg-shell:lang(en) .lang-zh { display: none }
+.wg-shell:lang(en) .lang-en { display: inline-flex }
+.wg-shell:lang(en) .vista-nav #appearance { font-size: calc(19 * var(--u)); letter-spacing: -.01em }
+.wg-shell .workspace > .library {
+  grid-column: 3;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: radial-gradient(80% 65% at 52% 42%, rgba(7, 21, 42, .34), rgba(5, 14, 30, .48));
+  box-shadow: inset 0 1px 0 rgba(223, 237, 255, .08);
+  backdrop-filter: none;
+}
+.wg-shell .workspace .library > .scroll {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.wg-shell .workspace .library > .scroll::-webkit-scrollbar { display: none }
+.discover {
+  display: grid;
+  min-height: calc(906 * var(--v));
+  height: 100%;
+  grid-template-rows: 8.9% 39.2% 7.63% 17.64% 8.17% 17%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.section-heading { display: flex; align-items: center; gap: .75em; min-width: 0 }
+.discover .section-heading { padding-top: calc(12 * var(--v)) }
+.wg-shell .panel .section-heading h2, .wg-shell .panel #resultTitle {
+  margin: 0;
+  color: white;
+  font-size: calc(30 * var(--u));
+  font-weight: 650;
+  letter-spacing: .035em;
+}
+.wg-shell .panel .section-heading h3 {
+  margin: 0;
+  color: white;
+  font-size: calc(23 * var(--u));
+  font-weight: 600;
+  letter-spacing: .025em;
+}
+#featureHelp {
+  border-radius: 50%;
+  background: #92a0da44;
+  width: 1.55em;
+  height: 1.55em;
+  font-size: max(12px,calc(16 * var(--u)));
+}
+.see-more {
+  margin-left: auto;
+  font-size: max(12px, calc(17 * var(--u)));
+  height: 100%;
+  gap: .35em;
+  color: #e4e8fa;
+}
+.see-more:hover, #featureHelp:hover { color: #c5afff }
+.hero, .tile-row button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #172548;
+  border-radius: calc(21 * var(--u));
+  box-shadow: 0 5px 17px #03091b3b;
+}
+.hero-pick, .hero-art, .hero-scenery, .hero-scenery img, .hero-pick::after, .tile-row img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-art, .tile-row img { object-fit: cover }
+.hero:not(.is-city) .hero-scenery { display: none }
+.is-city .hero-art { left: auto; width: 52.4%; object-fit: fill }
+.hero-scenery {
+  width: 49%;
+  overflow: hidden;
+  mask-image: linear-gradient(to right,black 97.3%,transparent);
+}
+.hero-scenery img:first-child { transform: scaleX(-1); filter: blur(2px) brightness(.69) }
+.hero-scenery img:nth-child(2) { height: 49%; mask-image: linear-gradient(black 38%,transparent) }
+.hero-scenery img:last-child { top: auto; height: 35%; mask-image: linear-gradient(transparent,black 44%) }
+.hero-pick::after {
+  content: '';
+  background: linear-gradient(0deg, rgba(2, 8, 24, .5), transparent 34%);
+}
+.hero.is-city .hero-pick::after { background: linear-gradient(90deg,#05143770,#122b548a 27%,transparent 56%) }
+.hero-copy {
+  position: absolute;
+  z-index: 1;
+  left: 3.65%;
+  top: 20.7%;
+  text-align: left;
+  color: white;
+  font-family: 'STZhongsong','Songti SC','SimSun',serif;
+  text-shadow: 0 2px 7px #0508208c;
+}
+.hero-copy strong {
+  display: block;
+  font-size: min(2.56cqw, 4.65cqh);
+  font-weight: 700;
+  line-height: 1.26;
+  font-style: italic;
+  letter-spacing: .03em;
+}
+.hero-copy > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .36em;
+  margin-top: calc(19 * var(--v));
+  padding: .43em .82em .43em 1em;
+  background: linear-gradient(120deg,#8089ed,#6553de 72%,#a869f3);
+  border: 1px solid #d0cbff99;
+  border-radius: 99px;
+  font: 500 calc(19 * var(--u))/1.25 'Microsoft YaHei UI',sans-serif;
+  letter-spacing: .035em;
+}
+.hero-pick:hover .hero-copy > span, .primary-actions button:hover, .explore:hover { filter: brightness(1.16) }
+.pager { position: absolute; left: 3.4%; bottom: 3.7%; display: flex; align-items: center }
+.pager button { height: 24px; padding: 0 calc(5 * var(--u)) }
+.pager button::after {
+  content: '';
+  width: max(6px,calc(8 * var(--u)));
+  height: max(6px,calc(8 * var(--u)));
+  background: #bfc7ff80;
+  border-radius: 10px;
+}
+.pager [aria-pressed=true]::after { width: calc(36 * var(--u)); background: white }
+#advance {
+  position: absolute;
+  right: 2.1%;
+  bottom: 4.6%;
+  padding: .16em .9em;
+  border-radius: 99px;
+  border: 1px solid #a6b5f228;
+  background: #2c385589;
+  font-size: calc(18 * var(--u));
+}
+.wg-shell .download-count {
+  display: inline-flex;
+  align-items: center;
+  gap: .32em;
+  padding: .22em .52em;
+  border: 1px solid rgba(195, 215, 255, .22);
+  border-radius: 999px;
+  color: #f5f8ff;
+  background: rgba(5, 13, 30, .68);
+  backdrop-filter: blur(8px);
+  font: 500 max(9px, calc(11 * var(--u)))/1.15 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+.wg-shell .download-count svg { flex: none; width: 1.15em; height: 1.15em; opacity: .92 }
+.wg-shell .download-count b { font-weight: 650; font-variant-numeric: tabular-nums }
+.wg-shell .hero-pick > .download-count {
+  position: absolute;
+  left: 3.4%;
+  bottom: max(42px, 15%);
+  padding: .34em .78em;
+  font-size: max(11px, calc(15 * var(--u)));
+  background: rgba(5, 17, 40, .64);
+}
+.wg-shell .tile-row button > .download-count {
+  position: absolute;
+  top: auto;
+  right: auto;
+  left: 6%;
+  bottom: 6%;
+  padding: .2em .48em;
+  border-radius: .45em;
+  font-size: max(9px, calc(11 * var(--u)));
+}
+.tile-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0,1fr));
+  gap: calc(15 * var(--u));
+  min-width: 0;
+}
+.genres { grid-template-columns: 177fr 171fr 168fr 164fr 157fr 157fr }
+.tile-row button { border-radius: calc(15 * var(--u)); min-width: 0; color: white }
+.tile-row img { z-index: -1; transition: scale .25s ease }
+.tile-row button:hover img { scale: 1.055 }
+.tile-row button:focus-visible, .hero-pick:focus-visible { outline-offset: -3px }
+.tile-row button > span { position: absolute; display: flex; align-items: center; text-align: left }
+.genres button > span {
+  inset: auto 0 0;
+  height: max(39px,38%);
+  gap: .65em;
+  padding-left: 9%;
+  font-weight: 500;
+  font-size: max(12px,calc(17 * var(--u)));
+  background: linear-gradient(115deg,#060d20a3,#0e192c66);
+  backdrop-filter: blur(7px);
+}
+.genres button small { display: block; color: #f5f7ff; font-size: .84em; font-weight: 400 }
+.recent button > span {
+  left: 6%;
+  top: 6%;
+  border-radius: .4em;
+  background: #080c20a1;
+  font-size: max(10px,calc(14 * var(--u)));
+  padding: .12em .55em;
+}
+.tile-row b { font-weight: 450; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.wg-shell .workspace > .current-panel {
+  grid-column: 5;
+  padding: calc(18 * var(--v)) calc(22 * var(--u));
+  margin: calc(20 * var(--v)) 0 calc(5 * var(--v));
+  background: linear-gradient(147deg,#41588c80 0%,#192440b5 42%,#1c2b52a6);
+  border-color: #b5c6ff73;
+  display: block;
+}
+.inspector-view {
+  display: grid;
+  height: 100%;
+  min-height: calc(856 * var(--v));
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: 28.8% 6.9% 14.4% auto 7.6% 13.8% 6.5% 11.3% 2.1% 8.6%;
+}
+.wg-shell .inspector-view .stage {
+  width: auto;
+  margin: 0 calc(-4 * var(--u));
+  max-width: none;
+  max-height: none;
+  min-height: 0;
+  height: auto;
+  aspect-ratio: auto;
+  border: none;
+  border-radius: calc(18 * var(--u));
+  filter: none;
+}
+.wg-shell .inspector-view .stage-shade { background: linear-gradient(transparent 79%,#0307119e) }
+.wg-shell .inspector-view .stage .cover img { object-position: center; object-fit: cover }
+.wg-shell .inspector-view .current-meta {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  height: 20%;
+  padding: 0 4%;
+  background: #01061655;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.wg-shell .inspector-view .current-meta h2 { font-size: calc(22 * var(--u)); color: white; font-weight: 600 }
+#stageFavorite { height: 100%; font-size: calc(20 * var(--u)); padding: 0; color: white }
+#stageFavorite svg, .related svg { fill: currentColor; scale: .84 }
+#stageFavorite.is-saved, .related .is-saved > span, #favCurrent.is-saved svg { color: #ff92c1; fill: currentColor }
+.meta-tags { display: flex; align-items: center; gap: .65em; font-size: max(11px,calc(15 * var(--u))) }
+.meta-tags span, .facts .description span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: .07em .65em;
+  border-radius: .42em;
+  background: #5663a970;
+  border: var(--edge);
+}
+.meta-tags span:first-child { background: linear-gradient(120deg,#ab63da99,#6361c7ad) }
+.meta-tags span:nth-child(2) { background: #4773b576 }
+.meta-tags span:last-child { background-color: #7774ad66 }
+.primary-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  grid-template-rows: 1fr 1fr;
+  gap: calc(16 * var(--v)) calc(17 * var(--u));
+  font-size: max(13px, calc(20 * var(--u)));
+}
+.primary-actions button, .explore {
+  border: var(--edge);
+  border-radius: calc(15 * var(--u));
+  background: linear-gradient(110deg,#46528e9e,#42518e82);
+  box-shadow: inset 0 0 18px #a89cff26, 0 4px 14px #050a2738;
+  font-weight: 550;
+  gap: .48em;
+}
+#downloadWall {
+  background: radial-gradient(ellipse at 98% 106%,#ef91ff,transparent 40%),linear-gradient(115deg,#a474ff,#724aea 55%,#9d55fb);
+  box-shadow: 0 5px 13px #9f44e83d,inset 0 0 12px #bb9bff61;
+}
+#applyWall {
+  grid-column: 1 / -1;
+  background: radial-gradient(ellipse at 50% 105%,#c186f9,transparent 29%),linear-gradient(110deg,#589bfc,#6856f2 24%,#9147e2 49%,#6b60f9 72%,#5eb4ff);
+  box-shadow: 0 4px 17px #7043ed55, inset 0 0 14px #a3c6ff47;
+}
+.inspector-view .preset-bar { grid-row: 4; margin-top: 8px }
+.inspector-view .section-heading:first-of-type { grid-row: 5 }
+.inspector-view .primary-actions ~ .section-heading { grid-row: 5; padding-top: calc(22 * var(--v)) }
+.inspector-view .facts ~ .section-heading { grid-row: 7; padding-top: calc(9 * var(--v)) }
+.wg-shell .panel .current-panel .section-heading h3 { font-size: calc(21 * var(--u)) }
+.facts {
+  grid-row: 6;
+  display: grid;
+  grid-template-columns: 49% 51%;
+  grid-template-rows: 1fr 1fr;
+  gap: calc(8 * var(--v)) 0;
+  margin: 0;
+  padding: calc(11 * var(--v)) 4%;
+  background: #33497858;
+  border-radius: calc(14 * var(--u));
+  font-size: max(11px, calc(17 * var(--u)));
+}
+.facts div { min-width: 0 }
+.facts dt { color: #bcc6de; font-size: .85em; margin: 0; }
+.facts dd { margin: 0; font-weight: 500; line-height: 1.45 }
+.facts .description {
+  display: flex;
+  gap: .45em;
+  margin-top: .08em;
+  font-size: .78em;
+  color: #e4ebff;
+  overflow: hidden;
+}
+.facts .description span { background: #a4afdf26; padding: .03em .44em; border: 0 }
+.related { grid-row: 8; grid-template-columns: repeat(3,minmax(0,1fr)); gap: calc(14 * var(--u)) }
+.related button { border-radius: calc(12 * var(--u)); justify-content: flex-start }
+.related button > span {
+  inset: auto 0 0;
+  padding: 7% 9%;
+  gap: .3em;
+  font-size: max(11px,calc(15 * var(--u)));
+  background: linear-gradient(transparent, #070b20b3);
+}
+.wg-shell .related button > span:not(.download-count) { padding: 6% 8% 22% }
+.wg-shell .related button > .download-count {
+  left: 7%;
+  bottom: 5%;
+  gap: .2em;
+  padding: .1em .34em;
+  font-size: max(8px, calc(9 * var(--u)));
+}
+.explore {
+  grid-row: 10;
+  justify-content: flex-start;
+  padding-inline: 4.5%;
+  gap: .85em;
+  text-align: left;
+  font-size: max(13px,calc(18 * var(--u)));
+  background: linear-gradient(110deg,#54629492,#3c518570);
+}
+.wg-shell .panel .explore svg:first-child { width: 2em; height: 2.3em; stroke-width: 1.2 }
+.explore small { display: block; color: #b6bfdc; margin-top: .25em; font-weight: 400 }
+.explore svg:last-child { margin-left: auto }
+.wg-shell .panel > footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  flex: none;
+  height: calc(58 * var(--v));
+  letter-spacing: .64em;
+  font-size: calc(18 * var(--u));
+  color: #bac1da;
+}
+.panel > footer::before, .panel > footer::after {
+  width: 15%;
+  height: 1px;
+  content: '';
+  background: linear-gradient(to left, #a7a0ff, transparent);
+}
+.panel > footer::after { transform: scaleX(-1) }
+.wg-shell .catalog { display: flex; flex-direction: column; gap: 14px; padding: 18px 2px }
+.wg-shell .catalog .library-head { justify-content: space-between; height: auto }
+.wg-shell .catalog .bar { flex-wrap: wrap; overflow: visible; height: auto; border-radius: 13px }
+.wg-shell .catalog .bar button { flex: auto; min-width: max-content }
+@container (max-width: 975px) {
+  .wg-shell .panel > .workspace { grid-template-columns: 86px 14px minmax(0, 1fr) 0px 0px 0px }
+  .wg-shell.details-open .panel > .workspace { grid-template-columns: 86px 14px minmax(0, 1fr) 14px 248px 14px }
+  .vista-nav > button,
+  .vista-nav .nav-import > summary {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    height: 56px;
+    padding-inline: 2px;
+    border-radius: 14px;
+    font-size: 12px;
+  }
+  .vista-nav .nav-import > summary > svg:last-child { display: none }
+  .vista-nav .lang-chip { display: none !important }
+  .vista-nav #appearance { padding-inline: 0; letter-spacing: 0 }
+  .vista-nav > span { margin-left: 0; text-align: center }
+  .tile-row:not(.related) { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px }
+  .discover { min-height: 669px; grid-template-rows: 8% 25% 6% 26% 6% 28% }
+  .hero-copy strong { font-size: 2.75cqw }
+  .wg-shell .panel > header.topbar { grid-template-columns: 26% 42% 1fr; padding-inline: 12px }
+  .wg-shell .panel .topbar .identity-kicker { letter-spacing: .11em }
+  .wg-shell .topbar .appbar-actions { gap: 4px }
+  .wg-shell .topbar .menu-panel { position: absolute }
+}
+@container (max-width: 740px) {
+  .wg-shell .panel > .workspace { display: flex; gap: 12px; padding: 8px 12px 18px; overflow: auto }
+  .wg-shell .panel > header.topbar { grid-template-columns: 1fr auto; height: auto; gap: 8px; padding: 9px 12px }
+  .wg-shell .panel .topbar .library-search { order: 2; grid-column: 1 / -1; width: 100%; max-height: none }
+  .wg-shell .panel .topbar .identity h1 { font-size: 17px }
+  .wg-shell .panel .topbar .vista-mark { width: 35px }
+  .wg-shell .topbar .menu { position: static }
+  .wg-shell .topbar .menu .menu-panel { top: 48px; left: auto; right: 10px; width: min(315px, 93cqw) }
+  .wg-shell .panel .vista-nav { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 2px; width: 100%; margin: 0; padding: 4px; border-radius: 15px }
+  .vista-nav > span { display: none }
+  .vista-nav > button,
+  .vista-nav .nav-import > summary { margin: 0; height: 48px; padding: 0; font-size: 11px; gap: 2px; border-radius: 11px }
+  .vista-nav .nav-import { position: static }
+  .vista-nav .nav-import .menu-panel {
+    top: calc(100% + 8px);
+    right: 8px;
+    bottom: auto;
+    left: 8px;
+    width: auto;
+  }
+  .wg-shell:lang(en) .vista-nav > button,
+  .wg-shell:lang(en) .vista-nav .nav-import > summary { font-size: 9.5px; letter-spacing: -.01em }
+  .wg-shell:lang(en) .vista-nav > button svg,
+  .wg-shell:lang(en) .vista-nav .nav-import > summary svg { width: 18px; height: 18px }
+  .wg-shell .panel > .workspace > .library, .wg-shell .workspace > .current-panel { flex: none; width: 100%; margin: 0; overflow: visible }
+  .wg-shell .workspace > .current-panel {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 60;
+    width: min(360px, calc(100vw - 24px));
+    height: auto;
+    max-height: none;
+    margin: 0;
+    overflow: auto;
+    border-radius: 20px;
+    background: #0c192f;
+    transform: translateX(calc(100% + 24px));
+  }
+  .wg-shell.details-open .workspace > .current-panel { transform: none }
+  .wg-shell .workspace .library > .scroll { height: auto; flex: none; overflow: visible }
+  .discover { height: auto; min-height: 0; grid-template-rows: 44px max(144px,39cqw) 40px 55cqw 40px 55cqw }
+  .hero-copy strong { font-size: max(16px,4.7cqw) }
+  .wg-shell:lang(en) .hero-copy { max-width: 50% }
+  .wg-shell:lang(en) .hero-copy strong { font-size: max(17px, 3.5cqw); font-family: 'Segoe UI', Arial, sans-serif; font-style: normal; line-height: 1.16; letter-spacing: .005em }
+  .hero-copy > span { font-size: 11px; margin-top: 9px }
+  .pager { bottom: 2% }
+  .inspector-view { height: auto; min-height: 0; grid-template-rows: 51cqw 44px 90px auto 50px 88px 44px 22cqw 14px 60px }
+  .facts { font-size: 13px }
+  .wg-shell .panel > footer { height: 28px; letter-spacing: .28em; font-size: 10px }
+}
+@container (max-width: 360px) {
+  .wg-shell .panel .topbar .identity-kicker, .vista-nav .lang-chip { display: none !important }
+  .wg-shell .panel .topbar .identity { gap: 4px }
+  .wg-shell .panel .topbar .vista-mark { width: 31px }
+}
+
+/* English display copy is set in a Latin face: keep its rhythm compact inside the poster hero. */
+.wg-shell:lang(en) .hero-copy { max-width: 47% }
+.wg-shell:lang(en) .hero-copy strong {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-style: normal;
+  font-size: min(1.95cqw, 3.5cqh);
+  line-height: 1.16;
+  letter-spacing: .005em;
+}
+.wg-shell:lang(en) .hero-copy > span {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  letter-spacing: .025em;
+}
+.wg-shell:lang(en) .panel > footer { letter-spacing: .26em }
+.wg-shell:lang(en) .meta-tags {
+  gap: .42em;
+  font-size: max(9.5px, calc(13 * var(--u)));
+}
+.wg-shell:lang(en) .meta-tags span { padding-inline: .5em; letter-spacing: -.005em }
+.wg-shell:lang(en) .facts .description {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  row-gap: .18em;
+  overflow: visible;
+}
+.wg-shell:lang(en) .facts .description span { overflow: visible; padding-inline: .42em }
+
+.wg-shell .catalog article .inspect {
+  left: 6px;
+  right: auto;
+  color: white;
+  background: #0b142aa6;
+}
+.wg-shell .catalog article .video { left: 38px; pointer-events: none }
+.wg-shell .catalog article .download-count {
+  position: absolute;
+  left: 8px;
+  bottom: 7px;
+  padding: .2em .5em;
+  font-size: 9.5px;
+}
+.wg-shell .catalog .grid.dense article .download-count {
+  left: 6px;
+  bottom: 5px;
+  gap: .2em;
+  padding: .16em .38em;
+  font-size: 8.5px;
+}
+.inspector-view:focus { outline: none }
+.inspector-view { scroll-margin-top: calc(18 * var(--v)) }
+.wg-shell .panel .inspector-view:has(.preset-bar:not([hidden])) {
+  grid-template-rows: 24% 6.9% 14.4% auto 7.6% 13.8% 6.5% 11.3% 2.1% 8.6%;
+}
+@container (max-width: 975px) {
+  .wg-shell:lang(en) .hero-copy { max-width: 54% }
+  .wg-shell:lang(en) .hero-copy strong { font-size: min(2.3cqw, 3.4cqh) }
+  .wg-shell:lang(en) .hero-copy > span {
+    padding-inline: .68em .72em;
+    font-size: max(10px, calc(9 * var(--u)));
+    white-space: nowrap;
+  }
+}
+@container (max-width: 740px) {
+  .wg-shell:lang(en) .hero-copy { max-width: 56% }
+  .wg-shell:lang(en) .hero-copy strong { font-size: max(18px, 3.5cqw); line-height: 1.14 }
+}
+
+/* Focused CoverFlow carousel: the active wallpaper sits forward in the centre while
+   neighbouring cards shrink, tilt and recede into the 3D scene. */
+.wg-shell .hero {
+  overflow: hidden;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  perspective: 1400px;
+  perspective-origin: 50% 48%;
+}
+.wg-shell .hero-flow {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.wg-shell .hero-slide {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 62%;
+  height: 88%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(18 * var(--u));
+  overflow: hidden;
+  color: #fff;
+  background: #0c182e;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, .35);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  transform: translate(-50%, -50%) translateZ(-320px) scale(.55);
+  transition:
+    transform .6s cubic-bezier(.2, .75, .2, 1),
+    opacity .35s ease,
+    filter .4s ease,
+    box-shadow .4s ease;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.wg-shell .hero-slide .hero-art { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none }
+.wg-shell .hero-slide .download-count {
+  position: absolute;
+  left: 6%;
+  bottom: 7%;
+  z-index: 2;
+  padding: .34em .74em;
+  font-size: max(10px, calc(13 * var(--u)));
+  background: rgba(5, 17, 40, .66);
+}
+.wg-shell .hero-slide[data-offset="0"] {
+  z-index: 5;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) translateZ(20px) rotateY(0deg) scale(1);
+  filter: none;
+  box-shadow:
+    0 20px 54px rgba(0, 0, 0, .5),
+    0 0 0 1px rgba(215, 230, 255, .18);
+}
+.wg-shell .hero-slide[data-offset="-1"] {
+  z-index: 4;
+  opacity: .88;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) translateX(-66%) translateZ(-100px) rotateY(32deg) scale(.8);
+  filter: brightness(.72) saturate(.92);
+}
+.wg-shell .hero-slide[data-offset="1"] {
+  z-index: 4;
+  opacity: .88;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) translateX(66%) translateZ(-100px) rotateY(-32deg) scale(.8);
+  filter: brightness(.72) saturate(.92);
+}
+.wg-shell .hero-slide[data-offset="-2"] {
+  z-index: 3;
+  opacity: .44;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) translateX(-118%) translateZ(-210px) rotateY(44deg) scale(.64);
+  filter: brightness(.58) saturate(.8);
+}
+.wg-shell .hero-slide[data-offset="2"] {
+  z-index: 3;
+  opacity: .44;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) translateX(118%) translateZ(-210px) rotateY(-44deg) scale(.64);
+  filter: brightness(.58) saturate(.8);
+}
+.wg-shell .hero-slide[data-offset="3"],
+.wg-shell .hero-slide[data-offset="-3"] {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) translateX(154%) translateZ(-300px) rotateY(-48deg) scale(.56);
+}
+.wg-shell .hero .pager {
+  left: 50%;
+  bottom: 2.8%;
+  z-index: 10;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(5, 13, 30, .5);
+  backdrop-filter: blur(8px);
+  transform: translateX(-50%);
+}
+.wg-shell .hero #advance { z-index: 10 }
+.wg-shell .hero-slide:focus-visible { outline: 2px solid #cfd7ff; outline-offset: -3px }
+@container (max-width: 740px) {
+  .wg-shell .hero-slide { width: 72%; height: 92% }
+  .wg-shell .hero-slide[data-offset="-2"],
+  .wg-shell .hero-slide[data-offset="2"] { opacity: 0; pointer-events: none }
+  .wg-shell .hero-slide[data-offset="-1"] {
+    transform: translate(-50%, -50%) translateX(-58%) translateZ(-80px) rotateY(28deg) scale(.76);
+  }
+  .wg-shell .hero-slide[data-offset="1"] {
+    transform: translate(-50%, -50%) translateX(58%) translateZ(-80px) rotateY(-28deg) scale(.76);
+  }
+}
+
+/* Discover scroll end and floating back-to-top affordance. */
+.wg-shell .library { position: relative }
+.wg-shell .download-label { opacity: .78; font-weight: 500 }
+.wg-shell .discover-end {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  height: 150px;
+  padding-bottom: 28px;
+  color: rgba(206, 222, 255, .7);
+  font-size: max(12px, calc(15 * var(--u)));
+  letter-spacing: .08em;
+}
+.wg-shell .discover-end::before,
+.wg-shell .discover-end::after {
+  content: '';
+  width: 42px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(184, 206, 255, .38));
+}
+.wg-shell .discover-end::after { transform: scaleX(-1) }
+.wg-shell .back-to-top {
+  position: absolute;
+  right: 14px;
+  bottom: 18px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(190, 215, 255, .35);
+  border-radius: 50%;
+  color: #f1f7ff;
+  background: rgba(8, 20, 42, .78);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, .34),
+    inset 0 1px 0 rgba(255, 255, 255, .12);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition:
+    background .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+.wg-shell .back-to-top:hover {
+  background: rgba(35, 58, 100, .95);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .4);
+  transform: translateY(-2px);
+}
+.wg-shell .back-to-top svg { width: 19px; height: 19px }
+@container (max-width: 740px) {
+  .wg-shell .panel .back-to-top { position: fixed; right: 18px; bottom: 18px }
+}
+
+/* The ranked row grows into a complete wallpaper grid instead of hiding behind "view more";
+   the section keeps the original top rhythm while the last row takes its natural height. */
+.wg-shell .discover {
+  display: grid;
+  height: auto;
+  min-height: calc(906 * var(--v));
+  grid-template-rows:
+    calc(80.6 * var(--v))
+    calc(355.15 * var(--v))
+    calc(69.15 * var(--v))
+    calc(159.86 * var(--v))
+    calc(74 * var(--v))
+    auto;
+}
+.wg-shell .discover .recent {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: calc(15 * var(--u));
+}
+.wg-shell .discover .recent button { aspect-ratio: 16 / 10 }
+@container (max-width: 975px) {
+  .wg-shell .discover {
+    min-height: 669px;
+    grid-template-rows: 53.5px 167.25px 40.1px 173.94px 40.1px auto;
+  }
+  .wg-shell .discover .recent {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+}
+@container (max-width: 740px) {
+  .wg-shell .discover {
+    height: auto;
+    min-height: 0;
+    grid-template-rows: 44px max(144px, 39cqw) 40px 55cqw 40px auto;
+  }
+  .wg-shell .discover .recent {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+}

@@ -114,14 +114,15 @@ small {
 .logo.brand {
   display: block;
   flex: none;
-  width: 76px;
-  height: 45px;
-  object-fit: cover;
-  object-position: 50% 49%;
-  background: white;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 12px;
-  box-shadow: 0 2px 16px rgba(169, 234, 255, 0.16);
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  object-position: center;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  filter: brightness(2.1) saturate(1.05);
   image-rendering: auto;
 }
 .soft,
@@ -482,6 +483,20 @@ small {
 .bar [aria-pressed='true'] small {
   color: #d6efff;
   background: rgba(155, 217, 255, 0.2);
+}
+.bar[hidden] {
+  display: none !important;
+}
+.bar .bar-sep {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 5px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.bar.mine-bar {
+  margin-top: 2px;
 }
 .scroll {
   flex: 1;
@@ -1444,8 +1459,8 @@ dialog:hover .bloom {
     display: none;
   }
   .logo.brand {
-    width: 58px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 10px;
   }
   .menu > summary {

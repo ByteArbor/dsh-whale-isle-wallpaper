@@ -17,6 +17,15 @@ const mediaBase = (
   process.env.DSH_WHALE_MEDIA_BASE ||
   releaseBase
 ).replace(/\/?$/, '/')
+// Static wallpapers keep their immutable source in the published repository commit, while
+// dynamic wallpapers use the media-v1 Release assets. Nothing is bundled in the plugin.
+const staticCommit = '0b7e5877f0ad3a6d21973c57d832afcdd881be1ad0a81f16231a3ce82c09c023'
+const rawStaticBase = `https://raw.githubusercontent.com/ByteArbor/dsh-whale-isle-wallpaper/${staticCommit}/art/`
+const jsdelivrBase = `https://cdn.jsdelivr.net/gh/ByteArbor/dsh-whale-isle-wallpaper@${staticCommit}/art/`
+const staticBase = (
+  process.env.DSH_WHALE_STATIC_BASE ||
+  rawStaticBase
+).replace(/\/?$/, '/')
 // Public GitHub download accelerators. They are only tried after the original GitHub URL fails,
 // and every downloaded file still has to match the SHA-256 in preset-meta.json before it is
 // installed. `DSH_WHALE_MEDIA_MIRRORS` overrides this list (comma separated prefixes, or
@@ -95,15 +104,24 @@ async function mediaRegion() {
   return 'cn'
 }
 async function presetSources(id, meta) {
-  const primary = new URL(id + '.mp4', mediaBase).href
+  const base = meta.isVideo ? mediaBase : staticBase
+  const primary = new URL(meta.file || id + (meta.isVideo ? '.mp4' : '.jpg'), base).href
   const sources = []
-  const npm = npmPresetURL(meta)
+  const npm = meta.isVideo ? npmPresetURL(meta) : ''
   const npmSource = npm ? { kind: 'npm', url: npm } : undefined
   // Route by the public IP's country: mainland China prefers npmmirror, everywhere else
   // prefers GitHub. Both remain fallbacks for each other; the SHA-256 is shared.
   if (npmSource && (await mediaRegion()) === 'cn') sources.push(npmSource)
-  sources.push({ kind: 'mp4', url: primary })
+  sources.push({ kind: meta.isVideo ? 'mp4' : 'file', url: primary })
   if (npmSource && !sources.includes(npmSource)) sources.push(npmSource)
+  if (!meta.isVideo && base === rawStaticBase) {
+    try {
+      const candidate = new URL(meta.file, jsdelivrBase).href
+      if (!sources.some((source) => source.url === candidate)) sources.push({ kind: 'file', url: candidate })
+    } catch {
+      /* Ignore an invalid fallback; the primary source still works. */
+    }
+  }
   const configured = mirrorPrefixes(process.env.DSH_WHALE_MEDIA_MIRRORS)
   const prefixes = configured ?? (mediaBase === releaseBase ? bundledMirrors : [])
   for (const prefix of prefixes) {
@@ -111,7 +129,7 @@ async function presetSources(id, meta) {
     try {
       const candidate = new URL(prefix + primary).href
       if (!sources.some((source) => source.url === candidate))
-        sources.push({ kind: 'mp4', url: candidate })
+        sources.push({ kind: meta.isVideo ? 'mp4' : 'file', url: candidate })
     } catch {
       /* Ignore a malformed mirror prefix; the primary source still works. */
     }
@@ -122,30 +140,6 @@ async function presetSources(id, meta) {
 // HTTP(S)_PROXY. Read the per-user settings so Release downloads follow the same proxy
 // as the Desktop browser; keep the last answer briefly so Range requests stay cheap.
 const proxyCache = { at: 0, value: undefined }
-// Hashed asset names are filled in by build.mjs. DSH serves plugin assets as images only,
-// so bundled preset media streams through this plugin's own Range-capable route instead.
-const presets = {
-  deepseek: './assets/deepseek.jpg',
-  'anime-girl': './assets/anime-girl.mp4',
-  'fat-fish': './assets/fat-fish.mp4',
-  'deepseek-q': './assets/deepseek-q.mp4',
-  'cartoon-3d': './assets/cartoon-3d.mp4',
-  anime: './assets/anime.mp4',
-  kitten: './assets/kitten.mp4',
-  'anime-girl-2': './assets/anime-girl-2.mp4',
-  'genshin-blade': './assets/genshin-blade.mp4',
-  'genshin-purple': './assets/genshin-purple.mp4',
-  vocaloid: './assets/vocaloid.mp4',
-  'bubbly-doll': './assets/bubbly-doll.jpg',
-  'sakura-girl': './assets/sakura-girl.jpg',
-  'city-skyline': './assets/city-skyline.jpg',
-  'jk-lilia': './assets/jk-lilia.jpg',
-  'cozy-portrait': './assets/cozy-portrait.jpg',
-  'deepseek-chibi': './assets/deepseek-chibi.mp4',
-  'anime-street': './assets/anime-street.mp4',
-  'light-anime': './assets/light-anime.mp4',
-  'anime-basket': './assets/anime-basket.mp4',
-}
 const mime = {
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
@@ -361,14 +355,6 @@ async function stream(req, res, entry) {
     await handle.close()
   }
 }
-async function localPreset(entry) {
-  try {
-    const file = await realpath(fileURLToPath(new URL(entry, import.meta.url)))
-    return await asset(dirname(file), file.split(sep).pop())
-  } catch {
-    return undefined
-  }
-}
 function presetRoot() {
   const home = process.env.DSH_HOME?.trim() || join(homedir(), '.dsh')
   return process.env.DSH_WHALE_PRESET_DIR?.trim() || join(home, 'data', 'dsh-whale-isle-wallpaper', 'presets')
@@ -382,17 +368,13 @@ function presetMeta() {
   return presetMetaPromise
 }
 const presetJobs = new Map()
-function isPresetVideo(id) {
-  return Object.hasOwn(presets, id) && presets[id].endsWith('.mp4')
-}
-async function installedPreset(id) {
-  if (!isPresetVideo(id)) return undefined
+async function installedPreset(meta) {
+  if (!meta?.file) return undefined
   // Locate the installed copy by preset id under the plugin data directory; `asset` also
   // protects against traversal, symlinks and unexpected extensions.
-  const entry = await asset(presetRoot(), id + '.mp4').catch(() => undefined)
+  const entry = await asset(presetRoot(), meta.file).catch(() => undefined)
   if (!entry) return undefined
-  const meta = (await presetMeta())[id]
-  if (meta && entry.size !== meta.bytes) return undefined
+  if (entry.size !== meta.bytes) return undefined
   return entry
 }
 function hashFile(path) {
@@ -407,18 +389,16 @@ function hashFile(path) {
 async function presetStatuses() {
   const meta = await presetMeta()
   const result = []
-  for (const id of Object.keys(presets)) {
-    const video = isPresetVideo(id)
-    const bundled = (await localPreset(presets[id])) !== undefined
-    let installed = true
-    if (video) installed = bundled || (await installedPreset(id)) !== undefined
+  for (const [id, entry] of Object.entries(meta)) {
+    const video = !!entry.isVideo
+    const installed = (await installedPreset(entry)) !== undefined
     const job = presetJobs.get(id)
     result.push({
       id,
       isVideo: video,
-      bytes: video ? (meta[id]?.bytes ?? 0) : 0,
+      bytes: entry.bytes ?? 0,
       installed,
-      bundled: video ? bundled : true,
+      bundled: false,
       ...(job ? { state: job.state, received: job.received, ...(job.error ? { error: job.error } : {}) } : {}),
     })
   }
@@ -500,13 +480,13 @@ function attemptPresetDownload(job, url, part, offset, proxy) {
     })
   })
 }
-async function extractPresetArchive(archive, output, id) {
-  // `npm pack` stores the singleton video as package/<id>.mp4. Windows 10+, macOS and
+async function extractPresetArchive(archive, output, file) {
+  // `npm pack` stores the singleton wallpaper as package/<id>.<ext>. Windows 10+, macOS and
   // mainstream Linux all ship a tar that understands -xOzf; output goes to stdout so a
   // malformed archive can never write outside our own .part path.
   let child
   try {
-    child = spawn(process.platform === 'win32' ? 'tar.exe' : 'tar', ['-xOzf', archive, 'package/' + id + '.mp4'], {
+    child = spawn(process.platform === 'win32' ? 'tar.exe' : 'tar', ['-xOzf', archive, 'package/' + file], {
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,
     })
@@ -568,7 +548,7 @@ async function runPresetInstall(job, id, meta, part, target) {
         job.received = meta.bytes
         try {
           await rm(part, { force: true }).catch(() => {})
-          if (!(await extractPresetArchive(archive, part, id))) {
+          if (!(await extractPresetArchive(archive, part, meta.file))) {
             failure = 'archive-unpack-failed'
           } else {
             const info = await stat(part)
@@ -649,13 +629,12 @@ async function runPresetInstall(job, id, meta, part, target) {
   }
 }
 async function startPresetInstall(id) {
-  if (!isPresetVideo(id)) return { status: 400, body: { error: 'not-installable' } }
+  const meta = (await presetMeta())[id]
+  if (!meta?.file) return { status: 400, body: { error: 'not-installable' } }
   const running = presetJobs.get(id)
   if (running && running.state !== 'error')
     return { status: 200, body: { state: running.state, received: running.received } }
-  if (await localPreset(presets[id]))
-    return { status: 200, body: { installed: true, bundled: true } }
-  if (await installedPreset(id)) return { status: 200, body: { installed: true } }
+  if (await installedPreset(meta)) return { status: 200, body: { installed: true } }
   // Reserve the id synchronously so two tabs cannot start two downloads for the same file.
   const job = {
     state: 'downloading',
@@ -667,14 +646,13 @@ async function startPresetInstall(id) {
   }
   presetJobs.set(id, job)
   try {
-    const meta = (await presetMeta())[id]
     if (!meta?.bytes || !meta.sha256) {
       presetJobs.delete(id)
       return { status: 500, body: { error: 'missing-manifest' } }
     }
     const folder = presetRoot()
     await mkdir(folder, { recursive: true })
-    const target = join(folder, id + '.mp4')
+    const target = join(folder, meta.file)
     const part = target + '.part'
     let offset = 0
     try {
@@ -696,8 +674,8 @@ async function startPresetInstall(id) {
   }
 }
 async function removePreset(id) {
-  if (!isPresetVideo(id)) return { status: 400, body: { error: 'not-installable' } }
-  if (await localPreset(presets[id])) return { status: 409, body: { error: 'bundled' } }
+  const meta = (await presetMeta())[id]
+  if (!meta?.file) return { status: 400, body: { error: 'not-installable' } }
   const job = presetJobs.get(id)
   if (job && job.state !== 'error') return { status: 409, body: { error: 'busy' } }
   if (job) presetJobs.delete(id)
@@ -705,7 +683,7 @@ async function removePreset(id) {
   // Windows can keep a just-detached video request open briefly; retry before giving up.
   for (let attempt = 0; attempt < 20; attempt++) {
     try {
-      await rm(join(folder, id + '.mp4'), { force: true })
+      await rm(join(folder, meta.file), { force: true })
       break
     } catch (error) {
       if (attempt === 19) return { status: 500, body: { error: 'remove-failed' } }
@@ -713,8 +691,8 @@ async function removePreset(id) {
       if (error?.code === 'ENOENT') break
     }
   }
-  await rm(join(folder, id + '.mp4.part'), { force: true }).catch(() => {})
-  await rm(join(folder, id + '.mp4.tgz.part'), { force: true }).catch(() => {})
+  await rm(join(folder, meta.file + '.part'), { force: true }).catch(() => {})
+  await rm(join(folder, meta.file + '.tgz.part'), { force: true }).catch(() => {})
   return { status: 200, body: { removed: true } }
 }
 function sendJson(res, status, payload) {
@@ -889,7 +867,8 @@ export function apply(ctx) {
           const action = /^\/whale-gallery\/presets\/([a-z0-9-]+)(?:\/(install|cancel))?$/.exec(path)
           if (action) {
             const [, id, verb] = action
-            if (!Object.hasOwn(presets, id)) return sendJson(res, 404, { error: 'not-found' })
+            const meta = await presetMeta()
+            if (!id || !Object.hasOwn(meta, id)) return sendJson(res, 404, { error: 'not-found' })
             if (verb === 'install' && req.method === 'POST') {
               const answer = await startPresetInstall(id)
               return sendJson(res, answer.status, answer.body)
@@ -910,16 +889,12 @@ export function apply(ctx) {
           }
           const preset = /^\/whale-gallery\/preset\/([a-z0-9-]+)$/.exec(path)?.[1]
           if (preset) {
-            const entry = Object.hasOwn(presets, preset) ? presets[preset] : undefined
-            if (!entry) return res.writeHead(404).end()
-            const local = await localPreset(entry)
-            if (local) return await stream(req, res, local)
-            // npm packages do not ship the preset videos. They must be installed into the
-            // plugin data directory first; playback never waits on a remote server.
-            if (entry.endsWith('.mp4')) {
-              const installed = await installedPreset(preset)
-              if (installed) return await stream(req, res, installed)
-            }
+            const meta = (await presetMeta())[preset]
+            if (!meta) return res.writeHead(404).end()
+            // Every wallpaper is downloaded into the plugin data directory first; playback
+            // never waits on a remote server and nothing is bundled with the plugin.
+            const installed = await installedPreset(meta)
+            if (installed) return await stream(req, res, installed)
             return res.writeHead(404).end()
           }
           if (path === base + 'inventory') {

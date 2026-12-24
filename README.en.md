@@ -40,7 +40,7 @@
 
 <p align="center"><img src="docs/media/gallery.jpg" alt="Wallpaper Library: living wallpapers, on-demand install, and Wallpaper Engine sync" width="100%"></p>
 
-<p align="center"><sub><strong>Chapter One · Wallpaper Library</strong> — Twenty built-in wallpapers; fourteen living wallpapers install on demand. Local imports, search, favorites, framing, and Wallpaper Engine sync all live in one window.</sub></p>
+<p align="center"><sub><strong>Chapter One · Wallpaper Library</strong> — All twenty official wallpapers download online on demand. Local imports, search, favorites, wallpaper creation, and Wallpaper Engine sync all live in one window.</sub></p>
 
 <p align="center"><img src="docs/media/theme.jpg" alt="Interface Atelier: single-element picking, material presets, and local fonts" width="100%"></p>
 
@@ -85,9 +85,9 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 
 **Three steps to begin:**
 
-1. **Choose a view** — Pick a wallpaper in the library, switch between *Chat only* and *Fill window*, then adjust visibility, blur, or open *Framing*.
-2. **Craft a detail** — Open the upper-right tools menu → *Interface Atelier*, enable *Pick element*, click a component in the preview, and tune material, typography, stroke, and light.
-3. **Make it your own** — Open *Wallpaper Studio*, pick a template, add layers, write your own type, then press `Ctrl / ⌘ + S` to save and apply it as a wallpaper, or `Ctrl / ⌘ + E` to export a PNG.
+1. **Choose a view** — Click a wallpaper in the library to slide its details in from the right. Choose *Install wallpaper* to download it online, then *Apply*. Close the pane anytime with the × in its corner or `Esc`. Click *International* in the sidebar to switch the whole interface to English.
+2. **Craft a detail** — Choose *Style* in the sidebar, enable *Pick element*, click a component in the preview, and tune material, typography, stroke, and light.
+3. **Make it your own** — Choose *Create* in the sidebar to open *Wallpaper Studio*, pick a template, add layers, write your own type, then press `Ctrl / ⌘ + S` to save and apply it as a wallpaper, or `Ctrl / ⌘ + E` to export a PNG.
 
 <a id="features"></a>
 ## 04 · Feature Atlas
@@ -95,13 +95,13 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 <details>
 <summary><strong>Wallpaper Library & Living Wallpapers</strong></summary>
 
-- **A window of its own** — Opens in a separate window or a draggable, resizable floating window. The current wallpaper and display settings sit on the left; the searchable library sits on the right with tabs for *All / Favorites / Local / Collected / Works* and large or compact density.
-- **Living wallpapers** — Fourteen dynamic presets install on demand. Cards and details show download progress, with cancel, retry, and uninstall. Once installed they play locally and offline; downloads are verified by SHA-256 against `lib/preset-meta.json`.
+- **A window of its own** — Opens in a separate window or a draggable, resizable floating window. The sidebar offers *Discover*, *Categories*, *Favorites*, *My Wallpapers*, *Create*, *Style*, *Import*, and a language switch. Wallpaper details are hidden by default and slide in smoothly from the right when a wallpaper is clicked; close them with the × in the corner, `Esc`, or by switching sidebar sections. Browse *Popular / People / Anime / Landscape / Animals / Minimal* and *Favorites*; open *My Wallpapers* in the sidebar to switch between *Downloaded* and *Synced* wallpapers. Large or compact density is supported.
+- **Online wallpapers** — All twenty official wallpapers (six static, fourteen live) are excluded from the plugin package and download online on first use. Cards and details show download progress, with cancel, retry, and uninstall. Downloads are verified by SHA-256 against `preset-meta.json` and stored locally, so installed wallpapers work offline; both static and live installations appear under *Downloaded*. Only the UI background video, brand icons, discovery illustrations, preview thumbnails, and high-resolution showcase covers ship with the plugin.
+- **Discover** — Featured wallpapers use a focused CoverFlow carousel: the active card sits enlarged in the centre while its neighbours shrink, tilt, and recede behind it. It advances automatically every five seconds with high-resolution cover art and no headline overlay. *Popular Wallpapers* no longer has a “view more” link: all wallpapers are ranked and shown directly on Discover by download count, with larger cards in a grid of at most four columns. Every wallpaper card and showcase tile shows “Downloads” and its count at the lower-left corner. The wallpaper area scrolls all the way to an end marker reading “You've reached the end~”, after which a floating back-to-top button appears at the lower right.
 - **Tuned preset appearances** — Each of the nine new official wallpapers ships with its own tuned interface style. Picking one applies a matching glass composer, sidebar, message bubbles, reply card, and light effect automatically; everything remains editable in Interface Atelier, and restoring the shared style is one click.
-- **Display settings** — Wallpaper visibility, *Chat only* / *Fill window*, visibility 10–100%, blur 0–20 px, and rotation intervals of off, 1, 5, 15, 30, or 60 minutes.
-- **Framing** — Per-wallpaper fit mode (cover, contain, stretch), zoom, horizontal/vertical offset, and matte color. Zoom with the wheel and drag to reposition.
+- **International edition** — Choose *International* in the sidebar to switch the gallery, Interface Style, and Wallpaper Studio to English. Choose *Chinese* to switch back; the choice is remembered.
 - **Import & sync** — PNG, JPG, GIF, WebP, AVIF, MP4, and WebM up to 200 MB per file, via multi-select or drag-and-drop. Sync from Wallpaper Engine in bulk with automatic de-duplication.
-- **Wallpaper Engine** — Open **Add wallpaper → Wallpaper Engine sync** to read installed projects from your local Steam libraries, preferring a project's embedded MP4. Falls back to its cover when no usable video exists; originals are not copied and Wallpaper Engine does not need to run.
+- **Wallpaper Engine** — Choose **Import → Wallpaper Engine sync** in the sidebar to read installed projects from your local Steam libraries, preferring a project's embedded MP4. Falls back to its cover when no usable video exists; originals are not copied and Wallpaper Engine does not need to run.
 
 </details>
 
@@ -130,7 +130,7 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 - **Text** — Double-click to edit. Search fonts or import local TTF, OTF, WOFF, or WOFF2 files up to 20 MB. Four styles (title, subtitle, quote, neon), weights from thin to extra-bold, italic, underline, strikethrough, uppercase, size, line height, letter spacing, color, solid/gradient/texture fill, plus glow, stroke, shadow, and a background bar.
 - **Background & effects** — Use the base image or a pure gradient (eight presets; linear, radial, or solid). Tune base opacity, scale, offset, brightness, saturation, contrast, hue, and soft focus; six filters plus a starlight effect.
 - **Motion preview** — Float, breathe, sway, push, and flicker, with adjustable period and amplitude. Motion is preview-only; export and applied wallpapers are static PNGs.
-- **Export & save** — `Ctrl / ⌘ + E` exports a static PNG. `Ctrl / ⌘ + S` saves the work as a wallpaper and applies it immediately while keeping layers, fonts, and assets, so you can reopen it from *Works* later.
+- **Export & save** — `Ctrl / ⌘ + E` exports a static PNG. `Ctrl / ⌘ + S` saves the work as a wallpaper and applies it immediately while keeping layers, fonts, and assets, so you can reopen it from *My Wallpapers → Downloaded* later.
 
 </details>
 
@@ -138,8 +138,8 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 <summary><strong>Local-first & Privacy</strong></summary>
 
 - Wallpapers, imported copies, thumbnails, project files, and style settings are stored on this computer and are never uploaded to the cloud.
-- Network access is used only for on-demand preset downloads. The download source is chosen by the public IP: **mainland China IPs prefer npmmirror** (versioned media-package tarballs on `registry.npmmirror.com`), **other regions prefer GitHub directly**; if either fails, the other sources are tried (including the public accelerators `gh-proxy.com` and `ghfast.top`). Downloads respect Windows system proxy settings and `HTTPS_PROXY` / `HTTP_PROXY`, or a dedicated proxy via `DSH_WHALE_MEDIA_PROXY`.
-- Set `DSH_WHALE_MEDIA_REGION` to `cn` or `global` to pin the route (by default a lightweight public IP-country lookup is used). `DSH_WHALE_MEDIA_NPM_BASE` overrides the npmmirror base URL, or set it to `off` to disable the domestic source. `DSH_WHALE_MEDIA_MIRRORS` replaces the public accelerator list (or `off` for direct connections only), and `DSH_WHALE_MEDIA_BASE` points to your own mirror directory. Fully restart DSH after changing environment variables.
+- Network access is used when installing any official wallpaper (static or live). Live wallpapers choose a source by public IP: **mainland China IPs prefer npmmirror** (versioned media-package tarballs on `registry.npmmirror.com`), **other regions prefer GitHub Releases directly**. Static wallpapers download from a pinned GitHub source with jsDelivr and public accelerators as fallbacks; every source must pass SHA-256 verification. Downloads respect Windows system proxy settings and `HTTPS_PROXY` / `HTTP_PROXY`, or a dedicated proxy via `DSH_WHALE_MEDIA_PROXY`.
+- Set `DSH_WHALE_MEDIA_REGION` to `cn` or `global` to pin the route (by default a lightweight public IP-country lookup is used). `DSH_WHALE_MEDIA_NPM_BASE` overrides the npmmirror base URL, or set it to `off` to disable the domestic source. `DSH_WHALE_MEDIA_MIRRORS` replaces the public accelerator list (or `off` for direct connections only), `DSH_WHALE_MEDIA_BASE` points to your own mirror for live wallpapers, and `DSH_WHALE_STATIC_BASE` does the same for static wallpapers. Fully restart DSH after changing environment variables.
 - Clearing the DSH WebView's site data may also remove imported wallpaper copies and local projects; keep your original files.
 
 </details>
@@ -158,7 +158,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 | Shortcut | Action |
 | --- | --- |
 | `Alt + Shift + W` | Open or focus Whale Isle |
-| `Esc` | Leave pick mode / close a menu / stop motion preview |
+| `Esc` | Close wallpaper details / leave pick mode / close a menu / stop motion preview |
 | `Ctrl / ⌘ + B` | Toggle *Pick element* in Interface Atelier |
 | `Ctrl / ⌘ + S` | Wallpaper Studio: save & apply |
 | `Ctrl / ⌘ + E` | Wallpaper Studio: export a static PNG |
@@ -175,8 +175,8 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 ## 06 · Compatibility & Data
 
 - Built for **DeepSeek Harness 0.3.0-rc.4** (`0.3.0-rc.4` through `<0.3.1-0`).
-- Dynamic presets install to `~/.dsh/data/dsh-whale-isle-wallpaper/presets/` by default, are verified by SHA-256, and replace files atomically. Installed videos can be uninstalled from wallpaper details; removing the active one restores the default static wallpaper.
-- Offline bundles include every preset video; a source checkout with all `art/*.mp4` files also counts as installed.
+- Official wallpapers install to `~/.dsh/data/dsh-whale-isle-wallpaper/presets/` by default, are verified by SHA-256, and replace files atomically. Both installed static and live wallpapers can be uninstalled from wallpaper details; removing the active one switches to another installed wallpaper, or leaves no wallpaper applied when none remain.
+- The plugin package no longer carries official wallpaper originals. `art/` and `lib/assets/` keep only the UI background `background.mp4`, brand icons, discovery illustrations, and preview thumbnails. Keep downloaded files for offline use, or reinstall them online after uninstalling.
 - Video playback depends on the media formats supported by your DSH client.
 
 <a id="development"></a>
