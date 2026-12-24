@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/ByteArbor/dsh-whale-isle-wallpaper">
-    <img src="docs/media/banner.jpg" alt="鲸屿壁纸 · Whale Isle Wallpaper" width="100%">
+    <img src="docs/media/banner.jpg?v=2.2.0" alt="鲸屿壁纸 · Whale Isle Wallpaper" width="100%">
   </a>
 </p>
 
@@ -36,15 +36,15 @@
 <a id="chapters"></a>
 ## 01 · 三幕，三种心境
 
-<p align="center"><img src="docs/media/gallery.jpg" alt="壁纸库：焦点 CoverFlow、全部壁纸与按需下载" width="100%"></p>
+<p align="center"><img src="docs/media/gallery.jpg?v=2.2.0" alt="壁纸库：焦点 CoverFlow、全部壁纸与按需下载" width="100%"></p>
 
 <p align="center"><sub><strong>第一幕 · 壁纸库</strong> — 二十张官方壁纸全部按需线上下载；本地导入、收藏搜索、制作壁纸与 Wallpaper Engine 同步都在同一个窗口里。</sub></p>
 
-<p align="center"><img src="docs/media/theme.jpg" alt="界面样式：动态壁纸上的单元素点选、材质预设与本机字体列表" width="100%"></p>
+<p align="center"><img src="docs/media/theme.jpg?v=2.2.0" alt="界面样式：动态壁纸上的单元素点选、材质预设与本机字体列表" width="100%"></p>
 
 <p align="center"><sub><strong>第二幕 · 界面样式</strong> — 点哪一处，就雕哪一处。在实时镜像的 DSH 工作台里选中单个元素，调材质、字体与光效；搜索结果、本机字体与实时预览，都留在眼前。</sub></p>
 
-<p align="center"><img src="docs/media/studio.jpg" alt="壁纸工作台：图层、模板、文字与动效预览" width="100%"></p>
+<p align="center"><img src="docs/media/studio.jpg?v=2.2.0" alt="壁纸工作台：图层、模板、文字与动效预览" width="100%"></p>
 
 <p align="center"><sub><strong>第三幕 · 壁纸工作台</strong> — 十二种图层、四套排版模板、可导入字体与五种动效预览；把灵感拖进画布，导出 PNG 或另存并应用为壁纸。</sub></p>
 
@@ -54,19 +54,19 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/media/preview.mp4"><img src="docs/media/preview.webp" alt="鲸屿壁纸功能影片 · 自动循环预览" width="100%"></a><br>
+      <a href="docs/media/preview.mp4?v=2.2.0"><img src="docs/media/preview.webp?v=2.2.0" alt="鲸屿壁纸功能影片 · 自动循环预览" width="100%"></a><br>
       <strong>功能影片 · 00:31</strong><br>
       <sub>自动循环预览 · 点击画面观看压缩版 MP4（约 4.0 MB）<br>从 CoverFlow 发现页到动态壁纸的界面样式，再到壁纸工作台，一段关于「换一片风景」的短片。中英双语字幕 · 无配音。</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="docs/media/operation.mp4"><img src="docs/media/operation.webp" alt="鲸屿壁纸操作演示 · 自动循环预览" width="100%"></a><br>
+      <a href="docs/media/operation.mp4?v=2.2.0"><img src="docs/media/operation.webp?v=2.2.0" alt="鲸屿壁纸操作演示 · 自动循环预览" width="100%"></a><br>
       <strong>操作演示 · 00:27</strong><br>
       <sub>自动循环预览 · 点击画面观看压缩版 MP4（约 3.0 MB）<br>三步上手：在线下载并应用一张壁纸、点选并调整界面样式、在壁纸工作台添加模板与图层。中英双语字幕 · 无配音。</sub>
     </td>
   </tr>
 </table>
 
-<p align="center"><a href="docs/media/preview.mp4">▶ 播放功能影片</a> · <a href="docs/media/operation.mp4">▶ 播放操作演示</a></p>
+<p align="center"><a href="docs/media/preview.mp4?v=2.2.0">▶ 播放功能影片</a> · <a href="docs/media/operation.mp4?v=2.2.0">▶ 播放操作演示</a></p>
 
 <p align="center"><img src="docs/media/ornament-tide.svg" width="480" alt=""></p>
 
@@ -144,9 +144,12 @@ dsh-whale-isle-wallpaper
 
 ### 潮汐手记 · Fresh from the tide
 
-- **字体选择更丰富** — 从 datalist 换成可搜索字体下拉，自动读取本机字体并保留常用字体回退；支持分组、实时预览与键盘选择。
-- **点选只改当前元素** — 界面点选改为基于唯一选择器定位，只调整你点中的组件，而不是整块区域。
-- **布局更稳定** — 修复滚动到「字体排版」后开启「启用自定义文字」导致界面上移、底部留白的问题；按钮、卡片与字体的调整现在都更可预期。
+**2.2.0 · 2026-12-24**
+
+- **发现页焕新** — 精选壁纸改为焦点向前的 CoverFlow：当前卡片居中放大，两侧卡片缩小、倾斜后退，每 5 秒自动轮换；轮播改用高清展示封面，不再叠加标题文案。
+- **全部壁纸与下载量** — 取消「热门壁纸」的「查看更多」，发现页直接显示全部壁纸（每行最多 4 张）；每张卡片左下角显示「下载量」，滚动到底部提示「已经到底啦~」，右下角提供回到顶部按钮。
+- **全部官方壁纸按需下载** — 20 张官方壁纸（6 张静态、14 张动态）不再随插件附带原文件，首次使用时在线下载并通过 SHA-256 校验；静态与动态壁纸都支持进度、取消、重试、卸载并进入「已下载」。
+- **更完整的界面与体验** — 全新鲸形品牌、完整英文界面、点击滑入且可随时关闭的壁纸详情、重新整理的侧栏，以及更清晰的动态背景。
 
 完整记录见 [CHANGELOG.md](CHANGELOG.md)。
 
