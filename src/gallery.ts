@@ -29,6 +29,7 @@ import sidebarStyles from './sidebar.css'
 import studioStyles from './studio.css'
 import stars from './stars.css'
 import vistaStyles from './vista.css'
+import motion from './motion.css'
 const categoryKeys: ReadonlySet<string> = new Set(categories.map(({ key }) => key))
 export class Gallery {
   private readonly lifetime = new AbortController()
@@ -68,7 +69,7 @@ export class Gallery {
     this.onClose = onClose
     this.host.id = 'whale-gallery'
     this.root.innerHTML =
-      '<style>' + styles + css + themeStyles + sidebarStyles + studioStyles + stars + vistaStyles + '</style>' + template
+      '<style>' + styles + css + themeStyles + sidebarStyles + studioStyles + stars + vistaStyles + motion + '</style>' + template
     this.dialog = find(this.root, 'dialog', HTMLDialogElement)
     this.dialog.classList.add('embedded')
     this.confirm = find(this.root, '#confirm', HTMLDialogElement)
@@ -448,6 +449,30 @@ export class Gallery {
     find(this.root, '.current-panel').scrollTop = 0
     this.syncBackToTop()
     this.syncHeroTimer()
+    this.revealView()
+  }
+  private reveal(element: HTMLElement | null, distance = 8): void {
+    if (!element || element.hidden || !element.isConnected) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    for (const animation of element.getAnimations()) {
+      if (animation.id === 'wg-reveal') animation.cancel()
+    }
+    element.animate(
+      [
+        { opacity: 0, transform: 'translateY(' + String(distance) + 'px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ],
+      { duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', id: 'wg-reveal' },
+    )
+  }
+  private revealView(): void {
+    if (this.tab === 'discover' && !this.search().value.trim()) {
+      this.reveal(find(this.root, '.discover'), 10)
+      return
+    }
+    this.reveal(find(this.root, '.grid'), 8)
+    const empty = find(this.root, '.empty')
+    if (empty.textContent) this.reveal(empty, 8)
   }
   private toggleFavorite(item: Wallpaper): void {
     const list = this.prefs.favorites
@@ -783,6 +808,47 @@ export class Gallery {
     const view = this.host.ownerDocument.defaultView
     return target instanceof Element || (view && target instanceof view.Element) ? target : null
   }
+  private bindPressFeedback(signal: AbortSignal): void {
+    this.root.addEventListener(
+      'pointerdown',
+      (event) => {
+        if ((event as PointerEvent).button !== 0) return
+        const target = this.eventElement(event)?.closest<HTMLElement>(
+          'button, summary, [role="button"]',
+        )
+        if (!target || target.matches(':disabled')) return
+        const win = target.ownerDocument.defaultView
+        if (!win || win.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        const scale = target.getBoundingClientRect().width >= 180 ? 0.985 : 0.965
+        const press = target.animate([{ scale: 1 }, { scale }], {
+          duration: 110,
+          easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+          fill: 'both',
+        }) as Animation | undefined
+        if (!press || typeof press.addEventListener !== 'function') return
+        let settled = false
+        const release = (): void => {
+          if (settled) return
+          settled = true
+          win.removeEventListener('pointerup', release)
+          win.removeEventListener('pointercancel', release)
+          win.removeEventListener('blur', release)
+          press.addEventListener(
+            'finish',
+            () => {
+              press.cancel()
+            },
+            { once: true },
+          )
+          press.reverse()
+        }
+        win.addEventListener('pointerup', release, { once: true })
+        win.addEventListener('pointercancel', release, { once: true })
+        win.addEventListener('blur', release, { once: true })
+      },
+      { signal, passive: true },
+    )
+  }
   private dispatchClick(event: MouseEvent): void {
     const button = this.eventElement(event)?.closest('button')
     if (!button) return
@@ -903,6 +969,7 @@ export class Gallery {
     if (background) void background.play().catch(() => undefined)
     this.refresh()
     this.syncHeroTimer()
+    this.revealView()
   }
   private enter(mode: string): void {
     this.clearNotice()
@@ -966,6 +1033,7 @@ export class Gallery {
   }
   private bindControls(): void {
     const signal = this.lifetime.signal
+    this.bindPressFeedback(signal)
     const click = (id: string, fn: () => void): void => {
       find(this.root, '#' + id).onclick = fn
     }

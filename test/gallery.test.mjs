@@ -2196,6 +2196,80 @@ test('online wallpapers install only from the details panel before they can be a
   assert.deepEqual(errors, [])
 })
 
+test('page switches and button presses animate smoothly, with a reduced-motion opt-out', async (t) => {
+  const host = await fixture()
+  t.after(() => host.close())
+  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
+  t.after(async () => await browser.close())
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const gallery = page.locator('#whale-gallery')
+  await page.goto(host.url, { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await page.locator('.whale-gallery-launch').click()
+  await gallery.locator('dialog[open]').waitFor()
+  await gallery.locator('.vista-nav [data-route=hot]').click()
+
+  // Switching a category replays a short content entrance on the result grid.
+  await gallery.locator('[data-tab=anime]').click()
+  assert.equal(
+    await gallery
+      .locator('.grid')
+      .evaluate((node) => node.getAnimations().some((animation) => animation.id === 'wg-reveal')),
+    true,
+  )
+
+  // Pressing any control eases its individual scale down and springs it back on release.
+  const favorite = gallery.locator('[data-id=ember-bear] .favorite')
+  await favorite.scrollIntoViewIfNeeded()
+  const box = await favorite.boundingBox()
+  assert.ok(box)
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(60)
+  assert.ok(
+    await favorite.evaluate((node) =>
+      node.getAnimations().some((animation) => animation.playState === 'running'),
+    ),
+  )
+  assert.notEqual(await favorite.evaluate((node) => getComputedStyle(node).scale), 'none')
+  await page.mouse.move(8, 8)
+  await page.mouse.up()
+  await page.waitForTimeout(320)
+  assert.equal(await favorite.evaluate((node) => getComputedStyle(node).scale), 'none')
+
+  // The full-page editors (Style, Studio) fade and lift in when opened.
+  await gallery.locator('#theme').click()
+  await gallery.locator('.lab').waitFor()
+  assert.match(
+    await gallery.locator('.lab').evaluate((node) => getComputedStyle(node).animationName),
+    /wg-page-in/,
+  )
+  await page.close()
+
+  // Reduced motion removes both CSS and scripted animation.
+  const calm = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce',
+  })
+  await calm.goto(host.url, { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await calm.locator('.whale-gallery-launch').click()
+  const reduced = calm.locator('#whale-gallery')
+  await reduced.locator('dialog[open]').waitFor()
+  await reduced.locator('.vista-nav [data-route=hot]').click()
+  await reduced.locator('[data-tab=anime]').click()
+  assert.equal(await reduced.locator('.grid').evaluate((node) => node.getAnimations().length), 0)
+  const calmFavorite = reduced.locator('[data-id=ember-bear] .favorite')
+  await calmFavorite.scrollIntoViewIfNeeded()
+  const calmBox = await calmFavorite.boundingBox()
+  assert.ok(calmBox)
+  await calm.mouse.move(calmBox.x + calmBox.width / 2, calmBox.y + calmBox.height / 2)
+  await calm.mouse.down()
+  await calm.waitForTimeout(60)
+  assert.equal(await calmFavorite.evaluate((node) => getComputedStyle(node).scale), 'none')
+  assert.equal(await calmFavorite.evaluate((node) => node.getAnimations().length), 0)
+  await calm.mouse.move(8, 8)
+  await calm.mouse.up()
+})
+
 test('preset install, cancel, uninstall and local download stay independent in the details panel', async (t) => {
   const host = await fixture({ onDemand: ['anime-girl', 'anime', 'kitten'], installDelay: 900 })
   t.after(() => host.close())
