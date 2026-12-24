@@ -2,6 +2,7 @@ import { build } from 'esbuild'
 import { mkdir, readFile, writeFile, readdir, rm } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 const pkg = JSON.parse(await readFile('package.json', 'utf8'))
+const mediaNpm = JSON.parse(await readFile('media-npm.json', 'utf8'))
 const refs = {}
 const files = {}
 const presetMeta = {}
@@ -16,11 +17,16 @@ for (const name of (await readdir('art')).sort()) {
   files[name] = filename
   refs[name] = 'plugins/' + pkg.name + '/assets/' + filename
   await writeFile('lib/assets/' + filename, data)
-  if (/^[a-z0-9-]+\.mp4$/.test(name) && name !== 'background.mp4')
-    presetMeta[name.slice(0, -4)] = {
+  if (/^[a-z0-9-]+\.mp4$/.test(name) && name !== 'background.mp4') {
+    const id = name.slice(0, -4)
+    const meta = {
       bytes: data.length,
       sha256: createHash('sha256').update(data).digest('hex'),
     }
+    if (typeof mediaNpm.versions[id] === 'string')
+      meta.npm = { package: mediaNpm.package, version: mediaNpm.versions[id] }
+    presetMeta[id] = meta
+  }
 }
 await writeFile('lib/preset-meta.json', JSON.stringify(presetMeta, null, 2) + '\n')
 await build({

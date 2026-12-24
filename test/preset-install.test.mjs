@@ -2,10 +2,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { createHash } from 'node:crypto'
+import { execFile } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { promisify } from 'node:util'
 
 const videoIds = [
   'anime-girl',
@@ -35,10 +37,31 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   for (const name of await readdir(join(libDir, 'assets')))
     if (name.endsWith('.mp4') && !name.startsWith('background.'))
       await rm(join(libDir, 'assets', name))
+  const npmRoot = join(work, 'npm-media')
+  await mkdir(join(npmRoot, 'package'), { recursive: true })
+  await writeFile(join(npmRoot, 'package', 'anime-girl.mp4'), media)
+  const npmArchive = join(work, 'media-package.tgz')
+  await promisify(execFile)(
+    process.platform === 'win32' ? 'tar.exe' : 'tar',
+    ['-czf', npmArchive, '-C', npmRoot, 'package'],
+    { windowsHide: true },
+  )
+  const npmArchiveBytes = await readFile(npmArchive)
   await writeFile(
     join(libDir, 'preset-meta.json'),
     JSON.stringify(
-      Object.fromEntries(videoIds.map((id) => [id, { bytes: media.length, sha256: digest }])),
+      Object.fromEntries(
+        videoIds.map((id) => [
+          id,
+          {
+            bytes: media.length,
+            sha256: digest,
+            ...(id === 'anime-girl'
+              ? { npm: { package: 'dsh-test-media', version: '1.0.0' } }
+              : {}),
+          },
+        ]),
+      ),
     ),
   )
 
@@ -49,8 +72,22 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
 
   let mode = 'ok'
   let slowResponse
+  let npmRequests = 0
   const mediaServer = createServer((req, res) => {
     const url = req.url ?? ''
+    if (url === '/npm-media/dsh-test-media/-/dsh-test-media-1.0.0.tgz') {
+      npmRequests++
+      if (mode === 'npm-fail') {
+        res.writeHead(503).end()
+        return
+      }
+      res.writeHead(200, {
+        'Content-Type': 'application/gzip',
+        'Content-Length': npmArchiveBytes.length,
+      })
+      res.end(npmArchiveBytes)
+      return
+    }
     const isMirror = url.startsWith('/mirror/')
     const pathname = isMirror ? new URL(url.slice('/mirror/'.length)).pathname : url
     if (!/^\/media\/[a-z0-9-]+\.mp4$/.test(pathname)) {
@@ -86,6 +123,7 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
     'http://127.0.0.1:' + String(mediaServer.address().port) + '/media/'
   process.env.DSH_WHALE_MEDIA_MIRRORS =
     'http://127.0.0.1:' + String(mediaServer.address().port) + '/mirror/'
+  process.env.DSH_WHALE_MEDIA_NPM_BASE = 'off'
 
   const plugin = await import(pathToFileURL(join(libDir, 'index.js')).href)
   let registration
@@ -236,4 +274,28 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
       .status,
     404,
   )
+
+  // The npmmirror channel is preferred: download the versioned npm tarball, unpack only
+  // package/<id>.mp4, then apply the same size and SHA-256 verification as GitHub assets.
+  mode = 'ok'
+  process.env.DSH_WHALE_MEDIA_NPM_BASE =
+    'http://127.0.0.1:' + String(mediaServer.address().port) + '/npm-media/'
+  const npmBefore = npmRequests
+  response = await fetch(base + '/whale-gallery/presets/anime-girl/install', { method: 'POST' })
+  assert.equal(response.status, 202)
+  const npmGirl = await waitFor(async () => {
+    const value = await status('anime-girl')
+    return value.installed && !value.state ? value : undefined
+  }, 'anime-girl installed from npmmirror tarball')
+  assert.equal(npmGirl.installed, true)
+  assert.ok(npmRequests > npmBefore, 'npmmirror tarball should be requested')
+  assert.equal((await stat(installedFile)).size, media.length)
+  assert.equal(
+    createHash('sha256').update(await readFile(installedFile)).digest('hex'),
+    digest,
+  )
+  await assert.rejects(stat(join(presetDir, 'anime-girl.mp4.part')))
+  await assert.rejects(stat(join(presetDir, 'anime-girl.mp4.tgz.part')))
+  response = await fetch(base + '/whale-gallery/presets/anime-girl', { method: 'DELETE' })
+  assert.equal(response.status, 200)
 })
