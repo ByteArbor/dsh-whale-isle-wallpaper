@@ -54,14 +54,56 @@ function npmPresetURL(meta) {
     return ''
   return base + npm.package + '/-/' + npm.package + '-' + npm.version + '.tgz'
 }
-function presetSources(id, meta) {
+const regionCache = { at: 0, value: '' }
+async function countryFrom(url, pick) {
+  const response = await fetch(url, {
+    headers: { 'User-Agent': 'dsh-whale-isle-wallpaper' },
+    signal: AbortSignal.timeout(5000),
+  })
+  if (!response.ok) throw new Error('geo ' + response.status)
+  return pick(await response.text())
+}
+async function mediaRegion() {
+  const raw = process.env.DSH_WHALE_MEDIA_REGION?.trim()
+  if (raw) {
+    if (/^(?:cn|china|mainland)$/i.test(raw)) return 'cn'
+    if (/^(?:global|intl|international|world)$/i.test(raw)) return 'global'
+  }
+  if (regionCache.value && Date.now() - regionCache.at < 6 * 60 * 60 * 1000)
+    return regionCache.value
+  const probes = [
+    () => countryFrom('https://api.country.is/', (text) => JSON.parse(text).country),
+    () => countryFrom('https://api.ip.sb/geoip', (text) => JSON.parse(text).country_code),
+    () => countryFrom('https://ipinfo.io/json', (text) => JSON.parse(text).country),
+    () =>
+      countryFrom(
+        'https://www.cloudflare.com/cdn-cgi/trace',
+        (text) => /^loc=([A-Z]{2})$/m.exec(text)?.[1],
+      ),
+  ]
+  const results = await Promise.allSettled(probes.map((probe) => probe()))
+  for (const result of results) {
+    if (result.status !== 'fulfilled') continue
+    const code = String(result.value ?? '').toUpperCase()
+    if (!/^[A-Z]{2}$/.test(code)) continue
+    const region = code === 'CN' ? 'cn' : 'global'
+    regionCache.at = Date.now()
+    regionCache.value = region
+    return region
+  }
+  // Keep mainland users on the domestic source when IP lookup is unavailable.
+  return 'cn'
+}
+async function presetSources(id, meta) {
   const primary = new URL(id + '.mp4', mediaBase).href
   const sources = []
   const npm = npmPresetURL(meta)
-  // npmmirror is the first source for users in mainland China. Its tarball is unpacked
-  // locally and must still match the SHA-256 shared with the GitHub asset.
-  if (npm) sources.push({ kind: 'npm', url: npm })
+  const npmSource = npm ? { kind: 'npm', url: npm } : undefined
+  // Route by the public IP's country: mainland China prefers npmmirror, everywhere else
+  // prefers GitHub. Both remain fallbacks for each other; the SHA-256 is shared.
+  if (npmSource && (await mediaRegion()) === 'cn') sources.push(npmSource)
   sources.push({ kind: 'mp4', url: primary })
+  if (npmSource && !sources.includes(npmSource)) sources.push(npmSource)
   const configured = mirrorPrefixes(process.env.DSH_WHALE_MEDIA_MIRRORS)
   const prefixes = configured ?? (mediaBase === releaseBase ? bundledMirrors : [])
   for (const prefix of prefixes) {
@@ -500,7 +542,7 @@ async function extractPresetArchive(archive, output, id) {
 async function runPresetInstall(job, id, meta, part, target) {
   const archive = target + '.tgz.part'
   try {
-    const sources = presetSources(id, meta)
+    const sources = await presetSources(id, meta)
     let failure = 'download-failed'
     for (const source of sources) {
       if (job.cancelled) break

@@ -138,8 +138,8 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 <summary><strong>Local-first & Privacy</strong></summary>
 
 - Wallpapers, imported copies, thumbnails, project files, and style settings are stored on this computer and are never uploaded to the cloud.
-- Network access is used only for on-demand preset downloads. Downloads prefer the **npmmirror domestic source** (versioned media-package tarballs on `registry.npmmirror.com`), then fall back to GitHub directly and public accelerators (`gh-proxy.com`, `ghfast.top`). Downloads respect Windows system proxy settings and `HTTPS_PROXY` / `HTTP_PROXY`, or a dedicated proxy via `DSH_WHALE_MEDIA_PROXY`.
-- `DSH_WHALE_MEDIA_NPM_BASE` overrides the npmmirror base URL, or set it to `off` to disable the domestic source. `DSH_WHALE_MEDIA_MIRRORS` replaces the public accelerator list (or `off` for direct connections only), and `DSH_WHALE_MEDIA_BASE` points to your own mirror directory. Fully restart DSH after changing environment variables.
+- Network access is used only for on-demand preset downloads. The download source is chosen by the public IP: **mainland China IPs prefer npmmirror** (versioned media-package tarballs on `registry.npmmirror.com`), **other regions prefer GitHub directly**; if either fails, the other sources are tried (including the public accelerators `gh-proxy.com` and `ghfast.top`). Downloads respect Windows system proxy settings and `HTTPS_PROXY` / `HTTP_PROXY`, or a dedicated proxy via `DSH_WHALE_MEDIA_PROXY`.
+- Set `DSH_WHALE_MEDIA_REGION` to `cn` or `global` to pin the route (by default a lightweight public IP-country lookup is used). `DSH_WHALE_MEDIA_NPM_BASE` overrides the npmmirror base URL, or set it to `off` to disable the domestic source. `DSH_WHALE_MEDIA_MIRRORS` replaces the public accelerator list (or `off` for direct connections only), and `DSH_WHALE_MEDIA_BASE` points to your own mirror directory. Fully restart DSH after changing environment variables.
 - Clearing the DSH WebView's site data may also remove imported wallpaper copies and local projects; keep your original files.
 
 </details>
