@@ -8,7 +8,7 @@ import { createServer } from 'node:http'
 
 test('wallpapers are downloaded online instead of bundled locally', async () => {
   const assets = await readdir('lib/assets')
-  assert.equal(assets.filter((name) => /-sm\.[a-f0-9]{12}\.webp$/.test(name)).length, 20)
+  assert.equal(assets.filter((name) => /-sm\.[a-f0-9]{12}\.webp$/.test(name)).length, 38)
   // Only the UI background video is bundled; every wallpaper full-size asset is online-only.
   const videos = assets.filter((name) => /\.[a-f0-9]{12}\.mp4$/.test(name))
   assert.equal(videos.length, 1)
@@ -16,8 +16,9 @@ test('wallpapers are downloaded online instead of bundled locally', async () => 
   assert.equal(assets.filter((name) => /\.(?:jpe?g|png)$/i.test(name)).length, 0)
   const meta = JSON.parse(await readFile('preset-meta.json', 'utf8'))
   const entries = Object.values(meta)
-  assert.equal(entries.length, 20)
-  assert.equal(entries.filter((entry) => entry.isVideo).length, 14)
+  assert.equal(entries.length, 38)
+  assert.equal(entries.filter((entry) => entry.isVideo).length, 16)
+  assert.equal(entries.filter((entry) => entry.release === true && !entry.isVideo).length, 16)
   for (const name of await readdir('art')) assert.equal(entries.some((entry) => entry.file === name), false, name)
   for (const entry of entries) assert.equal(assets.some((name) => name.startsWith(entry.file + '.') || name.startsWith(entry.file.replace(/\.\w+$/, '') + '.')), false, entry.file)
   for (const legacy of ['whale', 'coast', 'mist', 'orbit', 'aurora', 'gate', 'jelly', 'desert'])
@@ -78,9 +79,27 @@ test('the local plugin exposes only the UI background until wallpapers are insta
     'anime-street',
     'light-anime',
     'anime-basket',
+    'ember-bear',
+    'mecha-neon',
+    'crossing-anime',
+    'whale-office',
+    'lowlight-profile',
+    'laptop-cat',
+    'cool-ring',
+    'night-dress',
+    'wood-room',
+    'headphone-cats',
+    'paper-bag-cat',
+    'stacked-cats',
+    'windows-nebula',
+    'alpine-mirror',
+    'summer-tree',
+    'lone-tree-night',
+    'sky-pier',
+    'orange-isle',
   ]
   const presets = await (await fetch(url + '/whale-gallery/presets')).json()
-  assert.equal(presets.presets.length, 20)
+  assert.equal(presets.presets.length, 38)
   assert.ok(presets.presets.every((preset) => preset.installed === false && preset.bundled === false))
   assert.deepEqual(
     presets.presets.map((preset) => preset.id).sort(),
@@ -120,6 +139,24 @@ const presetIds = [
   'anime-street',
   'light-anime',
   'anime-basket',
+  'ember-bear',
+  'mecha-neon',
+  'crossing-anime',
+  'whale-office',
+  'lowlight-profile',
+  'laptop-cat',
+  'cool-ring',
+  'night-dress',
+  'wood-room',
+  'headphone-cats',
+  'paper-bag-cat',
+  'stacked-cats',
+  'windows-nebula',
+  'alpine-mirror',
+  'summer-tree',
+  'lone-tree-night',
+  'sky-pier',
+  'orange-isle',
 ]
 const fixtureVideoIds = new Set([
   'anime-girl',
@@ -136,6 +173,8 @@ const fixtureVideoIds = new Set([
   'anime-street',
   'light-anime',
   'anime-basket',
+  'mecha-neon',
+  'whale-office',
 ])
 const fixture = async (options = {}) => {
   const onDemand = new Set(options.onDemand ?? [])
@@ -477,7 +516,7 @@ test('gallery with Chromium', async (t) => {
   await t.test('discovery previews keep the applied wallpaper and support search and favorites', async () => {
     assert.equal(await control('.current-meta h2').innerText(), '日落海岸')
     assert.equal(await control('.genres button').count(), 6)
-    assert.equal(await control('.recent button').count(), 33)
+    assert.equal(await control('.recent button').count(), presetIds.length + 13)
     assert.equal(await control('.latest-heading [data-route=latest]').count(), 0)
     const discoverIds = await control('.recent button').evaluateAll((nodes) =>
       nodes.map((node) => node.dataset.preview),
@@ -517,7 +556,7 @@ test('gallery with Chromium', async (t) => {
     await Promise.all(images.map((image) => image.decode()))
     return images.map((image) => image.naturalWidth)
   })
-  assert.equal(sizes.length, 20)
+  assert.equal(sizes.length, 38)
   assert.ok(sizes.every((width) => width > 0))
   assert.equal(await control('.topbar #addMenu, .topbar #toolsMenu, .topbar #import, .topbar #sync, .topbar #theme').count(), 0)
   assert.equal(await control('.topbar .appbar-actions .round').count(), 1)
@@ -577,12 +616,12 @@ test('gallery with Chromium', async (t) => {
         ]),
       ),
       [
-        ['hot', '热门', '20'],
-        ['people', '人物', '3'],
-        ['anime', '二次元', '11'],
-        ['scenery', '风景', '2'],
-        ['animals', '动物', '2'],
-        ['minimal', '极简', '2'],
+        ['hot', '热门', '38'],
+        ['people', '人物', '8'],
+        ['anime', '二次元', '15'],
+        ['scenery', '风景', '7'],
+        ['animals', '动物', '5'],
+        ['minimal', '极简', '3'],
         ['saved', '收藏', '0'],
         ['downloaded', '已下载', '0'],
         ['synced', '已同步壁纸', '0'],
@@ -602,7 +641,7 @@ test('gallery with Chromium', async (t) => {
     await click('[data-tab=people]')
     assert.deepEqual(
       await control('.grid article').evaluateAll((nodes) => nodes.map((node) => node.dataset.id)),
-      ['cartoon-3d', 'city-skyline', 'cozy-portrait'],
+      ['cartoon-3d', 'city-skyline', 'cozy-portrait', 'lowlight-profile', 'laptop-cat', 'cool-ring', 'night-dress', 'wood-room'],
     )
     await click('.vista-nav [data-route=downloaded]')
     await control('.mine-bar').waitFor()
@@ -617,7 +656,7 @@ test('gallery with Chromium', async (t) => {
     await click('[data-tab=hot]')
     await control('.mine-bar').waitFor({ state: 'hidden' })
     assert.equal(await control('.vista-nav [data-route=hot]').getAttribute('aria-current'), 'page')
-    assert.equal(await control('article').count(), 20)
+    assert.equal(await control('article').count(), 38)
   })
   await t.test('full-window wallpaper keeps the Windows caption tint in sync', async () => {
     const fill = () =>
@@ -778,8 +817,8 @@ test('gallery with Chromium', async (t) => {
     await notice('已取消收藏「二次元少女」')
     await active('anime-girl')
   })
-  await t.test('twenty bundled wallpapers and rapid selection', async () => {
-    assert.equal(await control('article').count(), 20)
+  await t.test('thirty-eight wallpapers and rapid selection', async () => {
+    assert.equal(await control('article').count(), 38)
     await click('[data-id=anime-girl] .choose')
     await active('anime-girl')
     await control('.grid').evaluate((grid) => {
@@ -889,6 +928,66 @@ test('gallery with Chromium', async (t) => {
         .first()
         .evaluate((node) => getComputedStyle(node).backdropFilter),
       /22px/,
+    )
+  })
+  await t.test('every new wallpaper brings its own tuned appearance', async () => {
+    const tuned = [
+      ['ember-bear', '23px', 'rgb(59, 35, 24)', '26px'],
+      ['mecha-neon', '22px', 'rgb(238, 248, 255)', '20px'],
+      ['crossing-anime', '24px', 'rgb(35, 41, 45)', '22px'],
+      ['whale-office', '24px', 'rgb(26, 42, 72)', '26px'],
+      ['lowlight-profile', '22px', 'rgb(247, 235, 225)', '22px'],
+      ['laptop-cat', '24px', 'rgb(50, 38, 31)', '24px'],
+      ['cool-ring', '22px', 'rgb(34, 36, 41)', '20px'],
+      ['night-dress', '22px', 'rgb(247, 244, 239)', '24px'],
+      ['wood-room', '24px', 'rgb(53, 34, 22)', '24px'],
+      ['headphone-cats', '23px', 'rgb(61, 46, 55)', '26px'],
+      ['paper-bag-cat', '24px', 'rgb(58, 40, 27)', '26px'],
+      ['stacked-cats', '22px', 'rgb(248, 241, 233)', '26px'],
+      ['windows-nebula', '22px', 'rgb(239, 249, 255)', '22px'],
+      ['alpine-mirror', '24px', 'rgb(38, 42, 66)', '24px'],
+      ['summer-tree', '22px', 'rgb(23, 54, 46)', '24px'],
+      ['lone-tree-night', '22px', 'rgb(250, 239, 234)', '24px'],
+      ['sky-pier', '22px', 'rgb(18, 51, 78)', '24px'],
+      ['orange-isle', '24px', 'rgb(61, 41, 19)', '24px'],
+    ]
+    const looks = new Set()
+    for (const [id, blur, ink, radius] of tuned) {
+      await click('[data-id=' + id + '] .choose')
+      await active(id)
+      await page.waitForFunction(
+        ({ blur, ink }) => {
+          const card = document.querySelector('[data-composer-card]')
+          if (!card) return false
+          const style = getComputedStyle(card)
+          return style.backdropFilter.includes(blur) && style.color === ink
+        },
+        { blur, ink },
+      )
+      const look = await page.locator('[data-composer-card]').first().evaluate((node) => {
+        const style = getComputedStyle(node)
+        return {
+          backgroundImage: style.backgroundImage,
+          borderRadius: style.borderRadius,
+          color: style.color,
+          sidebarFilter: getComputedStyle(document.querySelector('[data-slot="sidebar"] > div'))
+            .backdropFilter,
+        }
+      })
+      assert.match(look.backgroundImage, /linear-gradient/, id)
+      assert.equal(look.borderRadius, radius, id)
+      assert.equal(look.color, ink, id)
+      assert.equal(look.sidebarFilter, 'none', id)
+      looks.add(look.backgroundImage + '|' + look.color + '|' + look.borderRadius)
+    }
+    assert.equal(looks.size, tuned.length)
+    await click('[data-id=deepseek] .choose')
+    await active('deepseek')
+    await page.waitForFunction(
+      () =>
+        !getComputedStyle(document.querySelector('[data-composer-card]')).backdropFilter.includes(
+          '23px',
+        ),
     )
   })
   await t.test('image and invalid file in one batch, restore after reload', async () => {
@@ -1852,7 +1951,7 @@ test('discover defaults to the most-downloaded wallpapers, shows counts, and aut
 
   await control('.vista-nav [data-route=hot]').click()
   assert.equal(await control('.bar button[data-view=mine]').count(), 0)
-  assert.equal(await control('.grid article .download-count').count(), 20)
+  assert.equal(await control('.grid article .download-count').count(), 38)
   assert.equal(await control('[data-id=anime] .download-count-value').innerText(), '36')
   assert.equal(await control('[data-id=deepseek] .download-count-value').innerText(), '0')
   assert.deepEqual(errors, [])

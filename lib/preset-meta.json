@@ -174,5 +174,129 @@
       "package": "dsh-whale-isle-wallpaper-media",
       "version": "1.0.13"
     }
+  },
+  "ember-bear": {
+    "file": "ember-bear.jpg",
+    "isVideo": false,
+    "bytes": 1310443,
+    "sha256": "636e76a6fddeb1b953117d451f2538a72c1915beec6c878990a6b71f7e289649",
+    "release": true
+  },
+  "mecha-neon": {
+    "file": "mecha-neon.mp4",
+    "isVideo": true,
+    "bytes": 11328241,
+    "sha256": "9a8250653de5f4a691b2c807fd180b14d00056515c1e3e21308941342ec39e04"
+  },
+  "crossing-anime": {
+    "file": "crossing-anime.jpg",
+    "isVideo": false,
+    "bytes": 2558277,
+    "sha256": "dff8b1363f5dd6c5d62ea4146918b75146925303e07b13590ebb9f18787eca7b",
+    "release": true
+  },
+  "whale-office": {
+    "file": "whale-office.mp4",
+    "isVideo": true,
+    "bytes": 39730981,
+    "sha256": "dae510630471c7134e98209046cac080bcd3e362035e8eb59d6709d0d2648217"
+  },
+  "lowlight-profile": {
+    "file": "lowlight-profile.jpg",
+    "isVideo": false,
+    "bytes": 683464,
+    "sha256": "0712cf0f183f5683c2427ad5ec12d4802ea8ff744a4a35191e2c0401d1b2c6de",
+    "release": true
+  },
+  "laptop-cat": {
+    "file": "laptop-cat.jpg",
+    "isVideo": false,
+    "bytes": 864710,
+    "sha256": "8d6f0025fc80aed78dc2785454a3c4553dc270a4d30782d2c5da5735511a9b1c",
+    "release": true
+  },
+  "cool-ring": {
+    "file": "cool-ring.jpg",
+    "isVideo": false,
+    "bytes": 2050919,
+    "sha256": "aae6055623be9b7974df65cf1a42b2724de84a8a2050acd8c326f6d2f61302df",
+    "release": true
+  },
+  "night-dress": {
+    "file": "night-dress.jpg",
+    "isVideo": false,
+    "bytes": 1140713,
+    "sha256": "c2cff63567c363e9b1a40c9923c1d161fd6d65e6531b9ba12109ee98e8df54a2",
+    "release": true
+  },
+  "wood-room": {
+    "file": "wood-room.jpg",
+    "isVideo": false,
+    "bytes": 1118966,
+    "sha256": "7832a402bcedade11fe136f2130142e870b4491b390424d9982b1de9abc87bce",
+    "release": true
+  },
+  "headphone-cats": {
+    "file": "headphone-cats.jpg",
+    "isVideo": false,
+    "bytes": 1598507,
+    "sha256": "f4d18e451dbf2b1b4a18e8e4206e311f6ab5c0cd1721cee73f8d1b89e209c5c4",
+    "release": true
+  },
+  "paper-bag-cat": {
+    "file": "paper-bag-cat.jpg",
+    "isVideo": false,
+    "bytes": 1096322,
+    "sha256": "76859dd3defaf5618cebcb6d572bff04583ad2d794a8e131ff0bf77c45bfec63",
+    "release": true
+  },
+  "stacked-cats": {
+    "file": "stacked-cats.jpg",
+    "isVideo": false,
+    "bytes": 1191384,
+    "sha256": "af42e1ae2bbdb8699b0e781d9ea470bbb6e989e9c5ee65d7e5c6630fd988d490",
+    "release": true
+  },
+  "windows-nebula": {
+    "file": "windows-nebula.jpg",
+    "isVideo": false,
+    "bytes": 944506,
+    "sha256": "be018009d024bf33961a706ba8b465d1574597dcfe5c8d494301aa522d99c528",
+    "release": true
+  },
+  "alpine-mirror": {
+    "file": "alpine-mirror.jpg",
+    "isVideo": false,
+    "bytes": 3678681,
+    "sha256": "d1a91dbd55ab32e18adc4e17e046729ef71137bb52839fe70e2c65f8fd970512",
+    "release": true
+  },
+  "summer-tree": {
+    "file": "summer-tree.jpg",
+    "isVideo": false,
+    "bytes": 5092839,
+    "sha256": "352995b54e03c96af01639d277b890564d9ff17742e700e4caa38acac117bf0b",
+    "release": true
+  },
+  "lone-tree-night": {
+    "file": "lone-tree-night.jpg",
+    "isVideo": false,
+    "bytes": 2305582,
+    "sha256": "c692ed41ca38346609c69018de8b69c7c1dc2b16854a13e5f36fbc51ef8973ef",
+    "release": true
+  },
+  "sky-pier": {
+    "file": "sky-pier.jpg",
+    "isVideo": false,
+    "bytes": 1778838,
+    "sha256": "428d62af11e6be9b86d13420bd440b0bd6c092b7fd0b7ffde66b25463e0128fe",
+    "release": true
+  },
+  "orange-isle": {
+    "file": "orange-isle.jpg",
+    "isVideo": false,
+    "bytes": 5120300,
+    "sha256": "557d048bc5b059bbdbfdc15d52f86e609c668cf8451281258a4ee897a48815cd",
+    "release": true
   }
 }

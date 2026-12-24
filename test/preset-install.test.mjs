@@ -72,6 +72,13 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
         bytes: staticMedia.length,
         sha256: staticDigest,
       },
+      'release-static': {
+        file: 'release-static.jpg',
+        isVideo: false,
+        bytes: staticMedia.length,
+        sha256: staticDigest,
+        release: true,
+      },
     }),
   )
 
@@ -109,6 +116,11 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
       res.end(staticMedia)
       return
     }
+    if (pathname === '/media/release-static.jpg') {
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': staticMedia.length })
+      res.end(staticMedia)
+      return
+    }
     if (!/^\/media\/[a-z0-9-]+\.mp4$/.test(pathname)) {
       res.writeHead(404).end()
       return
@@ -138,10 +150,9 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
     slowResponse?.destroy()
     mediaServer.close()
   })
-  process.env.DSH_WHALE_MEDIA_BASE =
-    'http://127.0.0.1:' + String(mediaServer.address().port) + '/media/'
-  process.env.DSH_WHALE_STATIC_BASE =
-    'http://127.0.0.1:' + String(mediaServer.address().port) + '/static/'
+  const mediaHost = 'http://127.0.0.1:' + String(mediaServer.address().port)
+  process.env.DSH_WHALE_MEDIA_BASE = mediaHost + '/media/'
+  process.env.DSH_WHALE_STATIC_BASE = mediaHost + '/static/'
   process.env.DSH_WHALE_MEDIA_MIRRORS =
     'http://127.0.0.1:' + String(mediaServer.address().port) + '/mirror/'
   process.env.DSH_WHALE_MEDIA_NPM_BASE = 'off'
@@ -208,6 +219,32 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   assert.equal(response.status, 200)
   await assert.rejects(stat(installedStatic))
   assert.deepEqual([(await status('deepseek')).installed, (await status('deepseek')).bundled], [false, false])
+
+  // Static presets marked release: true live in the media Release (same host as the videos)
+  // unless an explicit static mirror is configured.
+  delete process.env.DSH_WHALE_STATIC_BASE
+  try {
+    response = await fetch(base + '/whale-gallery/presets/release-static/install', {
+      method: 'POST',
+    })
+    assert.equal(response.status, 202)
+    const releaseStatic = await waitFor(async () => {
+      const value = await status('release-static')
+      return value.installed && !value.state ? value : undefined
+    }, 'release-hosted static installed')
+    assert.equal(releaseStatic.isVideo, false)
+    const installedReleaseStatic = join(presetDir, 'release-static.jpg')
+    assert.equal((await stat(installedReleaseStatic)).size, staticMedia.length)
+    assert.equal(
+      createHash('sha256').update(await readFile(installedReleaseStatic)).digest('hex'),
+      staticDigest,
+    )
+    response = await fetch(base + '/whale-gallery/presets/release-static', { method: 'DELETE' })
+    assert.equal(response.status, 200)
+    await assert.rejects(stat(installedReleaseStatic))
+  } finally {
+    process.env.DSH_WHALE_STATIC_BASE = mediaHost + '/static/'
+  }
 
   let girl = await status('anime-girl')
   assert.deepEqual(
