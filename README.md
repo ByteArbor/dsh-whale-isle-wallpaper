@@ -36,11 +36,11 @@
 <a id="chapters"></a>
 ## 01 · 三幕，三种心境
 
-<p align="center"><img src="docs/media/gallery.jpg" alt="壁纸库：动态壁纸、按需安装与 Wallpaper Engine 同步" width="100%"></p>
+<p align="center"><img src="docs/media/gallery.jpg" alt="壁纸库：焦点 CoverFlow、全部壁纸与按需下载" width="100%"></p>
 
 <p align="center"><sub><strong>第一幕 · 壁纸库</strong> — 二十张官方壁纸全部按需线上下载；本地导入、收藏搜索、制作壁纸与 Wallpaper Engine 同步都在同一个窗口里。</sub></p>
 
-<p align="center"><img src="docs/media/theme.jpg" alt="界面样式：单元素点选、材质预设与本机字体列表" width="100%"></p>
+<p align="center"><img src="docs/media/theme.jpg" alt="界面样式：动态壁纸上的单元素点选、材质预设与本机字体列表" width="100%"></p>
 
 <p align="center"><sub><strong>第二幕 · 界面样式</strong> — 点哪一处，就雕哪一处。在实时镜像的 DSH 工作台里选中单个元素，调材质、字体与光效；搜索结果、本机字体与实时预览，都留在眼前。</sub></p>
 
@@ -55,13 +55,13 @@
   <tr>
     <td width="50%" valign="top">
       <a href="docs/media/preview.mp4"><img src="docs/media/preview.webp" alt="鲸屿壁纸功能影片 · 自动循环预览" width="100%"></a><br>
-      <strong>功能影片 · 00:25</strong><br>
-      <sub>自动循环预览 · 点击画面观看压缩版 MP4（约 1.9 MB）<br>从壁纸库到界面样式，再到壁纸工作台，一段关于「换一片风景」的短片。中英双语字幕 · 环境配乐。</sub>
+      <strong>功能影片 · 00:31</strong><br>
+      <sub>自动循环预览 · 点击画面观看压缩版 MP4（约 4.0 MB）<br>从 CoverFlow 发现页到动态壁纸的界面样式，再到壁纸工作台，一段关于「换一片风景」的短片。中英双语字幕 · 无配音。</sub>
     </td>
     <td width="50%" valign="top">
       <a href="docs/media/operation.mp4"><img src="docs/media/operation.webp" alt="鲸屿壁纸操作演示 · 自动循环预览" width="100%"></a><br>
-      <strong>操作演示 · 00:29</strong><br>
-      <sub>自动循环预览 · 点击画面观看压缩版 MP4（约 1.7 MB）<br>三步上手：换一张壁纸、点选一个组件、做一张新壁纸并应用。中英双语字幕 · 环境配乐。</sub>
+      <strong>操作演示 · 00:27</strong><br>
+      <sub>自动循环预览 · 点击画面观看压缩版 MP4（约 3.0 MB）<br>三步上手：在线下载并应用一张壁纸、点选并调整界面样式、在壁纸工作台添加模板与图层。中英双语字幕 · 无配音。</sub>
     </td>
   </tr>
 </table>

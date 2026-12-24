@@ -38,11 +38,11 @@
 <a id="chapters"></a>
 ## 01 · Three Chapters, Three Moods
 
-<p align="center"><img src="docs/media/gallery.jpg" alt="Wallpaper Library: living wallpapers, on-demand install, and Wallpaper Engine sync" width="100%"></p>
+<p align="center"><img src="docs/media/gallery.jpg" alt="Wallpaper Library: focused CoverFlow, all wallpapers, and online downloads" width="100%"></p>
 
 <p align="center"><sub><strong>Chapter One · Wallpaper Library</strong> — All twenty official wallpapers download online on demand. Local imports, search, favorites, wallpaper creation, and Wallpaper Engine sync all live in one window.</sub></p>
 
-<p align="center"><img src="docs/media/theme.jpg" alt="Interface Atelier: single-element picking, material presets, and local fonts" width="100%"></p>
+<p align="center"><img src="docs/media/theme.jpg" alt="Interface Atelier: single-element picking, material presets, and local fonts over a live wallpaper" width="100%"></p>
 
 <p align="center"><sub><strong>Chapter Two · Interface Atelier</strong> — Shape exactly what you click. Select one element inside the mirrored DSH workbench and tune material, type, and light. Local fonts, search, and live preview stay in view.</sub></p>
 
@@ -57,13 +57,13 @@
   <tr>
     <td width="50%" valign="top">
       <a href="docs/media/preview.mp4"><img src="docs/media/preview.webp" alt="Whale Isle product film · autoplay loop preview" width="100%"></a><br>
-      <strong>Product Film · 00:25</strong><br>
-      <sub>Autoplay loop preview · click to watch the compressed MP4 (about 1.9 MB)<br>From the wallpaper library to interface styling and the studio — a short film about changing the view. Bilingual captions · ambient score.</sub>
+      <strong>Product Film · 00:31</strong><br>
+      <sub>Autoplay loop preview · click to watch the compressed MP4 (about 4.0 MB)<br>From the CoverFlow Discover page to interface styling over a live wallpaper and the Wallpaper Studio — a short film about changing the view. Bilingual captions · silent.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="docs/media/operation.mp4"><img src="docs/media/operation.webp" alt="Whale Isle walkthrough · autoplay loop preview" width="100%"></a><br>
-      <strong>Walkthrough · 00:29</strong><br>
-      <sub>Autoplay loop preview · click to watch the compressed MP4 (about 1.7 MB)<br>Three steps: choose a wallpaper, pick one element, then design and apply a new view. Bilingual captions · ambient score.</sub>
+      <strong>Walkthrough · 00:27</strong><br>
+      <sub>Autoplay loop preview · click to watch the compressed MP4 (about 3.0 MB)<br>Three steps: download and apply a wallpaper, pick and tune an interface style, then add templates and layers in Wallpaper Studio. Bilingual captions · silent.</sub>
     </td>
   </tr>
 </table>
