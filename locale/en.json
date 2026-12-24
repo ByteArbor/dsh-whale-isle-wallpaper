@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Whale Gallery",
-    "description": "A local gallery with Wallpaper Engine sync, live previews, glass controls, per-wallpaper layouts and a layered wallpaper editor."
+    "description": "A local gallery with Wallpaper Engine sync, live previews, glass controls, per-wallpaper layouts and a layered wallpaper editor.",
+    "detail": "docs/DETAIL.md"
   }
 }

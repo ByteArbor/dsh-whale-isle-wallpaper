@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-isle-wallpaper",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "description": "鲸屿壁纸 · DeepSeek Harness 本地壁纸、Steam 壁纸同步、动态预览、界面样式与创作工作台。",
   "type": "module",
   "license": "MIT",
@@ -46,6 +46,13 @@
     "cordis.patch.yml",
     "locale",
     "icon.png",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "docs/media/gallery.jpg",
+    "docs/media/theme.jpg",
+    "docs/media/studio.jpg",
+    "docs/media/preview.webp",
+    "docs/media/operation.webp",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
