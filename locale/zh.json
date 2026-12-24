@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "鲸屿壁纸",
-    "description": "统一管理本地壁纸与 Wallpaper Engine 项目。支持动态预览、全窗背景、玻璃样式与多图层壁纸创作。"
+    "description": "统一管理本地壁纸与 Wallpaper Engine 项目。支持动态预览、全窗背景、玻璃样式与多图层壁纸创作。",
+    "detail": "docs/DETAIL.zh.md"
   }
 }

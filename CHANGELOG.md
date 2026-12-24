@@ -3,6 +3,20 @@
 `README.md` 始终介绍当前版本的产品与使用方法；每个版本的更新记录在本文件。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.1.4] - 2026-12-24
+
+插件详情页现在通过 `meta.detail` 展示专属介绍：README 中两段演示影片的自动循环预览与三张功能截图会直接出现在插件市场的介绍页和已安装插件详情页。
+
+### Added
+
+- 新增中英文插件详情文档 `docs/DETAIL.md` 与 `docs/DETAIL.zh.md`，并在 `locale/en.json`、`locale/zh.json` 的 `meta.detail` 中声明。
+- 详情页只渲染纯 Markdown：两段演示影片以自动循环的 WebP 预览嵌入，可点击打开带声音的 MP4；同时展示壁纸库、界面样式与壁纸工作台截图。
+- npm 包随附详情文档与预览图，安装后可离线显示。
+
+### Documentation
+
+- 说明：插件市场与插件详情页会省略 README 中的原始 HTML（`<p>`、`<table>`、`<img>` 等），此前的演示图片与视频因此不会显示；新的详情文档使用纯 Markdown 图片语法。
+
 ## [2.1.3] - 2026-12-22
 
 本版本修复界面样式布局偏移、点选误改整个区域与字体选择过少的问题，并更新中英文文档、截图与演示视频。
