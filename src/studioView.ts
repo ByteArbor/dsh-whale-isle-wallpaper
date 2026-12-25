@@ -269,7 +269,7 @@ const shortcuts = [
 ] as const
 export const studioLayout = `<div class="studio-app" data-page="home">
  <header class="studio-header studio-topbar">
-  <div class="studio-brand"><img class="studio-brand-mark" src="${resolveAsset('whale-mark.svg')}" alt=""><div class="studio-brand-copy"><b>鲸屿壁纸</b><small>WHALE ISLE WALLPAPER</small></div></div>
+  <div class="studio-brand"><img class="studio-brand-mark" src="${resolveAsset('whale-mark.webp')}" alt=""><div class="studio-brand-copy"><b>鲸屿壁纸</b><small>WHALE ISLE WALLPAPER</small></div></div>
   <div class="studio-head-main">
    <button type="button" id="back" data-page-only="home">${icon('left')}壁纸库</button>
    <div class="studio-title-block"><h1 id="studioHeading">壁纸工作台</h1><span id="studioSubline" class="studio-subline"></span></div>
@@ -297,12 +297,13 @@ export const studioLayout = `<div class="studio-app" data-page="home">
   </div>
  </header>
  <div class="studio-main">
-  <nav class="studio-rail" aria-label="工作台导航">
+  <nav class="studio-rail" id="studioRail" aria-label="工作台导航">
    ${railButton('home', '首页', true)}
    ${railButton('library', '素材库')}
    <button type="button" id="aiGenerate" class="studio-rail-ai">${railGlyphs.ai}<span>AI生成</span></button>
    ${railButton('works', '作品')}
   </nav>
+  <button type="button" id="studioRailToggle" class="studio-rail-toggle" aria-controls="studioRail" aria-expanded="true" title="收起侧边栏" aria-label="收起侧边栏"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><path d="m14.5 6-6 6 6 6"/></svg></button>
   <div class="studio-pages">
    <section class="studio-page studio-page-home" data-studio-page-body="home">
     <div class="studio-editor">
@@ -380,6 +381,10 @@ export const studioLayout = `<div class="studio-app" data-page="home">
  <input hidden id="materialUpload" type="file" multiple accept=".png,.webp,.jpg,.jpeg,.avif,.gif">
  <dialog id="studioHelp" aria-label="快捷键"><div class="studio-section-heading">快捷键${button('closeHelp', 'close', '关闭快捷键')}</div>
   ${shortcuts.map(([action, key]) => `<p><span>${action}</span><kbd>${key}</kbd></p>`).join('')}
+ </dialog>
+ <dialog id="studioConfirm" class="studio-confirm" aria-labelledby="studioConfirmTitle">
+  <h3 id="studioConfirmTitle"></h3><p id="studioConfirmText"></p>
+  <div><button type="button" id="studioConfirmCancel">取消</button><button type="button" id="studioConfirmOk">继续</button></div>
  </dialog>
 </div>`
 const fieldPair = (a: string, b: string): string => `<div class="pair">${a}${b}</div>`

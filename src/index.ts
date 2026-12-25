@@ -44,7 +44,7 @@ function Launcher({ wide, openGallery }: LaunchProps): unknown {
     },
     create('img', {
       className: 'whale-gallery-mark',
-        src: resolveAsset('whale-mark.svg'),
+        src: resolveAsset('whale-mark.webp'),
       alt: '',
       'aria-hidden': true,
     }),
@@ -124,11 +124,81 @@ export function apply(ctx: Client): void {
   let mount: HTMLElement | null = null
   let stopped = false
   const floatingCleanup = new Map<HTMLElement, () => void>()
+  let fallbackGalleryStyle: {
+    left: string
+    right: string
+    top: string
+    bottom: string
+    width: string
+    height: string
+  } | null = null
+  let popupGalleryRect: { width: number; height: number; left: number; top: number } | null = null
+
+  function fitStudioWindow(studio: boolean): void {
+    if (popup && !popup.closed) {
+      try {
+        if (studio) {
+          if (!popupGalleryRect)
+            popupGalleryRect = {
+              width: popup.outerWidth || window.screen.availWidth || 1160,
+              height: popup.outerHeight || window.screen.availHeight || 900,
+              left: popup.screenX,
+              top: popup.screenY,
+            }
+          const screenWithWorkArea = window.screen as Screen & { availLeft?: number; availTop?: number }
+          const screenLeft = screenWithWorkArea.availLeft ?? 0
+          const screenTop = screenWithWorkArea.availTop ?? 0
+          const availableWidth = window.screen.availWidth || 1600
+          const availableHeight = window.screen.availHeight || 1000
+          const width = Math.min(2080, Math.max(480, Math.round(availableWidth - 32)))
+          const height = Math.min(1180, Math.max(480, Math.round(availableHeight - 48)))
+          const left = Math.max(screenLeft + 8, Math.round(screenLeft + (availableWidth - width) / 2))
+          const top = Math.max(screenTop + 8, Math.round(screenTop + (availableHeight - height) / 2))
+          popup.resizeTo(width, height)
+          popup.moveTo(left, top)
+        } else if (popupGalleryRect) {
+          const rect = popupGalleryRect
+          popupGalleryRect = null
+          popup.resizeTo(rect.width, rect.height)
+          popup.moveTo(rect.left, rect.top)
+        }
+      } catch {
+        /* Some hosts restrict moving popup windows. */
+      }
+      return
+    }
+    if (!mount) return
+    if (studio) {
+      if (!fallbackGalleryStyle)
+        fallbackGalleryStyle = {
+          left: mount.style.left,
+          right: mount.style.right,
+          top: mount.style.top,
+          bottom: mount.style.bottom,
+          width: mount.style.width,
+          height: mount.style.height,
+        }
+      const width = Math.min(2080, Math.max(320, window.innerWidth - 32))
+      const height = Math.min(1180, Math.max(320, window.innerHeight - 48))
+      const left = Math.max(8, Math.round((window.innerWidth - width) / 2))
+      const top = Math.max(8, Math.round((window.innerHeight - height) / 2))
+      mount.style.left = String(left) + 'px'
+      mount.style.top = String(top) + 'px'
+      mount.style.right = 'auto'
+      mount.style.bottom = 'auto'
+      mount.style.width = String(width) + 'px'
+      mount.style.height = String(height) + 'px'
+    } else if (fallbackGalleryStyle) {
+      Object.assign(mount.style, fallbackGalleryStyle)
+      fallbackGalleryStyle = null
+    }
+  }
 
   function closeWindow(): void {
     if (popup) {
       const closing = popup
       handlePopupClose(closing)
+      popupGalleryRect = null
       try {
         if (!closing.closed) closing.close()
       } catch {
@@ -141,6 +211,7 @@ export function apply(ctx: Client): void {
       mount = null
       floatingCleanup.get(container)?.()
       floatingCleanup.delete(container)
+      fallbackGalleryStyle = null
       try {
         if (gallery.hostElement.parentElement === container) gallery.detach(container)
       } catch {
@@ -160,6 +231,7 @@ export function apply(ctx: Client): void {
     const container = mount
     popup = null
     mount = null
+    popupGalleryRect = null
     if (container) gallery.detach(container)
     if (!gallery.hostElement.isConnected) rebuildGallery()
   }
@@ -167,7 +239,7 @@ export function apply(ctx: Client): void {
   function rebuildGallery(): void {
     if (stopped) return
     const old = gallery
-    gallery = new Gallery(openWindow, closeWindow)
+    gallery = new Gallery(openWindow, closeWindow, fitStudioWindow)
     old.dispose()
   }
 
@@ -185,6 +257,7 @@ export function apply(ctx: Client): void {
       }
       stale.remove()
     }
+    fallbackGalleryStyle = null
     const box = document.createElement('div')
     box.id = 'whale-gallery-window-fallback'
     box.setAttribute('role', 'dialog')
@@ -430,6 +503,7 @@ export function apply(ctx: Client): void {
       } catch (error) {
         console.warn('[whale-gallery] 独立窗口初始化失败，改用内嵌窗口', error)
         popup = null
+        popupGalleryRect = null
         mount = null
         try {
           win.close()
@@ -441,7 +515,7 @@ export function apply(ctx: Client): void {
     showFallback()
   }
 
-  gallery = new Gallery(openWindow, closeWindow)
+  gallery = new Gallery(openWindow, closeWindow, fitStudioWindow)
 
   const watchdog = window.setInterval(() => {
     if (stopped) return
@@ -456,6 +530,8 @@ export function apply(ctx: Client): void {
     const closingMount = mount
     popup = null
     mount = null
+    fallbackGalleryStyle = null
+    popupGalleryRect = null
     if (closingPopup) {
       try {
         if (closingPopup.document.body.contains(gallery.hostElement))

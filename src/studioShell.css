@@ -37,6 +37,10 @@
 .wg-shell .studio-app .studio-brand-copy { display: flex; flex-direction: column; line-height: 1.15; }
 .wg-shell .studio-app .studio-brand-copy b { font-size: clamp(13px, 1cqw, 16px); font-weight: 700; color: #f2f8ff; letter-spacing: 0.04em; white-space: nowrap; }
 .wg-shell .studio-app .studio-brand-copy small { font-size: 7.5px; color: #91a9c4; letter-spacing: 0.16em; white-space: nowrap; }
+.wg-shell .studio-app .studio-rail-toggle { flex: none; align-self: center; z-index: 2; display: grid; place-items: center; width: 20px; height: 42px; margin: 0 -10px; padding: 0; border: 0; border-radius: 10px; background: rgba(9, 22, 38, 0.86); box-shadow: inset 0 0 0 1px rgba(150, 200, 245, 0.16), 0 4px 12px rgba(0, 5, 15, 0.28); color: #79dcff; transition: margin 0.28s cubic-bezier(0.22, 0.8, 0.24, 1), background 0.18s ease, color 0.18s ease; }
+.wg-shell .studio-app .studio-rail-toggle:hover { background: rgba(22, 51, 77, 0.96); color: #c1f1ff; }
+.wg-shell .studio-app .studio-rail-toggle svg { width: 13px; height: 13px; stroke-width: 2.4; filter: drop-shadow(0 0 5px rgba(97, 213, 255, 0.35)); transition: transform 0.28s cubic-bezier(0.22, 0.8, 0.24, 1); }
+.wg-shell .studio-app .studio-rail-toggle[aria-expanded='false'] svg { transform: scaleX(-1); }
 .wg-shell .studio-app .studio-head-main { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; white-space: nowrap; }
 .wg-shell .studio-app .studio-head-main #back { flex: none; height: 30px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: #a8c0dc; font-size: 12px; gap: 3px; }
 .wg-shell .studio-app .studio-head-main #back:hover { background: rgba(140, 180, 235, 0.1); color: #e4f3ff; }
@@ -66,7 +70,9 @@
 
 /* Rail and page container */
 .wg-shell .studio-app .studio-main { display: flex; flex: 1; min-width: 0; min-height: 0; }
-.wg-shell .studio-app .studio-rail { display: flex; flex-direction: column; align-items: stretch; gap: 5px; flex: none; width: clamp(58px, 4.6cqw, 78px); padding: 12px 6px; border-right: 1px solid rgba(156, 188, 228, 0.07); background: #0a1320; }
+.wg-shell .studio-app .studio-rail { display: flex; flex-direction: column; align-items: stretch; gap: 5px; flex: none; width: clamp(62px, 4.8cqw, 82px); padding: 12px 6px; overflow: hidden; white-space: nowrap; border-right: 1px solid rgba(156, 188, 228, 0.07); background: #0a1320; transition: width 0.28s cubic-bezier(0.22, 0.8, 0.24, 1), gap 0.28s cubic-bezier(0.22, 0.8, 0.24, 1), padding 0.28s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 0.8, 0.24, 1), border-color 0.28s ease, border-right-width 0.28s ease; }
+.wg-shell .studio-app[data-rail='collapsed'] .studio-rail { width: 0; gap: 0; padding-inline: 0; border-right-color: transparent; border-right-width: 0; opacity: 0; pointer-events: none; transform: translateX(-12px); }
+.wg-shell .studio-app[data-rail='collapsed'] .studio-main > .studio-rail-toggle { margin-inline: 0; }
 .wg-shell .studio-app .studio-rail button { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 100%; height: clamp(48px, 4.3cqw, 60px); padding: 0; border: 0; border-radius: 10px; background: transparent; color: #6e839d; font-size: 10px; font-weight: 500; line-height: 1.2; }
 .wg-shell .studio-app .studio-rail button svg { width: clamp(18px, 1.55cqw, 22px); height: clamp(18px, 1.55cqw, 22px); }
 .wg-shell .studio-app .studio-rail button:hover { color: #cfe7ff; background: rgba(115, 165, 225, 0.08); }
@@ -80,7 +86,7 @@
 /* Home editor */
 .wg-shell .studio-app .studio-editor {
   display: grid;
-  grid-template-columns: clamp(176px, 17.2cqw, 298px) minmax(0, 1fr) clamp(190px, 18.4cqw, 288px) clamp(188px, 17.8cqw, 272px);
+  grid-template-columns: clamp(184px, 17.4cqw, 318px) minmax(0, 1fr) clamp(202px, 18.8cqw, 308px) clamp(198px, 18.2cqw, 292px);
   gap: 10px;
   height: 100%;
   min-height: 0;
@@ -340,4 +346,71 @@
   .wg-shell .studio-app .studio-gallery-page { padding-inline: 14px; }
   .wg-shell .studio-app .studio-material-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .wg-shell .studio-app .studio-work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Studio confirmation dialog: guard unsaved edits and destructive work removal. */
+.wg-shell .studio-app #studioConfirm {
+  width: min(400px, 90vw);
+  margin: auto;
+  padding: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(170, 205, 255, 0.26);
+  border-radius: 18px;
+  background: #142236;
+  color: #e7f1ff;
+  box-shadow: 0 28px 80px rgba(2, 8, 20, 0.64);
+}
+.wg-shell .studio-app #studioConfirm::backdrop {
+  background: rgba(3, 8, 18, 0.58);
+  backdrop-filter: blur(8px);
+}
+.wg-shell .studio-app #studioConfirm h3 {
+  margin: 0;
+  color: #f4f9ff;
+  font-size: 16px;
+  font-weight: 650;
+}
+.wg-shell .studio-app #studioConfirm p {
+  margin: 9px 0 18px;
+  color: #c5d6e9;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.wg-shell .studio-app #studioConfirm > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.wg-shell .studio-app #studioConfirm button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e8f4ff;
+  box-shadow: inset 0 0 0 1px rgba(170, 205, 255, 0.2);
+  font-size: 13px;
+}
+.wg-shell .studio-app #studioConfirm button:enabled:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.wg-shell .studio-app #studioConfirmOk {
+  border: 0;
+  background: #7bd8ff;
+  color: #062137;
+  font-weight: 650;
+  box-shadow: none;
+}
+.wg-shell .studio-app #studioConfirmOk:enabled:hover {
+  background: #a8e7ff;
+  color: #062137;
+}
+.wg-shell .studio-app #studioConfirmOk.is-danger {
+  background: #ffb2be;
+  color: #3a0b16;
+}
+.wg-shell .studio-app #studioConfirmOk.is-danger:enabled:hover {
+  background: #ffd0d8;
+  color: #3a0b16;
 }

@@ -584,7 +584,7 @@ test('gallery with Chromium', async (t) => {
       }),
       512,
     )
-    assert.match(await mark.getAttribute('src'), /whale-mark\.[a-f0-9]{12}\.svg$/)
+    assert.match(await mark.getAttribute('src'), /whale-mark\.[a-f0-9]{12}\.webp$/)
     assert.equal(
       await mark.evaluate((img) => getComputedStyle(img).backgroundColor),
       'rgba(0, 0, 0, 0)',
@@ -606,6 +606,23 @@ test('gallery with Chromium', async (t) => {
       }
     })
   assert.ok(cardLine.height + 0.5 >= cardLine.line, JSON.stringify(cardLine))
+  // The normal catalog view is a larger four-column grid; compact mode remains denser.
+  const catalogLayout = await control('.catalog .grid').evaluate((grid) => {
+    const style = getComputedStyle(grid)
+    const card = grid.querySelector('article')?.getBoundingClientRect()
+    return {
+      columns: style.gridTemplateColumns.split(' ').filter(Boolean).length,
+      gap: parseFloat(style.columnGap),
+      gridWidth: grid.getBoundingClientRect().width,
+      cardWidth: card?.width ?? 0,
+    }
+  })
+  assert.equal(catalogLayout.columns, 4, JSON.stringify(catalogLayout))
+  assert.ok(catalogLayout.cardWidth >= 170, JSON.stringify(catalogLayout))
+  assert.ok(
+    Math.abs(catalogLayout.cardWidth - (catalogLayout.gridWidth - catalogLayout.gap * 3) / 4) < 2,
+    JSON.stringify(catalogLayout),
+  )
   await t.test('official categories, hot ordering, and my wallpapers', async () => {
     assert.deepEqual(
       await control('[data-tab]').evaluateAll((nodes) =>
@@ -624,10 +641,11 @@ test('gallery with Chromium', async (t) => {
         ['minimal', '极简', '1'],
         ['saved', '收藏', '0'],
         ['downloaded', '已下载', '0'],
+        ['works', '我的作品', '0'],
         ['synced', '已同步壁纸', '0'],
       ],
     )
-    for (const removed of ['all', 'local', 'collected', 'works'])
+    for (const removed of ['all', 'local', 'collected'])
       assert.equal(await control(`[data-tab=${removed}]`).count(), 0, removed)
     assert.equal(await control('.bar button[data-view=mine]').count(), 0)
     assert.equal((await control('.vista-nav [data-route=downloaded]').innerText()).trim(), '我的壁纸')
@@ -658,16 +676,24 @@ test('gallery with Chromium', async (t) => {
     for (const id of ['sakura-girl', 'anime-basket']) assert.equal(sceneryIds.includes(id), false, id)
     await click('.vista-nav [data-route=downloaded]')
     await control('.mine-bar').waitFor()
+    assert.equal(await control('#categoryBar').isVisible(), false)
     assert.equal(await control('.vista-nav [data-route=downloaded]').getAttribute('aria-current'), 'page')
     assert.equal(await control('[data-tab=people]').getAttribute('aria-pressed'), 'false')
     assert.equal(await control('[data-tab=downloaded]').getAttribute('aria-pressed'), 'true')
     assert.equal(await control('article').count(), 0)
     assert.match(await control('.empty').textContent(), /已下载的动态壁纸/)
+    await click('[data-tab=works]')
+    assert.equal(await control('[data-tab=works]').getAttribute('aria-pressed'), 'true')
+    assert.equal(await control('.mine-bar-label').innerText(), '我的壁纸')
+    assert.equal(await control('article').count(), 0)
+    assert.match(await control('.empty').textContent(), /在工作台保存的作品/)
+    await capture('my-works')
     await click('[data-tab=synced]')
     assert.equal(await control('[data-tab=synced]').getAttribute('aria-pressed'), 'true')
     assert.match(await control('.empty').textContent(), /Wallpaper Engine/)
-    await click('[data-tab=hot]')
+    await click('.vista-nav [data-route=hot]')
     await control('.mine-bar').waitFor({ state: 'hidden' })
+    assert.equal(await control('#categoryBar').isVisible(), true)
     assert.equal(await control('.vista-nav [data-route=hot]').getAttribute('aria-current'), 'page')
     assert.equal(await control('article').count(), 38)
   })
@@ -1069,7 +1095,7 @@ test('gallery with Chromium', async (t) => {
       await control('.live-cover video').waitFor({ state: 'detached' })
       await page.keyboard.press('Alt+Shift+w')
       await playing('.live-cover video')
-      await click('[data-tab=hot]')
+      await click('.vista-nav [data-route=hot]')
       await click('[data-id=deepseek] .choose')
       await active('deepseek')
       await click('.vista-nav [data-route=downloaded]')
@@ -1096,7 +1122,7 @@ test('gallery with Chromium', async (t) => {
     await click('.delete')
     await click('#remove')
     await active('deepseek')
-    await click('[data-tab=hot]')
+    await click('.vista-nav [data-route=hot]')
     await page.setViewportSize({ width: 385, height: 740 })
     await page.waitForTimeout(400)
     await capture('compact')
@@ -1574,10 +1600,12 @@ test('gallery with Chromium', async (t) => {
     assert.equal(bytes.readUInt32BE(20), 1440)
     await control('[role=status]').filter({ hasText: '已导出 PNG' }).waitFor()
     await click('#saveArt')
-    await control('[data-tab=downloaded][aria-pressed=true]').waitFor()
+    await control('[data-tab=works][aria-pressed=true]').waitFor()
     await oneLayer()
     await control('[role=status]').filter({ hasText: '作品和图层已保存' }).waitFor()
     assert.equal(await control('article').count(), 1)
+    assert.equal(await control('[data-tab=works] small').innerText(), '1')
+    assert.equal(await control('[data-tab=downloaded] small').innerText(), '0')
     const chosen = await control('article').getAttribute('data-id')
     await active(chosen)
     await home()
@@ -1593,6 +1621,7 @@ test('gallery with Chromium', async (t) => {
     assert.equal(await size(), resized)
     await click('#back')
     await click('.vista-nav [data-route=downloaded]')
+    await click('[data-tab=works]')
     await click('.delete')
     await click('#remove')
     await active('deepseek')
@@ -2327,13 +2356,14 @@ test('preset install, cancel, uninstall and local download stay independent in t
   // Download to local is its own action: it saves a file without applying the wallpaper.
   const [saved] = await Promise.all([
     page.waitForEvent('download'),
-    control('#downloadWall').click(),
+    (async () => {
+      await control('#downloadWall').click()
+      await notice('已发起下载「二次元少女」')
+    })(),
   ])
   assert.equal(saved.suggestedFilename(), '二次元少女.mp4')
   assert.equal(await page.locator('.whale-gallery-wall[data-current="anime-girl"]').count(), 0)
   assert.equal(await control('.wg-shell').evaluate((node) => node.classList.contains('details-open')), true)
-  await notice('已发起下载「二次元少女」')
-
   // Apply switches the wallpaper only after installation.
   await control('#applyWall').click()
   await page.waitForSelector('.whale-gallery-wall[data-current="anime-girl"] video')
@@ -2346,7 +2376,7 @@ test('preset install, cancel, uninstall and local download stay independent in t
   await control('[data-tab=downloaded][aria-pressed=true]').waitFor()
   assert.equal(await control('article').count(), 1)
   assert.equal(await control('article').getAttribute('data-id'), 'anime-girl')
-  await control('[data-tab=hot]').click()
+  await control('.vista-nav [data-route=hot]').click()
 
   // Uninstalling the active wallpaper confirms first, frees the file, and falls back.
   await control('[data-id=anime-girl] .choose').click()
@@ -2423,8 +2453,86 @@ test('wallpaper studio exposes the new pages, AI placeholder and works header', 
   const gallery = page.locator('#whale-gallery')
   const control = (sel) => gallery.locator(sel)
   await control('dialog[open]').waitFor()
+  const fallback = page.locator('#whale-gallery-window-fallback')
+  const galleryBox = await fallback.boundingBox()
   await control('#create').click()
   await control('.studio-selection').waitFor()
+
+  // The workbench gets a wider window than the gallery instead of inheriting its original size.
+  const studioBox = await fallback.boundingBox()
+  assert.ok(studioBox.width > galleryBox.width + 200, JSON.stringify({ galleryBox, studioBox }))
+  assert.ok(studioBox.x < galleryBox.x - 100, JSON.stringify({ galleryBox, studioBox }))
+  assert.ok(studioBox.height >= galleryBox.height, JSON.stringify({ galleryBox, studioBox }))
+  assert.ok(studioBox.x >= 8 && studioBox.x + studioBox.width <= 1432)
+  assert.ok(studioBox.y >= 8 && studioBox.y + studioBox.height <= 892)
+
+  // The left rail collapses smoothly, frees its column for the editor, and can be expanded again.
+  const rail = control('#studioRail')
+  const railToggle = control('#studioRailToggle')
+  const pages = control('.studio-pages')
+  assert.equal(
+    await railToggle.evaluate(
+      (element) =>
+        element.closest('.studio-topbar') === null &&
+        element.parentElement?.classList.contains('studio-main') === true &&
+        element.previousElementSibling?.id === 'studioRail' &&
+        element.nextElementSibling?.classList.contains('studio-pages') === true,
+    ),
+    true,
+  )
+  assert.equal(await railToggle.locator('svg rect').count(), 0)
+  assert.equal(await railToggle.locator('svg path').count(), 1)
+  const toggleOffset = await control('.studio-main').evaluate((main) => {
+    const toggle = main.querySelector('#studioRailToggle')
+    if (!toggle) return Number.POSITIVE_INFINITY
+    const mainRect = main.getBoundingClientRect()
+    const toggleRect = toggle.getBoundingClientRect()
+    return Math.abs(
+      toggleRect.top + toggleRect.height / 2 - (mainRect.top + mainRect.height / 2),
+    )
+  })
+  assert.ok(toggleOffset < 2, String(toggleOffset))
+  const railBefore = (await rail.boundingBox()).width
+  const pagesBefore = (await pages.boundingBox()).width
+  const toggleWidth = (await railToggle.boundingBox()).width
+  assert.equal(await railToggle.getAttribute('aria-expanded'), 'true')
+  assert.equal(await rail.evaluate((element) => element.inert), false)
+  const railMotion = await rail.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return {
+      durations: style.transitionDuration.split(',').map((value) => parseFloat(value)),
+      properties: style.transitionProperty,
+    }
+  })
+  assert.ok(railMotion.durations.some((value) => value > 0), JSON.stringify(railMotion))
+  assert.match(railMotion.properties, /width/)
+  await railToggle.click()
+  await page.waitForFunction(() => {
+    const host = document.querySelector('#whale-gallery')?.shadowRoot
+    const element = host?.querySelector('#studioRail')
+    return (
+      element !== null &&
+      element.getBoundingClientRect().width < 1 &&
+      host?.querySelector('#studioRailToggle')?.getAttribute('aria-expanded') === 'false'
+    )
+  })
+  assert.equal(await rail.evaluate((element) => element.inert), true)
+  const pagesCollapsed = (await pages.boundingBox()).width
+  assert.ok(
+    pagesCollapsed > pagesBefore + railBefore - toggleWidth - 2,
+    JSON.stringify({ pagesBefore, pagesCollapsed, railBefore, toggleWidth }),
+  )
+  await railToggle.click()
+  await page.waitForFunction(() => {
+    const host = document.querySelector('#whale-gallery')?.shadowRoot
+    const element = host?.querySelector('#studioRail')
+    return (
+      element !== null &&
+      element.getBoundingClientRect().width > 40 &&
+      host?.querySelector('#studioRailToggle')?.getAttribute('aria-expanded') === 'true'
+    )
+  })
+  assert.equal(await rail.evaluate((element) => element.inert), false)
 
   assert.deepEqual(await control('.studio-rail button').allInnerTexts(), ['首页', '素材库', 'AI生成', '作品'])
   await control('#aiGenerate').click()
@@ -2444,6 +2552,14 @@ test('wallpaper studio exposes the new pages, AI placeholder and works header', 
   )
   assert.equal(await control('.studio-app').getAttribute('data-page'), 'home')
 
+  // Dirty edits require confirmation before leaving the workbench.
+  await control('#back').click()
+  await control('#studioConfirm[open]').waitFor()
+  assert.match(await control('#studioConfirmText').innerText(), /未保存/)
+  await control('#studioConfirmCancel').click()
+  assert.equal(await control('#studioConfirm').evaluate((dialog) => dialog.open), false)
+  assert.equal(await control('.studio-app').getAttribute('data-page'), 'home')
+
   await control('[data-studio-page=works]').click()
   assert.equal(await control('#studioHeading').innerText(), '我的作品')
   assert.match(await control('#studioSubline').innerText(), /^共 \d+ 件作品$/)
@@ -2453,8 +2569,72 @@ test('wallpaper studio exposes the new pages, AI placeholder and works header', 
   assert.equal(await control('#workBatch').innerText(), '批量管理')
   assert.equal(await control('#newWork').innerText(), '新建作品')
   await control('#newWork').click()
+  await control('#studioConfirm[open]').waitFor()
+  assert.match(await control('#studioConfirmText').innerText(), /尚未保存/)
+  await control('#studioConfirmCancel').click()
+  assert.equal(await control('.studio-app').getAttribute('data-page'), 'works')
+  await control('#newWork').click()
+  await control('#studioConfirmOk').click()
   assert.equal(await control('.studio-app').getAttribute('data-page'), 'home')
   assert.equal(await control('#title').inputValue(), '新作品')
+  await control('#back').click()
+  await control('.workspace').waitFor()
+  const restoredBox = await fallback.boundingBox()
+  assert.ok(Math.abs(restoredBox.width - galleryBox.width) < 2, JSON.stringify({ galleryBox, restoredBox }))
+  assert.ok(Math.abs(restoredBox.x - galleryBox.x) < 2, JSON.stringify({ galleryBox, restoredBox }))
+  assert.ok(Math.abs(restoredBox.y - galleryBox.y) < 2, JSON.stringify({ galleryBox, restoredBox }))
+})
+
+test('wallpaper studio guards drafts, preview state and work deletion', async (t) => {
+  const host = await fixture()
+  t.after(() => host.close())
+  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
+  t.after(async () => await browser.close())
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await page.goto(host.url, { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await page.locator('.whale-gallery-launch').click()
+  const gallery = page.locator('#whale-gallery')
+  const control = (sel) => gallery.locator(sel)
+  await control('dialog[open]').waitFor()
+  await control('#create').click()
+  await control('.studio-selection').waitFor()
+
+  await control('[data-add="文字"]').click()
+  assert.match(await control('#studioState').innerText(), /未保存/)
+  // A static canvas has nothing to preview; choosing a motion restores the preview controls.
+  await control('[data-side-motion="静态"]').click()
+  assert.equal(await control('#previewMotion').isDisabled(), true)
+  assert.equal(await control('#sidePreviewMotion').isDisabled(), true)
+  await control('[data-side-motion="漂浮"]').click()
+  assert.equal(await control('#previewMotion').isDisabled(), false)
+  assert.equal(await control('#sidePreviewMotion').isDisabled(), false)
+
+  await control('#saveArt').click()
+  await control('.workspace').waitFor()
+  await control('[role=status]').filter({ hasText: '作品和图层已保存' }).waitFor()
+  await control('#create').click()
+  await control('.studio-selection').waitFor()
+  await control('[data-studio-page=works]').click()
+  const card = control('.studio-work-card').first()
+  await card.waitFor()
+  const before = await control('.studio-work-card').count()
+  assert.ok(before >= 1)
+
+  await card.locator('[data-work-delete]').click()
+  await control('#studioConfirm[open]').waitFor()
+  assert.match(await control('#studioConfirmTitle').innerText(), /移除/)
+  await control('#studioConfirmCancel').click()
+  assert.equal(await control('.studio-work-card').count(), before)
+  await card.locator('[data-work-delete]').click()
+  await control('#studioConfirmOk').click()
+  await page.waitForFunction(
+    (count) =>
+      (document.querySelector('#whale-gallery')?.shadowRoot?.querySelectorAll('.studio-work-card')
+        .length ?? -1) < count,
+    before,
+  )
+  assert.equal(await control('#worksEmpty').isVisible(), true)
+  await control('[data-studio-page=home]').click()
   await control('#back').click()
   await control('.workspace').waitFor()
 })

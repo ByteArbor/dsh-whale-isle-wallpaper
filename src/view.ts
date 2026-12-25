@@ -66,13 +66,13 @@ export function icon(name: keyof typeof paths): string {
 export function button(id: string, iconName: keyof typeof paths, label: string): string {
   return `<button class="round" id="${id}" aria-label="${label}" title="${label}">${icon(iconName)}</button>`
 }
-export const logo = `<img class="logo brand" src="${resolveAsset('whale-mark.svg')}" alt="鲸屿壁纸">`
+export const logo = `<img class="logo brand" src="${resolveAsset('whale-mark.webp')}" alt="鲸屿壁纸">`
 function more(route: string, label: string): string {
   return `<button class="see-more" data-route="${route}" aria-label="查看更多${label}">查看更多${icon('right')}</button>`
 }
 
-// The whale glyph cut from the original brand wordmark is the single icon used everywhere.
-const mark = `<img class="vista-mark" src="${resolveAsset('whale-mark.svg')}" alt="" aria-hidden="true">`
+// The official Whale Isle icon is the single brand mark used throughout the plugin.
+const mark = `<img class="vista-mark" src="${resolveAsset('whale-mark.webp')}" alt="" aria-hidden="true">`
 
 export const template = `<dialog class="wg-shell" aria-label="鲸屿壁纸">
  <video class="wg-window-bg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/whale-gallery/background.mp4" type="video/mp4"></video>
@@ -124,11 +124,12 @@ export const template = `<dialog class="wg-shell" aria-label="鲸屿壁纸">
       <div class="library-head"><h2 id="resultTitle">壁纸库</h2>
        <div class="density">${button('normal', 'picture', '大图浏览')}${button('dense', 'grid', '紧凑浏览')}</div>
       </div>
-    <div class="bar" aria-label="壁纸分类">
+    <div class="bar" id="categoryBar" aria-label="壁纸分类">
      <button data-tab="hot">热门<small></small></button>${categories.map(({ key, label }) => `<button data-tab="${key}">${label}<small></small></button>`).join('')}<button data-tab="saved">收藏<small></small></button>
     </div>
     <div class="bar mine-bar" aria-label="我的壁纸分类" hidden>
-     <button data-tab="downloaded">已下载<small></small></button><button data-tab="synced">已同步壁纸<small></small></button>
+     <span class="mine-bar-label">我的壁纸</span>
+     <button data-tab="downloaded">已下载<small></small></button><button data-tab="works">我的作品<small></small></button><button data-tab="synced">已同步壁纸<small></small></button>
     </div>
 
       <div class="grid"></div><div class="empty"></div>

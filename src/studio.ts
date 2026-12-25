@@ -174,6 +174,12 @@ export async function studio(work: Workspace): Promise<void> {
   const btn = (id: string): HTMLButtonElement => find(root, '#' + id, HTMLButtonElement)
   const props = find(root, '#props')
   const bitmap = find(root, '#bitmap', HTMLInputElement)
+  const confirmDialog = find(root, '#studioConfirm', HTMLDialogElement)
+  const confirmTitle = find(root, '#studioConfirmTitle')
+  const confirmText = find(root, '#studioConfirmText')
+  const confirmOk = find(root, '#studioConfirmOk', HTMLButtonElement)
+  const confirmCancel = find(root, '#studioConfirmCancel', HTMLButtonElement)
+  let confirmAction: (() => void) | undefined
   const files: Blob[] = []
   const images: ImageBitmap[] = []
   let art = newArt()
@@ -283,8 +289,54 @@ export async function studio(work: Workspace): Promise<void> {
   before = structuredClone(art)
   let initial = JSON.stringify(art)
   let initialName = title.value
+  function isDirty(): boolean {
+    return title.value !== initialName || JSON.stringify(art) !== initial
+  }
+  function askConfirm(options: {
+    title: string
+    text: string
+    confirm: string
+    cancel?: string
+    danger?: boolean
+    run: () => void
+  }): void {
+    confirmAction = options.run
+    confirmTitle.textContent = options.title
+    confirmText.textContent = options.text
+    confirmOk.textContent = options.confirm
+    confirmCancel.textContent = options.cancel ?? (language() === 'en' ? 'Cancel' : '取消')
+    confirmOk.classList.toggle('is-danger', Boolean(options.danger))
+    if (!confirmDialog.open) confirmDialog.showModal()
+    confirmCancel.focus()
+  }
+  function guardUnsaved(message: string, run: () => void): void {
+    if (!isDirty()) {
+      run()
+      return
+    }
+    askConfirm({
+      title: language() === 'en' ? 'Discard unsaved changes?' : '放弃未保存的修改？',
+      text: message,
+      confirm: language() === 'en' ? 'Discard and continue' : '放弃并继续',
+      cancel: language() === 'en' ? 'Keep editing' : '继续编辑',
+      danger: true,
+      run,
+    })
+  }
+  confirmCancel.onclick = () => {
+    confirmDialog.close()
+  }
+  confirmOk.onclick = () => {
+    const run = confirmAction
+    confirmAction = undefined
+    confirmDialog.close()
+    run?.()
+  }
+  confirmDialog.addEventListener('close', () => {
+    confirmAction = undefined
+  })
   function updateState(): void {
-    const hasChanges = title.value !== initialName || JSON.stringify(art) !== initial
+    const hasChanges = isDirty()
     const state = find(root, '#studioState')
     state.textContent = hasChanges ? '未保存' : freshWork ? '新作品' : item.project ? '已载入' : '新作品'
     state.classList.toggle('is-dirty', hasChanges)
@@ -334,6 +386,22 @@ export async function studio(work: Workspace): Promise<void> {
       if (isPlaying) frameId = win.requestAnimationFrame(tick)
     }
     tick()
+  }
+  function syncPreviewControls(): void {
+    const disabled = art.motion === '静态'
+    const hint =
+      disabled && language() === 'en'
+        ? 'Choose an animation first'
+        : disabled
+          ? '请先选择一种动效'
+          : ''
+    btn('previewMotion').disabled = disabled
+    btn('previewMotion').title = hint
+    const sidePreview = root.querySelector<HTMLButtonElement>('#sidePreviewMotion')
+    if (sidePreview) {
+      sidePreview.disabled = disabled
+      sidePreview.title = hint
+    }
   }
   btn('previewMotion').onclick = () => {
     preview(!isPlaying)
@@ -750,6 +818,7 @@ export async function studio(work: Workspace): Promise<void> {
     }
     paint()
     paintSide()
+    syncPreviewControls()
   }
   for (const node of root.querySelectorAll<HTMLButtonElement>('[data-align]')) {
     node.onclick = () => {
@@ -1048,8 +1117,18 @@ export async function studio(work: Workspace): Promise<void> {
         }
         const entry = work.items.find((row) => row.id === id)
         if (!entry) return
-        if (work.edit) void work.edit(entry)
-        else notify('请从「我的壁纸 → 已下载」中继续编辑这张作品', 'info')
+        if (!work.edit) {
+          notify('请从「我的壁纸 → 已下载」中继续编辑这张作品', 'info')
+          return
+        }
+        guardUnsaved(
+          language() === 'en'
+            ? 'Opening another work will discard the unsaved changes on this canvas.'
+            : '打开其他作品会放弃当前画布上尚未保存的修改。',
+          () => {
+            void work.edit?.(entry)
+          },
+        )
       }
     }
     for (const node of host.querySelectorAll<HTMLButtonElement>('[data-work-export]')) {
@@ -1070,7 +1149,27 @@ export async function studio(work: Workspace): Promise<void> {
       const id = node.dataset.workDelete ?? ''
       node.onclick = () => {
         const entry = work.items.find((row) => row.id === id)
-        if (entry) void deleteStudioWork(entry)
+        if (!entry) return
+        if (language() === 'en')
+          askConfirm({
+            title: 'Remove this work?',
+            text: `“${entry.name}” will be removed from the local work library. This cannot be undone.`,
+            confirm: 'Remove',
+            danger: true,
+            run: () => {
+              void deleteStudioWork(entry)
+            },
+          })
+        else
+          askConfirm({
+            title: '移除这件作品？',
+            text: `「${entry.name}」将从本地作品库移除，且无法恢复。`,
+            confirm: '移除',
+            danger: true,
+            run: () => {
+              void deleteStudioWork(entry)
+            },
+          })
       }
     }
   }
@@ -1143,6 +1242,43 @@ export async function studio(work: Workspace): Promise<void> {
     else if (next === 'works') paintWorks()
     const active = root.querySelector<HTMLElement>('[data-studio-page-body="' + next + '"]')
     if (active) active.scrollTop = 0
+  }
+  function bindStudioRail(): void {
+    const app = find(root, '.studio-app')
+    const rail = find(root, '#studioRail')
+    const toggle = find(root, '#studioRailToggle', HTMLButtonElement)
+    let collapsed = false
+    try {
+      collapsed = localStorage.getItem('dsh-whale-studio:rail') === 'collapsed'
+    } catch {
+      /* Rail preference is optional. */
+    }
+    const apply = (next: boolean, persist = true): void => {
+      collapsed = next
+      app.dataset.rail = next ? 'collapsed' : 'expanded'
+      rail.inert = next
+      toggle.setAttribute('aria-expanded', String(!next))
+      const label =
+        language() === 'en'
+          ? next
+            ? 'Expand sidebar'
+            : 'Collapse sidebar'
+          : next
+            ? '展开侧边栏'
+            : '收起侧边栏'
+      toggle.title = label
+      toggle.setAttribute('aria-label', label)
+      if (persist)
+        try {
+          localStorage.setItem('dsh-whale-studio:rail', next ? 'collapsed' : 'expanded')
+        } catch {
+          /* Storage failures should not block collapsing the rail. */
+        }
+    }
+    toggle.onclick = () => {
+      apply(!collapsed)
+    }
+    apply(collapsed, false)
   }
   function bindStudioPages(): void {
     for (const node of root.querySelectorAll<HTMLButtonElement>('[data-studio-page]')) {
@@ -1219,7 +1355,27 @@ export async function studio(work: Workspace): Promise<void> {
     }
     btn('workBatch').onclick = () => {
       if (batchMode && workSelected.size) {
-        void removeSelectedWorks()
+        const count = workSelected.size
+        if (language() === 'en')
+          askConfirm({
+            title: 'Remove selected works?',
+            text: `${String(count)} selected work${count === 1 ? '' : 's'} will be removed from the local library. This cannot be undone.`,
+            confirm: 'Remove',
+            danger: true,
+            run: () => {
+              void removeSelectedWorks()
+            },
+          })
+        else
+          askConfirm({
+            title: '移除所选作品？',
+            text: `选中的 ${String(count)} 件作品将从本地作品库移除，且无法恢复。`,
+            confirm: '移除',
+            danger: true,
+            run: () => {
+              void removeSelectedWorks()
+            },
+          })
         return
       }
       batchMode = !batchMode
@@ -1227,7 +1383,12 @@ export async function studio(work: Workspace): Promise<void> {
       paintWorks()
     }
     btn('newWork').onclick = () => {
-      startNewWork()
+      guardUnsaved(
+        language() === 'en'
+          ? 'Starting a new work will clear the unsaved changes on this canvas.'
+          : '新建作品会清空当前画布上尚未保存的修改。',
+        startNewWork,
+      )
     }
     const building = (): void => {
       notify('正在全力开发中.....', 'info')
@@ -1620,6 +1781,18 @@ export async function studio(work: Workspace): Promise<void> {
   btn('saveArt').onclick = () => {
     void finish(false)
   }
+  const backButton = find(root, '#back', HTMLButtonElement)
+  backButton.onclick = () => {
+    guardUnsaved(
+      language() === 'en'
+        ? 'Your current changes have not been saved. Returning to the wallpaper library will discard them.'
+        : '当前作品还有未保存的修改，返回壁纸库后将无法恢复。',
+      () => {
+        work.back()
+      },
+    )
+  }
+  bindStudioRail()
   bindStudioPages()
   setStudioPage('home')
   inspector = selected < 0 ? '样式' : '元素'

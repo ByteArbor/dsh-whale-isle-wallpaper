@@ -95,7 +95,7 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 <details>
 <summary><strong>Wallpaper Library & Living Wallpapers</strong></summary>
 
-- **A window of its own** — Opens in a separate window or a draggable, resizable floating window. The sidebar offers *Discover*, *Categories*, *Favorites*, *My Wallpapers*, *Create*, *Style*, *Import*, and a language switch. Wallpaper details are hidden by default and slide in smoothly from the right when a wallpaper is clicked; close them with the × in the corner, `Esc`, or by switching sidebar sections. Browse *Popular / People / Anime / Landscape / Animals / Minimal* and *Favorites*; open *My Wallpapers* in the sidebar to switch between *Downloaded* and *Synced* wallpapers. Large or compact density is supported.
+- **A window of its own** — Opens in a separate window or a draggable, resizable floating window. The sidebar offers *Discover*, *Categories*, *Favorites*, *My Wallpapers*, *Create*, *Style*, *Import*, and a language switch. Wallpaper details are hidden by default and slide in smoothly from the right when a wallpaper is clicked; close them with the × in the corner, `Esc`, or by switching sidebar sections. Browse *Popular / People / Anime / Landscape / Animals / Minimal* and *Favorites*; open *My Wallpapers* in the sidebar to switch between *Downloaded*, *My creations*, and *Synced* wallpapers. Works saved in the studio appear automatically under *My creations*. Large or compact density is supported.
 - **Online wallpapers** — All thirty-eight official wallpapers (22 static, 16 live) are excluded from the plugin package and download online on first use. Clicking a card or its image only opens the details. Only *Install wallpaper* in the details downloads it, with progress, cancel, and retry; when it finishes the button reads *Installed* and unlocks the separate *Save locally* and *Apply* actions. *Uninstall* is shown in red. Downloads are verified by SHA-256 against `preset-meta.json` and stored locally, so installed wallpapers work offline; both static and live installations appear under *Downloaded*. Only the UI background video, brand icons, discovery illustrations, preview thumbnails, and high-resolution showcase covers ship with the plugin.
 - **Discover** — Featured wallpapers use a focused CoverFlow carousel: the active card sits enlarged in the centre while its neighbours shrink, tilt, and recede behind it. It advances automatically every five seconds with high-resolution cover art and no headline overlay. *Popular Wallpapers* no longer has a “view more” link: all wallpapers are ranked and shown directly on Discover by download count, with larger cards in a grid of at most four columns. Every wallpaper card and showcase tile shows “Downloads” and its count at the lower-left corner. The wallpaper area scrolls all the way to an end marker reading “You've reached the end~”, after which a floating back-to-top button appears at the lower right.
 - **Tuned preset appearances** — Twenty-seven official wallpapers ship with their own tuned interface style — the original nine and the eighteen new presets. Picking one applies a matching glass composer, sidebar, message bubbles, reply card, and light effect automatically; everything remains editable in Interface Atelier, and restoring the shared style is one click. Every new appearance was tuned to its artwork's light and dark areas and checked for readable text contrast.
@@ -131,7 +131,7 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 - **Text** — Double-click to edit. Search fonts or import local TTF, OTF, WOFF, or WOFF2 files up to 20 MB. Four styles (title, subtitle, quote, neon), weights from thin to extra-bold, italic, underline, strikethrough, uppercase, size, line height, letter spacing, color, solid/gradient/texture fill, plus glow, stroke, shadow, and a background bar.
 - **Background & effects** — Use the base image or a pure gradient (eight presets; linear, radial, or solid). Tune base opacity, scale, offset, brightness, saturation, contrast, hue, and soft focus; six filters plus a starlight effect.
 - **Motion preview** — Float, breathe, sway, push, and flicker, with adjustable period and amplitude. Motion is preview-only; export and applied wallpapers are static PNGs.
-- **Export & save** — `Ctrl / ⌘ + E` exports a static PNG. `Ctrl / ⌘ + S` saves the work as a wallpaper and applies it immediately while keeping layers, fonts, and assets, so you can reopen it from *My Wallpapers → Downloaded* later.
+- **Export & save** — `Ctrl / ⌘ + E` exports a static PNG. `Ctrl / ⌘ + S` saves the work as a wallpaper and applies it immediately while keeping layers, fonts, and assets, so you can reopen it from *My Wallpapers → My creations* later.
 
 </details>
 
@@ -147,12 +147,12 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 
 ### Fresh from the tide
 
-**2.2.0 · 2026-12-24**
+**2.2.1 · 2026-12-25**
 
-- **A new Discover** — Featured wallpapers now use a focused CoverFlow: the active card sits enlarged in the centre while its neighbours shrink, tilt, and recede behind it. It advances every five seconds with high-resolution covers and no headline overlay.
-- **Every wallpaper and its downloads** — The “view more” link is gone from *Popular Wallpapers*; Discover now shows every wallpaper directly in cards of at most four columns. Each card shows its download count at the lower-left, with “You've reached the end~” and a floating back-to-top button at the bottom.
-- **All official wallpapers online** — None of the 20 official wallpapers (6 static, 14 live) ship with the plugin. They download on first use, verify by SHA-256, support progress, cancel, retry, and uninstall, and both static and live installs appear under *Downloaded*.
-- **A more complete interface** — New whale brand mark, a full English edition, wallpaper details that slide in on click and close at any time, a simplified sidebar, and a clearer live background.
+- **A rebuilt studio** — A larger centred studio with a collapsible rail, roomier canvas and inspectors, plus new material-library and My Creations management pages.
+- **Smoother everyday use** — My Wallpapers now separates Downloaded, My Creations and Synced; regular category tabs are hidden there, while wallpaper grids use larger four-column cards and works gain search, sort, favourites and batch actions.
+- **Polish and bug fixes** — Unsaved-change and delete confirmations, reliable motion previews, and smoother page transitions, press feedback and reduced-motion support.
+- **A fresh plugin icon and smoother feel** — The new blue whale, island and waves mark is used throughout; the official collection grows to 38 wallpapers with clearer install, save-locally and apply actions.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full history.
 

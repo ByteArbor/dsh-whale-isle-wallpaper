@@ -48,7 +48,7 @@ export class Gallery {
   private db: IDBDatabase | undefined
   private items = [...builtins]
   private tab = 'discover'
-  private mineTab: 'downloaded' | 'synced' = 'downloaded'
+  private mineTab: 'downloaded' | 'works' | 'synced' = 'downloaded'
   private heroIndex = 0
   private preview: Wallpaper | undefined
   private pending = ''
@@ -65,9 +65,12 @@ export class Gallery {
   private attached = false
   private readonly onOpen: (() => void) | undefined
   private readonly onClose: (() => void) | undefined
-  constructor(onOpen?: () => void, onClose?: () => void) {
+  private readonly onDesigning: ((studio: boolean) => void) | undefined
+  private designingExpanded = false
+  constructor(onOpen?: () => void, onClose?: () => void, onDesigning?: (studio: boolean) => void) {
     this.onOpen = onOpen
     this.onClose = onClose
+    this.onDesigning = onDesigning
     this.host.id = 'whale-gallery'
     this.root.innerHTML =
       '<style>' + styles + css + themeStyles + sidebarStyles + studioStyles + stars + vistaStyles + motion + studioShell + '</style>' + template
@@ -227,6 +230,11 @@ export class Gallery {
   }
   private stopped(): boolean {
     return this.disposed || this.lifetime.signal.aborted
+  }
+  private syncDesigning(studio: boolean): void {
+    if (this.designingExpanded === studio) return
+    this.designingExpanded = studio
+    this.onDesigning?.(studio)
   }
   private hasActivePreset(): boolean {
     for (const preset of this.presets.values())
@@ -404,9 +412,9 @@ export class Gallery {
   }
   private readonly search = (): HTMLInputElement => find(this.root, '#searchWall', HTMLInputElement)
   private downloaded(item: Wallpaper): boolean {
+    if (item.project) return false
     if (item.collectionKey) return false
     if (this.prefs.downloads.includes(item.id)) return true
-    if (item.project) return true
     if (item.presetId) {
       const preset = this.presetOf(item)
       return !!preset?.installed && !preset.bundled
@@ -432,16 +440,19 @@ export class Gallery {
       if (tab === 'featured') return highlights.some((entry) => entry.id === item.id)
       if (tab === 'saved') return this.prefs.favorites.includes(item.id)
       if (tab === 'downloaded') return this.downloaded(item)
+      if (tab === 'works') return !!item.project
       if (tab === 'synced') return !!item.collectionKey
       if (tab === 'hot') return !!item.category
       return item.category === tab
     })
-    return tab === 'hot' ? list.sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0)) : list
+    if (tab === 'hot') return list.sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0))
+    if (tab === 'works') return list.sort((a, b) => (b.created ?? 0) - (a.created ?? 0))
+    return list
   }
   private navigate(tab: string, clearSearch = false): void {
     if (clearSearch) this.search().value = ''
     this.tab = tab
-    if (tab === 'downloaded' || tab === 'synced') this.mineTab = tab
+    if (tab === 'downloaded' || tab === 'works' || tab === 'synced') this.mineTab = tab
     this.preview = undefined
     this.setDetailsOpen(false)
     this.render()
@@ -543,7 +554,8 @@ export class Gallery {
   }
   private render(): void {
     const items = this.visible()
-    const mine = this.tab === 'downloaded' || this.tab === 'synced'
+    const mine = this.tab === 'downloaded' || this.tab === 'works' || this.tab === 'synced'
+    find(this.root, '#categoryBar').hidden = mine
     find(this.root, '.mine-bar').hidden = !mine
     for (const tab of this.root.querySelectorAll<HTMLElement>('[data-tab]')) {
       const key = tab.dataset.tab
@@ -573,13 +585,15 @@ export class Gallery {
         ? '当前分类中没有匹配的壁纸，试试其他名称或分类。'
         : this.tab === 'saved'
           ? '点击壁纸右上角的心形，收藏喜欢的壁纸。'
-          : this.tab === 'downloaded'
-            ? '已下载的动态壁纸、导入的本地文件和保存的作品会出现在这里。'
-            : this.tab === 'synced'
-              ? '同步的 Wallpaper Engine 壁纸会出现在这里。'
-              : this.tab === 'hot' || categoryKeys.has(this.tab)
-                ? '这个分类暂时还没有壁纸。'
-                : '拖入图片或视频，或点击右上角「添加壁纸」。'
+          : this.tab === 'works'
+            ? '在工作台保存的作品会出现在这里，点击「制作壁纸」开始创作。'
+            : this.tab === 'downloaded'
+              ? '已下载的动态壁纸和导入的本地文件会出现在这里。'
+              : this.tab === 'synced'
+                ? '同步的 Wallpaper Engine 壁纸会出现在这里。'
+                : this.tab === 'hot' || categoryKeys.has(this.tab)
+                  ? '这个分类暂时还没有壁纸。'
+                  : '拖入图片或视频，或点击右上角「添加壁纸」。'
     this.paintDiscover()
     this.refresh()
     this.localizer.refresh()
@@ -592,12 +606,12 @@ export class Gallery {
     find(this.root, '.discover-end').hidden = !isDiscover
     catalog.hidden = isDiscover
     const titles: Record<string, string> = {
-      hot: '热门壁纸', saved: '收藏', downloaded: '已下载', synced: '已同步壁纸',
+      hot: '热门壁纸', saved: '收藏', downloaded: '已下载', works: '我的作品', synced: '已同步壁纸',
       featured: '精选壁纸', latest: '热门壁纸', related: '相关推荐', discover: '搜索结果',
     }
     const group = [...categories, ...collections].find((entry) => entry.key === this.tab)
     find(catalog, '#resultTitle').textContent = group?.label ?? titles[this.tab] ?? '壁纸库'
-    const active = this.tab === 'synced' ? 'downloaded' : group ? 'hot' : this.tab
+    const active = this.tab === 'works' || this.tab === 'synced' ? 'downloaded' : group ? 'hot' : this.tab
     for (const nav of this.root.querySelectorAll<HTMLElement>('.vista-nav [data-route]'))
       nav.setAttribute('aria-current', nav.dataset.route === active ? 'page' : 'false')
     if (!isDiscover) return
@@ -890,8 +904,10 @@ export class Gallery {
     if (button.classList.contains('favorite')) this.toggleFavorite(item)
     if (button.classList.contains('delete') && !item.source) {
       this.target = item
-      find(this.confirm, 'h3').textContent = '移除这张壁纸？'
-      find(this.confirm, 'p').textContent = '“' + item.name + '” 将从本地壁纸库移除，电脑上的源文件会保留。'
+      find(this.confirm, 'h3').textContent = item.project ? '移除这件作品？' : '移除这张壁纸？'
+      find(this.confirm, 'p').textContent = item.project
+        ? '“' + item.name + '”将从本地作品库移除，且无法恢复。'
+        : '“' + item.name + '” 将从本地壁纸库移除，电脑上的源文件会保留。'
       this.confirm.showModal()
       this.localizer.refresh()
     }
@@ -962,6 +978,7 @@ export class Gallery {
     this.preview = undefined
     this.setDetailsOpen(false)
     this.dialog.classList.remove('designing', 'theme-mode')
+    this.syncDesigning(false)
     find(this.root, '.lab').replaceChildren()
     find(this.root, '.workspace').scrollTop = 0
     find(this.root, '.library .scroll').scrollTop = 0
@@ -1008,8 +1025,8 @@ export class Gallery {
         if (ctrl.signal.aborted || !items[0]) return
         this.items = [...items, ...this.items]
         this.search().value = ''
-        this.tab = items[0].project ? 'downloaded' : 'synced'
-        this.mineTab = this.tab === 'downloaded' ? 'downloaded' : 'synced'
+        this.tab = items[0].project ? 'works' : 'synced'
+        this.mineTab = this.tab === 'works' ? 'works' : 'synced'
         this.leave()
         this.render()
         find(this.root, '.workspace').scrollTop = 0
@@ -1021,6 +1038,7 @@ export class Gallery {
     this.preview = undefined
     this.setDetailsOpen(false)
     this.dialog.classList.add('designing')
+    this.syncDesigning(mode === 'studio')
     this.syncHeroTimer()
     this.root.querySelector<HTMLVideoElement>('video.wg-window-bg')?.pause()
     this.live()
@@ -1037,7 +1055,7 @@ export class Gallery {
     else if (mode === 'theme') customize(work, this.appearance)
     else if (mode === 'frame') framing(work, this.wall.element)
     else collect(work)
-    find(root, '#back').onclick = work.back
+    if (mode !== 'studio') find(root, '#back').onclick = work.back
   }
   private bindControls(): void {
     const signal = this.lifetime.signal
@@ -1297,6 +1315,7 @@ export class Gallery {
     if (this.disposed) return
     this.disposed = true
     this.revision++
+    this.syncDesigning(false)
     this.workspace?.abort()
     this.lifetime.abort()
     this.hover.clear()
