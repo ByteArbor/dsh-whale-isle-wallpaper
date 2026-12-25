@@ -29,6 +29,8 @@ import sidebarStyles from './sidebar.css'
 import studioStyles from './studio.css'
 import stars from './stars.css'
 import vistaStyles from './vista.css'
+import motion from './motion.css'
+import studioShell from './studioShell.css'
 const categoryKeys: ReadonlySet<string> = new Set(categories.map(({ key }) => key))
 export class Gallery {
   private readonly lifetime = new AbortController()
@@ -46,7 +48,7 @@ export class Gallery {
   private db: IDBDatabase | undefined
   private items = [...builtins]
   private tab = 'discover'
-  private mineTab: 'downloaded' | 'synced' = 'downloaded'
+  private mineTab: 'downloaded' | 'works' | 'synced' = 'downloaded'
   private heroIndex = 0
   private preview: Wallpaper | undefined
   private pending = ''
@@ -60,16 +62,18 @@ export class Gallery {
   private disposed = false
   private presets = new Map<string, PresetState>()
   private polling = false
-  private applyAfterInstall: string | undefined
   private attached = false
   private readonly onOpen: (() => void) | undefined
   private readonly onClose: (() => void) | undefined
-  constructor(onOpen?: () => void, onClose?: () => void) {
+  private readonly onDesigning: ((studio: boolean) => void) | undefined
+  private designingExpanded = false
+  constructor(onOpen?: () => void, onClose?: () => void, onDesigning?: (studio: boolean) => void) {
     this.onOpen = onOpen
     this.onClose = onClose
+    this.onDesigning = onDesigning
     this.host.id = 'whale-gallery'
     this.root.innerHTML =
-      '<style>' + styles + css + themeStyles + sidebarStyles + studioStyles + stars + vistaStyles + '</style>' + template
+      '<style>' + styles + css + themeStyles + sidebarStyles + studioStyles + stars + vistaStyles + motion + studioShell + '</style>' + template
     this.dialog = find(this.root, 'dialog', HTMLDialogElement)
     this.dialog.classList.add('embedded')
     this.confirm = find(this.root, '#confirm', HTMLDialogElement)
@@ -197,7 +201,7 @@ export class Gallery {
     if (this.prefs.isEnabled && !this.revision) {
       const current = this.current()
       if (this.ready(current)) await this.select(current)
-      else this.notify('「' + current.name + '」尚未安装，点击“安装”后即可显示', 'info')
+      else this.notify('「' + current.name + '」尚未安装，点击“安装壁纸”后即可显示', 'info')
     }
   }
   private current(): Wallpaper {
@@ -226,6 +230,11 @@ export class Gallery {
   }
   private stopped(): boolean {
     return this.disposed || this.lifetime.signal.aborted
+  }
+  private syncDesigning(studio: boolean): void {
+    if (this.designingExpanded === studio) return
+    this.designingExpanded = studio
+    this.onDesigning?.(studio)
   }
   private hasActivePreset(): boolean {
     for (const preset of this.presets.values())
@@ -277,17 +286,13 @@ export class Gallery {
       if (finished) {
         const item = this.items.find((entry) => entry.presetId === id)
         if (!item) continue
-        const wanted = this.applyAfterInstall === item.id
-        if (wanted) this.applyAfterInstall = undefined
+        // Installing from the details page must not silently change the wallpaper. Only a
+        // remembered current preset that was waiting for its download resumes automatically.
+        const wanted = this.prefs.current === item.id && this.prefs.isEnabled
         this.notify('「' + item.name + '」已安装')
-        if (
-          !this.pending &&
-          this.ready(item) &&
-          (wanted || (this.prefs.current === item.id && this.prefs.isEnabled))
-        )
+        if (!this.pending && this.ready(item) && wanted)
           void this.select(item, '已应用「' + item.name + '」')
       } else if (wasActive && now.state === 'error') {
-        if (this.applyAfterInstall === id) this.applyAfterInstall = undefined
         this.notify(this.presetError(now.error), 'error')
       }
     }
@@ -342,112 +347,74 @@ export class Gallery {
       this.notify('取消安装失败，请重试', 'error')
     }
   }
-  private paintInstallButton(button: HTMLButtonElement, item: Wallpaper): void {
-    const preset = this.presetOf(item)
-    if (!preset || (preset.bundled && preset.installed)) {
-      button.hidden = true
-      return
-    }
-    button.hidden = false
-    button.disabled = false
-    const percent = preset.bytes
-      ? Math.min(100, Math.max(0, Math.round(((preset.received ?? 0) / preset.bytes) * 100)))
-      : 0
-    button.style.setProperty('--preset-progress', String(percent) + '%')
-    if (preset.state === 'downloading' || preset.state === 'cancelling') {
-      const cancelling = preset.state === 'cancelling'
-      button.dataset.state = 'busy'
-      button.innerHTML =
-        '<span class="install-full">' +
-        (cancelling ? '取消中…' : '取消安装 ' + String(percent) + '%') +
-        '</span><span class="install-compact">' +
-        (cancelling ? '取消中…' : '取消 ' + String(percent) + '%') +
-        '</span>'
-      button.title = cancelling ? '正在取消安装' : '取消安装 ' + item.name + '（' + String(percent) + '%）'
-      button.setAttribute('aria-label', button.title)
-      button.disabled = cancelling
-    } else if (preset.state === 'verifying') {
-      button.dataset.state = 'busy'
-      button.innerHTML = '<span>校验中</span>'
-      button.title = '正在校验 ' + item.name
-      button.setAttribute('aria-label', button.title)
-      button.disabled = true
-    } else if (preset.state === 'error') {
-      button.dataset.state = 'error'
-      button.innerHTML = icon('download') + '<span>重试</span>'
-      button.title = '重新安装 ' + item.name + '（' + this.presetError(preset.error) + '）'
-      button.setAttribute('aria-label', '重新安装 ' + item.name)
-    } else if (preset.installed) {
-      button.dataset.state = 'installed'
-      button.innerHTML = icon('check') + '<span>已安装</span>'
-      button.title = item.name + ' 已安装到本机'
-      button.setAttribute('aria-label', button.title)
-      button.disabled = true
-    } else {
-      button.dataset.state = 'idle'
-      button.innerHTML = icon('download') + '<span>安装</span>'
-      button.title = '安装 ' + item.name + '（' + this.sizeLabel(preset.bytes) + '，需联网下载）'
-      button.setAttribute('aria-label', button.title)
-    }
-  }
-  private refreshPresetBar(): void {
+  private refreshPresetActions(): void {
     const bar = find(this.root, '.preset-bar')
     const item = this.inspected()
     const preset = this.presetOf(item)
-    if (!preset) {
+    const ready = this.ready(item)
+    const install = find(this.root, '#presetInstall', HTMLButtonElement)
+    const remove = find(this.root, '#presetRemove', HTMLButtonElement)
+    const download = find(this.root, '#downloadWall', HTMLButtonElement)
+    const apply = find(this.root, '#applyWall', HTMLButtonElement)
+    download.disabled = !ready
+    download.title = ready ? '下载到本地' : '请先安装壁纸'
+    find(download, 'span').textContent = '下载到本地'
+    apply.disabled = !ready
+    apply.title = ready ? '应用' : '请先安装壁纸'
+    if (!preset || preset.bundled) {
+      install.hidden = true
       bar.hidden = true
       return
     }
-    const visible = !(preset.bundled && preset.installed) && !this.workspace
-    bar.hidden = !visible
-    if (!visible) return
+    install.hidden = false
+    bar.hidden = !!this.workspace
+    if (this.workspace) return
     const percent = preset.bytes
       ? Math.min(100, Math.max(0, Math.round(((preset.received ?? 0) / preset.bytes) * 100)))
       : 0
     const summary = find(bar, '.preset-summary')
-    const install = find(bar, '#presetInstall', HTMLButtonElement)
-    const remove = find(bar, '#presetRemove', HTMLButtonElement)
-    install.hidden = false
-    if (preset.state === 'downloading') {
-      summary.textContent = '正在下载 ' + String(percent) + '% · ' + this.sizeLabel(preset.bytes)
-      install.disabled = false
-      install.textContent = '取消安装'
-    } else if (preset.state === 'cancelling') {
-      summary.textContent = '正在取消安装…'
-      install.disabled = true
-      install.textContent = '取消中…'
+    const label = find(install, 'span')
+    install.disabled = false
+    remove.hidden = true
+    if (preset.state === 'downloading' || preset.state === 'cancelling') {
+      const cancelling = preset.state === 'cancelling'
+      summary.textContent = cancelling
+        ? '正在取消安装…'
+        : '正在下载 ' + String(percent) + '% · ' + this.sizeLabel(preset.bytes)
+      install.disabled = cancelling
+      label.textContent = cancelling ? '取消中…' : '取消安装'
+      install.title = cancelling ? '正在取消安装' : '取消安装'
     } else if (preset.state === 'verifying') {
       summary.textContent = '正在校验安装文件…'
       install.disabled = true
-      install.textContent = '校验中…'
+      label.textContent = '校验中…'
+      install.title = '正在校验 ' + item.name
     } else if (preset.state === 'error') {
       summary.textContent = '安装失败'
-      install.disabled = false
-      install.textContent = '重试安装'
+      label.textContent = '重试安装'
+      install.title = '重新安装 ' + item.name + '（' + this.presetError(preset.error) + '）'
     } else if (preset.installed) {
-      summary.textContent = '已安装到本机 · ' + this.sizeLabel(preset.bytes)
-      install.hidden = true
+      summary.textContent = '已安装到本机'
+      install.disabled = true
+      label.textContent = '已安装'
+      install.title = item.name + ' 已安装到本机'
+      remove.hidden = false
     } else {
       summary.textContent = (preset.isVideo ? '在线动态壁纸 · ' : '在线壁纸 · ') + this.sizeLabel(preset.bytes)
-      install.disabled = false
-      install.textContent = '安装'
+      label.textContent = '安装壁纸'
+      install.title = '安装 ' + item.name + '（' + this.sizeLabel(preset.bytes) + '，需联网下载）'
     }
+    install.setAttribute('aria-label', install.title || label.textContent)
     remove.hidden = !preset.installed || !!preset.state
   }
   private updatePresetUi(): void {
-    for (const card of this.root.querySelectorAll<HTMLElement>('article[data-id]')) {
-      const item = this.items.find((entry) => entry.id === card.dataset.id)
-      const button = card.querySelector<HTMLButtonElement>('.install')
-      if (!item || !button) continue
-      this.paintInstallButton(button, item)
-    }
-    this.refreshPresetBar()
+    this.refreshPresetActions()
   }
   private readonly search = (): HTMLInputElement => find(this.root, '#searchWall', HTMLInputElement)
   private downloaded(item: Wallpaper): boolean {
+    if (item.project) return false
     if (item.collectionKey) return false
     if (this.prefs.downloads.includes(item.id)) return true
-    if (item.project) return true
     if (item.presetId) {
       const preset = this.presetOf(item)
       return !!preset?.installed && !preset.bundled
@@ -473,16 +440,19 @@ export class Gallery {
       if (tab === 'featured') return highlights.some((entry) => entry.id === item.id)
       if (tab === 'saved') return this.prefs.favorites.includes(item.id)
       if (tab === 'downloaded') return this.downloaded(item)
+      if (tab === 'works') return !!item.project
       if (tab === 'synced') return !!item.collectionKey
       if (tab === 'hot') return !!item.category
       return item.category === tab
     })
-    return tab === 'hot' ? list.sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0)) : list
+    if (tab === 'hot') return list.sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0))
+    if (tab === 'works') return list.sort((a, b) => (b.created ?? 0) - (a.created ?? 0))
+    return list
   }
   private navigate(tab: string, clearSearch = false): void {
     if (clearSearch) this.search().value = ''
     this.tab = tab
-    if (tab === 'downloaded' || tab === 'synced') this.mineTab = tab
+    if (tab === 'downloaded' || tab === 'works' || tab === 'synced') this.mineTab = tab
     this.preview = undefined
     this.setDetailsOpen(false)
     this.render()
@@ -491,6 +461,30 @@ export class Gallery {
     find(this.root, '.current-panel').scrollTop = 0
     this.syncBackToTop()
     this.syncHeroTimer()
+    this.revealView()
+  }
+  private reveal(element: HTMLElement | null, distance = 8): void {
+    if (!element || element.hidden || !element.isConnected) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    for (const animation of element.getAnimations()) {
+      if (animation.id === 'wg-reveal') animation.cancel()
+    }
+    element.animate(
+      [
+        { opacity: 0, transform: 'translateY(' + String(distance) + 'px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ],
+      { duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', id: 'wg-reveal' },
+    )
+  }
+  private revealView(): void {
+    if (this.tab === 'discover' && !this.search().value.trim()) {
+      this.reveal(find(this.root, '.discover'), 10)
+      return
+    }
+    this.reveal(find(this.root, '.grid'), 8)
+    const empty = find(this.root, '.empty')
+    if (empty.textContent) this.reveal(empty, 8)
   }
   private toggleFavorite(item: Wallpaper): void {
     const list = this.prefs.favorites
@@ -502,9 +496,7 @@ export class Gallery {
   }
   private async download(item: Wallpaper): Promise<void> {
     if (!this.ready(item)) {
-      const preset = this.presetOf(item)
-      if (preset?.state === 'downloading') await this.cancelPreset(item)
-      else if (!preset?.state || preset.state === 'error') await this.installPreset(item)
+      this.notify('请先安装壁纸后再下载到本地', 'info')
       return
     }
     try {
@@ -562,7 +554,8 @@ export class Gallery {
   }
   private render(): void {
     const items = this.visible()
-    const mine = this.tab === 'downloaded' || this.tab === 'synced'
+    const mine = this.tab === 'downloaded' || this.tab === 'works' || this.tab === 'synced'
+    find(this.root, '#categoryBar').hidden = mine
     find(this.root, '.mine-bar').hidden = !mine
     for (const tab of this.root.querySelectorAll<HTMLElement>('[data-tab]')) {
       const key = tab.dataset.tab
@@ -592,13 +585,15 @@ export class Gallery {
         ? '当前分类中没有匹配的壁纸，试试其他名称或分类。'
         : this.tab === 'saved'
           ? '点击壁纸右上角的心形，收藏喜欢的壁纸。'
-          : this.tab === 'downloaded'
-            ? '已下载的动态壁纸、导入的本地文件和保存的作品会出现在这里。'
-            : this.tab === 'synced'
-              ? '同步的 Wallpaper Engine 壁纸会出现在这里。'
-              : this.tab === 'hot' || categoryKeys.has(this.tab)
-                ? '这个分类暂时还没有壁纸。'
-                : '拖入图片或视频，或点击右上角「添加壁纸」。'
+          : this.tab === 'works'
+            ? '在工作台保存的作品会出现在这里，点击「制作壁纸」开始创作。'
+            : this.tab === 'downloaded'
+              ? '已下载的动态壁纸和导入的本地文件会出现在这里。'
+              : this.tab === 'synced'
+                ? '同步的 Wallpaper Engine 壁纸会出现在这里。'
+                : this.tab === 'hot' || categoryKeys.has(this.tab)
+                  ? '这个分类暂时还没有壁纸。'
+                  : '拖入图片或视频，或点击右上角「添加壁纸」。'
     this.paintDiscover()
     this.refresh()
     this.localizer.refresh()
@@ -611,12 +606,12 @@ export class Gallery {
     find(this.root, '.discover-end').hidden = !isDiscover
     catalog.hidden = isDiscover
     const titles: Record<string, string> = {
-      hot: '热门壁纸', saved: '收藏', downloaded: '已下载', synced: '已同步壁纸',
+      hot: '热门壁纸', saved: '收藏', downloaded: '已下载', works: '我的作品', synced: '已同步壁纸',
       featured: '精选壁纸', latest: '热门壁纸', related: '相关推荐', discover: '搜索结果',
     }
     const group = [...categories, ...collections].find((entry) => entry.key === this.tab)
     find(catalog, '#resultTitle').textContent = group?.label ?? titles[this.tab] ?? '壁纸库'
-    const active = this.tab === 'synced' ? 'downloaded' : group ? 'hot' : this.tab
+    const active = this.tab === 'works' || this.tab === 'synced' ? 'downloaded' : group ? 'hot' : this.tab
     for (const nav of this.root.querySelectorAll<HTMLElement>('.vista-nav [data-route]'))
       nav.setAttribute('aria-current', nav.dataset.route === active ? 'page' : 'false')
     if (!isDiscover) return
@@ -687,7 +682,6 @@ export class Gallery {
     const bytes = preview.bytes ?? this.presetOf(preview)?.bytes ?? 0
     find(this.root, '#fileType').textContent = format
     find(this.root, '#fileSize').textContent = this.sizeLabel(bytes) || '—'
-    find(this.root, '#downloadWall span').textContent = this.ready(preview) ? '下载壁纸' : '安装壁纸'
     const tags = labelsFor(preview).slice(0, 4)
     const quality = preview.width >= 3840 ? '4K' : preview.width >= 1920 ? '高清' : format
     const badges = [quality, preview.isVideo ? '动态' : '静态', ...tags.slice(-2)]
@@ -741,7 +735,7 @@ export class Gallery {
   }
   private async select(item: Wallpaper, notice?: string): Promise<boolean> {
     if (!this.ready(item)) {
-      this.notify('「' + item.name + '」尚未安装，请先点击“安装”', 'info')
+      this.notify('「' + item.name + '」尚未安装，请先点击“安装壁纸”', 'info')
       this.refresh()
       return false
     }
@@ -829,6 +823,47 @@ export class Gallery {
     const view = this.host.ownerDocument.defaultView
     return target instanceof Element || (view && target instanceof view.Element) ? target : null
   }
+  private bindPressFeedback(signal: AbortSignal): void {
+    this.root.addEventListener(
+      'pointerdown',
+      (event) => {
+        if ((event as PointerEvent).button !== 0) return
+        const target = this.eventElement(event)?.closest<HTMLElement>(
+          'button, summary, [role="button"]',
+        )
+        if (!target || target.matches(':disabled')) return
+        const win = target.ownerDocument.defaultView
+        if (!win || win.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        const scale = target.getBoundingClientRect().width >= 180 ? 0.985 : 0.965
+        const press = target.animate([{ scale: 1 }, { scale }], {
+          duration: 110,
+          easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+          fill: 'both',
+        }) as Animation | undefined
+        if (!press || typeof press.addEventListener !== 'function') return
+        let settled = false
+        const release = (): void => {
+          if (settled) return
+          settled = true
+          win.removeEventListener('pointerup', release)
+          win.removeEventListener('pointercancel', release)
+          win.removeEventListener('blur', release)
+          press.addEventListener(
+            'finish',
+            () => {
+              press.cancel()
+            },
+            { once: true },
+          )
+          press.reverse()
+        }
+        win.addEventListener('pointerup', release, { once: true })
+        win.addEventListener('pointercancel', release, { once: true })
+        win.addEventListener('blur', release, { once: true })
+      },
+      { signal, passive: true },
+    )
+  }
   private dispatchClick(event: MouseEvent): void {
     const button = this.eventElement(event)?.closest('button')
     if (!button) return
@@ -860,27 +895,19 @@ export class Gallery {
     if (button.classList.contains('inspect')) this.previewWallpaper(item)
     if (button.classList.contains('choose')) {
       this.previewWallpaper(item)
-      if (!this.ready(item)) {
-        this.applyAfterInstall = item.id
-        void this.installPreset(item)
-        return
-      }
+      // Opening a wallpaper only reveals its details. Installing is reserved for the
+      // explicit button inside the details panel.
+      if (!this.ready(item)) return
       const active = this.prefs.current === item.id && this.wall.element.dataset.current === item.id
       void this.select(item, active ? '「' + item.name + '」正在使用' : '已应用「' + item.name + '」')
-    }
-    if (button.classList.contains('install')) {
-      const preset = this.presetOf(item)
-      if (!preset) return
-      if (preset.state === 'downloading') void this.cancelPreset(item)
-      else if (!preset.installed && preset.state !== 'verifying' && preset.state !== 'cancelling')
-        void this.installPreset(item)
-      return
     }
     if (button.classList.contains('favorite')) this.toggleFavorite(item)
     if (button.classList.contains('delete') && !item.source) {
       this.target = item
-      find(this.confirm, 'h3').textContent = '移除这张壁纸？'
-      find(this.confirm, 'p').textContent = '“' + item.name + '” 将从本地壁纸库移除，电脑上的源文件会保留。'
+      find(this.confirm, 'h3').textContent = item.project ? '移除这件作品？' : '移除这张壁纸？'
+      find(this.confirm, 'p').textContent = item.project
+        ? '“' + item.name + '”将从本地作品库移除，且无法恢复。'
+        : '“' + item.name + '” 将从本地壁纸库移除，电脑上的源文件会保留。'
       this.confirm.showModal()
       this.localizer.refresh()
     }
@@ -951,6 +978,7 @@ export class Gallery {
     this.preview = undefined
     this.setDetailsOpen(false)
     this.dialog.classList.remove('designing', 'theme-mode')
+    this.syncDesigning(false)
     find(this.root, '.lab').replaceChildren()
     find(this.root, '.workspace').scrollTop = 0
     find(this.root, '.library .scroll').scrollTop = 0
@@ -959,6 +987,7 @@ export class Gallery {
     if (background) void background.play().catch(() => undefined)
     this.refresh()
     this.syncHeroTimer()
+    this.revealView()
   }
   private enter(mode: string): void {
     this.clearNotice()
@@ -979,6 +1008,13 @@ export class Gallery {
       root,
       item: this.current(),
       items: this.items,
+      applied: this.prefs.current,
+      edit: async (target) => {
+        if (this.workspace !== ctrl) return
+        this.leave()
+        await this.select(target)
+        this.enter('studio')
+      },
       notify: (message, tone) => {
         this.notify(message, tone)
       },
@@ -989,8 +1025,8 @@ export class Gallery {
         if (ctrl.signal.aborted || !items[0]) return
         this.items = [...items, ...this.items]
         this.search().value = ''
-        this.tab = items[0].project ? 'downloaded' : 'synced'
-        this.mineTab = this.tab === 'downloaded' ? 'downloaded' : 'synced'
+        this.tab = items[0].project ? 'works' : 'synced'
+        this.mineTab = this.tab === 'works' ? 'works' : 'synced'
         this.leave()
         this.render()
         find(this.root, '.workspace').scrollTop = 0
@@ -1002,6 +1038,7 @@ export class Gallery {
     this.preview = undefined
     this.setDetailsOpen(false)
     this.dialog.classList.add('designing')
+    this.syncDesigning(mode === 'studio')
     this.syncHeroTimer()
     this.root.querySelector<HTMLVideoElement>('video.wg-window-bg')?.pause()
     this.live()
@@ -1018,10 +1055,11 @@ export class Gallery {
     else if (mode === 'theme') customize(work, this.appearance)
     else if (mode === 'frame') framing(work, this.wall.element)
     else collect(work)
-    find(root, '#back').onclick = work.back
+    if (mode !== 'studio') find(root, '#back').onclick = work.back
   }
   private bindControls(): void {
     const signal = this.lifetime.signal
+    this.bindPressFeedback(signal)
     const click = (id: string, fn: () => void): void => {
       find(this.root, '#' + id).onclick = fn
     }
@@ -1277,6 +1315,7 @@ export class Gallery {
     if (this.disposed) return
     this.disposed = true
     this.revision++
+    this.syncDesigning(false)
     this.workspace?.abort()
     this.lifetime.abort()
     this.hover.clear()

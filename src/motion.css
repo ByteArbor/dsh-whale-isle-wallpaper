@@ -1,0 +1,48 @@
+/* Soft page entrances and tab indicators. The reduced-motion rule in gallery.css
+   disables these animations and transitions for users who request it. */
+@keyframes wg-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.wg-shell.designing:not(.peeking) .lab {
+  animation: wg-page-in 0.34s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.wg-shell .bar button::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #d5f4ff, #8ed5ff);
+  box-shadow: 0 0 12px rgba(126, 207, 255, 0.45);
+  content: '';
+  opacity: 0;
+  scale: 0.6 1;
+  transition:
+    opacity 0.2s ease,
+    scale 0.28s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.wg-shell .bar button[aria-pressed='true']::after {
+  opacity: 1;
+  scale: 1 1;
+}
+.wg-shell .bar button small,
+.wg-shell article .favorite svg,
+.wg-shell #stageFavorite svg,
+.wg-shell #favCurrent svg {
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    fill 0.22s ease,
+    stroke 0.22s ease;
+}
+.wg-shell .workspace > .current-panel {
+  will-change: opacity, transform;
+}

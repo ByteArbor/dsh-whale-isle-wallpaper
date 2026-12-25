@@ -660,63 +660,6 @@ article:hover .delete,
 article .delete:focus-visible {
   opacity: 0.95;
 }
-.install {
-  position: absolute;
-  z-index: 2;
-  top: 7px;
-  right: 39px;
-  height: 27px;
-  padding: 0 9px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  border-radius: 999px;
-  color: #eef8ff;
-  font-size: 11px;
-  font-weight: 550;
-  white-space: nowrap;
-  background-color: rgba(8, 19, 37, 0.68);
-  backdrop-filter: blur(9px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-  transition:
-    background-color 0.18s ease,
-    color 0.18s ease;
-}
-.install[hidden] {
-  display: none;
-}
-.install .install-compact {
-  display: none;
-}
-.grid.dense .install .install-full {
-  display: none;
-}
-.grid.dense .install .install-compact {
-  display: inline;
-}
-.install svg {
-  width: 13px;
-  height: 13px;
-}
-.install:hover:not(:disabled) {
-  background-color: rgba(10, 24, 48, 0.94);
-}
-.install:disabled {
-  cursor: default;
-}
-.install[data-state='busy'] {
-  background-image: linear-gradient(
-    90deg,
-    rgba(95, 182, 240, 0.55) var(--preset-progress, 0%),
-    transparent var(--preset-progress, 0%)
-  );
-}
-.install[data-state='installed'] {
-  color: #bdf7e6;
-}
-.install[data-state='error'] {
-  color: #ffd9d9;
-}
 .empty:not(:empty) {
   margin-top: 4px;
   padding: 54px 16px;
@@ -886,6 +829,30 @@ article .delete:focus-visible {
 .preset-action:disabled {
   opacity: 0.65;
   cursor: default;
+}
+#presetRemove {
+  color: #ff9ba8;
+  background: rgba(255, 93, 114, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 127, 147, 0.32);
+}
+#presetRemove:hover:not(:disabled) {
+  color: #fff3f5;
+  background: rgba(255, 93, 114, 0.28);
+}
+#downloadWall:disabled,
+#applyWall:disabled {
+  opacity: 0.5;
+  filter: saturate(0.55);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+#presetInstall:disabled {
+  opacity: 0.72;
+  filter: saturate(0.65);
+  cursor: default;
+}
+#presetInstall:disabled svg {
+  display: none;
 }
 .actions {
   display: grid;

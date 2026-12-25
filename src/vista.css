@@ -594,7 +594,7 @@
   font-weight: 550;
   gap: .48em;
 }
-#downloadWall {
+#presetInstall {
   background: radial-gradient(ellipse at 98% 106%,#ef91ff,transparent 40%),linear-gradient(115deg,#a474ff,#724aea 55%,#9d55fb);
   box-shadow: 0 5px 13px #9f44e83d,inset 0 0 12px #bb9bff61;
 }
@@ -603,6 +603,7 @@
   background: radial-gradient(ellipse at 50% 105%,#c186f9,transparent 29%),linear-gradient(110deg,#589bfc,#6856f2 24%,#9147e2 49%,#6b60f9 72%,#5eb4ff);
   box-shadow: 0 4px 17px #7043ed55, inset 0 0 14px #a3c6ff47;
 }
+.primary-actions:has(#presetInstall:not([hidden])) #applyWall { grid-column: auto }
 .inspector-view .preset-bar { grid-row: 4; margin-top: 8px }
 .inspector-view .section-heading:first-of-type { grid-row: 5 }
 .inspector-view .primary-actions ~ .section-heading { grid-row: 5; padding-top: calc(22 * var(--v)) }
@@ -683,6 +684,15 @@
 .wg-shell .catalog .library-head { justify-content: space-between; height: auto }
 .wg-shell .catalog .bar { flex-wrap: wrap; overflow: visible; height: auto; border-radius: 13px }
 .wg-shell .catalog .bar button { flex: auto; min-width: max-content }
+.wg-shell .catalog .bar.mine-bar { align-self: flex-start; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; border: 1px solid rgba(170, 205, 255, 0.14); border-radius: 12px; background: rgba(7, 21, 37, 0.58); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+.wg-shell .catalog .mine-bar .mine-bar-label { display: inline-flex; align-items: center; flex: none; height: 32px; padding: 0 10px 0 8px; color: #8ea9c5; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; }
+.wg-shell .catalog .mine-bar button { flex: 0 0 auto; height: 32px; padding: 0 13px; border-radius: 8px; color: #bfd3e8; font-weight: 600; }
+.wg-shell .catalog .mine-bar button:hover { background: rgba(160, 205, 250, 0.1); color: #f2fbff; }
+.wg-shell .catalog .mine-bar button[aria-pressed='true'] { color: #f7fdff; background: linear-gradient(135deg, rgba(88, 168, 255, 0.34), rgba(120, 107, 255, 0.32)); box-shadow: inset 0 0 0 1px rgba(160, 222, 255, 0.42), 0 4px 14px rgba(21, 67, 118, 0.22); }
+.wg-shell .catalog .mine-bar button[aria-pressed='true'] small { color: #effaff; background: rgba(186, 232, 255, 0.2); }
+/* A four-column catalog keeps the large-card view consistent at normal gallery widths. */
+.wg-shell .catalog .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 16px }
+.wg-shell .catalog .grid.dense { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 10px }
 @container (max-width: 975px) {
   .wg-shell .panel > .workspace { grid-template-columns: 86px 14px minmax(0, 1fr) 0px 0px 0px }
   .wg-shell.details-open .panel > .workspace { grid-template-columns: 86px 14px minmax(0, 1fr) 14px 248px 14px }
@@ -1050,4 +1060,12 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     row-gap: 10px;
   }
+}
+@container (max-width: 760px) {
+  .wg-shell .catalog .grid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .wg-shell .catalog .grid.dense { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+}
+@container (max-width: 560px) {
+  .wg-shell .catalog .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .wg-shell .catalog .grid.dense { grid-template-columns: repeat(3, minmax(0, 1fr)) }
 }

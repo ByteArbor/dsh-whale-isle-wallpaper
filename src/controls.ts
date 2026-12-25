@@ -6,6 +6,8 @@ export interface Workspace {
   db: IDBDatabase
   item: Wallpaper
   items: Wallpaper[]
+  applied?: string
+  edit?: (item: Wallpaper) => void | Promise<void>
   signal: AbortSignal
   back: () => void
   notify: (text: string, tone?: NoticeTone) => void

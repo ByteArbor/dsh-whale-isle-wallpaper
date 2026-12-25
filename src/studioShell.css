@@ -1,0 +1,416 @@
+/* Studio shell: full-height gallery workbench with a left rail, top bar,
+   home editor, material library and works pages. */
+.wg-shell.designing:has(.studio-workspace) > .panel { display: none !important; }
+.wg-shell.embedded.designing:not(.peeking) .lab.studio-workspace {
+  padding: 0 !important;
+  background: #0b1320 !important;
+  overflow: hidden;
+}
+.wg-shell .studio-app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: #0b1320;
+  color: #dbe7f6;
+  font-family: 'Microsoft YaHei UI', 'Segoe UI', 'PingFang SC', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+/* Top bar */
+.wg-shell .studio-app .studio-topbar {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.1cqw, 20px);
+  flex: none;
+  height: clamp(52px, 3.9cqw, 65px);
+  margin: 0;
+  padding: 0 clamp(14px, 1.5cqw, 26px);
+  border-bottom: 1px solid rgba(156, 188, 228, 0.09);
+  background: #0e1928;
+}
+.wg-shell .studio-app .studio-brand { display: flex; align-items: center; gap: 10px; flex: none; min-width: 0; }
+.wg-shell .studio-app .studio-brand-mark { width: 34px; height: 34px; object-fit: contain; }
+.wg-shell .studio-app .studio-brand-copy { display: flex; flex-direction: column; line-height: 1.15; }
+.wg-shell .studio-app .studio-brand-copy b { font-size: clamp(13px, 1cqw, 16px); font-weight: 700; color: #f2f8ff; letter-spacing: 0.04em; white-space: nowrap; }
+.wg-shell .studio-app .studio-brand-copy small { font-size: 7.5px; color: #91a9c4; letter-spacing: 0.16em; white-space: nowrap; }
+.wg-shell .studio-app .studio-rail-toggle { flex: none; align-self: center; z-index: 2; display: grid; place-items: center; width: 20px; height: 42px; margin: 0 -10px; padding: 0; border: 0; border-radius: 10px; background: rgba(9, 22, 38, 0.86); box-shadow: inset 0 0 0 1px rgba(150, 200, 245, 0.16), 0 4px 12px rgba(0, 5, 15, 0.28); color: #79dcff; transition: margin 0.28s cubic-bezier(0.22, 0.8, 0.24, 1), background 0.18s ease, color 0.18s ease; }
+.wg-shell .studio-app .studio-rail-toggle:hover { background: rgba(22, 51, 77, 0.96); color: #c1f1ff; }
+.wg-shell .studio-app .studio-rail-toggle svg { width: 13px; height: 13px; stroke-width: 2.4; filter: drop-shadow(0 0 5px rgba(97, 213, 255, 0.35)); transition: transform 0.28s cubic-bezier(0.22, 0.8, 0.24, 1); }
+.wg-shell .studio-app .studio-rail-toggle[aria-expanded='false'] svg { transform: scaleX(-1); }
+.wg-shell .studio-app .studio-head-main { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; white-space: nowrap; }
+.wg-shell .studio-app .studio-head-main #back { flex: none; height: 30px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: #a8c0dc; font-size: 12px; gap: 3px; }
+.wg-shell .studio-app .studio-head-main #back:hover { background: rgba(140, 180, 235, 0.1); color: #e4f3ff; }
+.wg-shell .studio-app .studio-head-main #back svg { width: 13px; height: 13px; }
+.wg-shell .studio-app .studio-topbar h1 { flex: none; margin: 0; padding: 0; border: 0; font-size: clamp(15px, 1.25cqw, 19px); font-weight: 680; color: #f1f8ff; letter-spacing: 0.01em; }
+.wg-shell .studio-app .studio-state-dot { color: #8fd8c5; font-size: 11px; }
+.wg-shell .studio-app #studioState { flex: none; color: #8fa6c1; font-size: 11px; }
+.wg-shell .studio-app #studioState::before { display: none; }
+.wg-shell .studio-app .studio-head-main .studio-name { width: auto; max-width: clamp(150px, 17cqw, 270px); height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(155, 188, 230, 0.12); background: rgba(125, 160, 210, 0.07); gap: 4px; }
+.wg-shell .studio-app .studio-head-main .studio-name > svg { display: none; }
+.wg-shell .studio-app .studio-head-main #title { width: 100%; padding: 0; border: 0; background: transparent; color: #dcecff; font-size: 11px; font-weight: 500; outline: none; text-overflow: ellipsis; }
+.wg-shell .studio-app .studio-page-count { flex: none; margin-left: 4px; color: #849bb6; font-size: 12px; font-weight: 500; }
+.wg-shell .studio-app .studio-page-count:empty { display: none; }
+.wg-shell .studio-app .studio-actions { display: flex; align-items: center; gap: 7px; flex: none; margin-left: auto; white-space: nowrap; }
+.wg-shell .studio-app .studio-top-action { height: 32px; padding: 0 11px; border-radius: 8px; border: 1px solid rgba(155, 188, 230, 0.12); background: rgba(19, 33, 52, 0.86); color: #d6e6f8; font-size: 11.5px; font-weight: 500; gap: 5px; }
+.wg-shell .studio-app .studio-top-action:hover { background: #1a2d45; color: #f2faff; }
+.wg-shell .studio-app .studio-top-action svg { width: 13px; height: 13px; }
+.wg-shell .studio-app .studio-top-action kbd { padding: 1px 4px; border-radius: 4px; font-size: 10px; }
+.wg-shell .studio-app .studio-save { height: 32px; padding: 0 14px; border-radius: 8px; border: 0; background: linear-gradient(180deg, #a9e3ff, #7ccbf3); color: #0b1b29; font-size: 12px; font-weight: 700; box-shadow: 0 4px 14px rgba(104, 190, 238, 0.22); }
+.wg-shell .studio-app .studio-save:hover { filter: brightness(1.05); }
+.wg-shell .studio-app .studio-library-tools { display: flex; align-items: center; gap: 12px; min-width: 0; margin-left: auto; }
+.wg-shell .studio-app .studio-library-search { display: flex; align-items: center; gap: 8px; width: clamp(260px, 30cqw, 470px); height: 38px; padding: 0 14px; border: 1px solid rgba(155, 188, 230, 0.13); border-radius: 9px; background: #0e1a2a; color: #819ab7; }
+.wg-shell .studio-app .studio-library-search svg { width: 15px; height: 15px; }
+.wg-shell .studio-app .studio-library-search input { width: 100%; border: 0; background: transparent; color: #e1effc; font-size: 12px; outline: none; }
+.wg-shell .studio-app .studio-upload { height: 38px; padding: 0 18px; border: 0; border-radius: 8px; background: linear-gradient(180deg, #a9e3ff, #7ccbf3); color: #0b1b29; font-size: 12px; font-weight: 700; gap: 5px; }
+.wg-shell .studio-app .studio-upload svg { width: 14px; height: 14px; }
+
+/* Rail and page container */
+.wg-shell .studio-app .studio-main { display: flex; flex: 1; min-width: 0; min-height: 0; }
+.wg-shell .studio-app .studio-rail { display: flex; flex-direction: column; align-items: stretch; gap: 5px; flex: none; width: clamp(62px, 4.8cqw, 82px); padding: 12px 6px; overflow: hidden; white-space: nowrap; border-right: 1px solid rgba(156, 188, 228, 0.07); background: #0a1320; transition: width 0.28s cubic-bezier(0.22, 0.8, 0.24, 1), gap 0.28s cubic-bezier(0.22, 0.8, 0.24, 1), padding 0.28s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 0.8, 0.24, 1), border-color 0.28s ease, border-right-width 0.28s ease; }
+.wg-shell .studio-app[data-rail='collapsed'] .studio-rail { width: 0; gap: 0; padding-inline: 0; border-right-color: transparent; border-right-width: 0; opacity: 0; pointer-events: none; transform: translateX(-12px); }
+.wg-shell .studio-app[data-rail='collapsed'] .studio-main > .studio-rail-toggle { margin-inline: 0; }
+.wg-shell .studio-app .studio-rail button { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 100%; height: clamp(48px, 4.3cqw, 60px); padding: 0; border: 0; border-radius: 10px; background: transparent; color: #6e839d; font-size: 10px; font-weight: 500; line-height: 1.2; }
+.wg-shell .studio-app .studio-rail button svg { width: clamp(18px, 1.55cqw, 22px); height: clamp(18px, 1.55cqw, 22px); }
+.wg-shell .studio-app .studio-rail button:hover { color: #cfe7ff; background: rgba(115, 165, 225, 0.08); }
+.wg-shell .studio-app .studio-rail button[aria-current='page'] { color: #c7f0ff; background: linear-gradient(180deg, rgba(58, 118, 144, 0.38), rgba(42, 86, 112, 0.3)); box-shadow: inset 0 0 0 1px rgba(135, 210, 240, 0.16); }
+.wg-shell .studio-app .studio-rail button[aria-current='page'] svg { color: #b5efff; filter: drop-shadow(0 0 6px rgba(104, 214, 255, 0.32)); }
+.wg-shell .studio-app .studio-rail #aiGenerate { color: #8a9fc0; }
+.wg-shell .studio-app .studio-pages { flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+.wg-shell .studio-app .studio-page { width: 100%; height: 100%; min-height: 0; overflow: auto; }
+.wg-shell .studio-app .studio-page-home { overflow: hidden; }
+
+/* Home editor */
+.wg-shell .studio-app .studio-editor {
+  display: grid;
+  grid-template-columns: clamp(184px, 17.4cqw, 318px) minmax(0, 1fr) clamp(202px, 18.8cqw, 308px) clamp(198px, 18.2cqw, 292px);
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+  padding: 10px 12px 10px 10px;
+}
+.wg-shell .studio-app .studio-editor > * { min-width: 0; min-height: 0; }
+.wg-shell .studio-app .studio-editor > aside,
+.wg-shell .studio-app .studio-editor > main {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(150, 180, 220, 0.12);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #111d2c 0%, #0c1623 100%);
+  box-shadow: 0 12px 28px rgba(0, 5, 15, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+.wg-shell .studio-app .studio-tools { gap: 6px; padding: 0 10px 10px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #31485f transparent; }
+.wg-shell .studio-app .studio-tools > * { flex: none; }
+.wg-shell .studio-app .studio-tools-tabs { display: flex; align-items: center; gap: 12px; flex: none; height: 46px; margin: 0; padding: 0 2px; border-bottom: 1px solid rgba(156, 188, 228, 0.1); }
+.wg-shell .studio-app .studio-tools-tabs .studio-tabs { display: flex; gap: 14px; flex: 1; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.wg-shell .studio-app .studio-tools-tabs button { position: relative; height: auto; padding: 0 0 12px; border: 0; border-radius: 0; background: transparent; color: #859ab5; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.wg-shell .studio-app .studio-tools-tabs button:hover { color: #d5e9ff; background: transparent; }
+.wg-shell .studio-app .studio-tools-tabs button[aria-pressed='true'] { color: #eef9ff; font-weight: 650; background: transparent; box-shadow: none; }
+.wg-shell .studio-app .studio-tools-tabs button[aria-pressed='true']::after { content: ''; position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; border-radius: 2px; background: #79d9ff; }
+.wg-shell .studio-app .studio-tools-tabs #shelfAiTab { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; padding-bottom: 12px; color: #8bb1d3; font-size: 11.5px; }
+.wg-shell .studio-app .studio-tools-tabs #shelfAiTab svg { width: 12px; height: 12px; }
+.wg-shell .studio-app .studio-tools > section { padding-top: 4px; }
+.wg-shell .studio-app .studio-tools .studio-section-heading { margin: 2px 0 5px; color: #dcecfa; font-size: 12px; }
+.wg-shell .studio-app .studio-tools .studio-section-heading small { font-size: 10.5px; }
+.wg-shell .studio-app .studio-tools section > small { display: block; margin: 6px 0 4px; color: #7e94af; font-size: 10px; }
+.wg-shell .studio-app .studio-add-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 0 0 5px; }
+.wg-shell .studio-app .studio-add-button { height: clamp(40px, 5.7cqh, 50px); gap: 4px; border-radius: 8px; border: 1px solid rgba(150, 180, 220, 0.1); background: rgba(20, 35, 54, 0.6); color: #c9dcf1; font-size: 10px; }
+.wg-shell .studio-app .studio-add-button:hover { background: rgba(45, 76, 108, 0.5); color: #f0f9ff; }
+.wg-shell .studio-app .studio-add-button svg { width: 16px; height: 16px; color: #a9c8e8; }
+.wg-shell .studio-app .studio-tools input[type='search'] { height: 30px; margin-bottom: 5px; border-radius: 7px; border: 1px solid rgba(150, 180, 220, 0.12); background: #0a1626; font-size: 11px; }
+.wg-shell .studio-app .studio-cards { gap: 5px; margin: 5px 0 6px; }
+.wg-shell .studio-app .studio-cards button { height: 48px; border-radius: 8px; border: 1px solid rgba(150, 180, 220, 0.1); background: rgba(20, 35, 54, 0.55); color: #c8dcf2; font-size: 10px; }
+.wg-shell .studio-app .studio-tools .stack { padding: 7px 0; border-top: 1px solid rgba(150, 180, 220, 0.09); border-bottom: 1px solid rgba(150, 180, 220, 0.09); min-height: 0; }
+.wg-shell .studio-app #layers { max-height: clamp(102px, 22cqh, 210px); gap: 5px; overflow-y: auto; scrollbar-width: thin; }
+.wg-shell .studio-app #layers > div { min-height: 42px; padding: 3px 4px; border-radius: 8px; }
+.wg-shell .studio-app .studio-alignment .align-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 7px; }
+.wg-shell .studio-app .studio-alignment .align-grid button { height: 30px; border-radius: 6px; border: 1px solid rgba(150, 180, 220, 0.1); background: rgba(20, 35, 54, 0.55); }
+.wg-shell .studio-app .studio-check { color: #9eb5cf; font-size: 10.5px; }
+.wg-shell .studio-app .studio-footnote { margin-top: 2px; color: #6f859f; font-size: 10px; }
+
+/* Canvas column */
+.wg-shell .studio-app .studio-desk { gap: 7px; padding: 12px 12px 8px; }
+.wg-shell .studio-app .studio-toolbar { display: flex; align-items: center; flex-wrap: nowrap; gap: 7px; min-height: 36px; margin-bottom: 3px; overflow: hidden; color: #9eb5cf; font-size: 11px; white-space: nowrap; }
+.wg-shell .studio-app .studio-toolbar label { gap: 5px; }
+.wg-shell .studio-app .studio-toolbar #format { width: auto; min-width: 142px; height: 30px; padding: 0 8px; border-radius: 7px; border: 1px solid rgba(150, 180, 220, 0.12); background: #0a1626; color: #d4e7fb; font-size: 11px; }
+.wg-shell .studio-app .studio-toolbar input[type='number'] { width: 52px; height: 28px; padding: 0 6px; border-radius: 6px; border: 1px solid rgba(150, 180, 220, 0.12); background: #0a1626; color: #d4e7fb; font-size: 11px; }
+.wg-shell .studio-app .studio-dim-width,
+.wg-shell .studio-app .studio-size-mark { display: none; }
+.wg-shell .studio-app .studio-lock { font-size: 10.5px; }
+.wg-shell .studio-app .studio-device-toggle { display: flex; align-items: center; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid rgba(150, 180, 220, 0.1); border-radius: 8px; background: #0a1626; }
+.wg-shell .studio-app .studio-device-toggle button { height: 26px; padding: 0 9px; border: 0; border-radius: 6px; background: transparent; color: #849bb6; font-size: 10.5px; gap: 4px; }
+.wg-shell .studio-app .studio-device-toggle button svg { width: 12px; height: 12px; }
+.wg-shell .studio-app .studio-device-toggle button[aria-pressed='true'] { background: #2d5878; color: #e0f5ff; }
+.wg-shell .studio-app .studio-canvas-area { flex: 1; min-height: 0; }
+.wg-shell .studio-app .studio-desk .board { margin-bottom: 4px; border-radius: 9px; border: 1px solid rgba(150, 180, 220, 0.07); background: repeating-conic-gradient(#0a1727 0 25%, #0d1c2c 0 50%) 50% / clamp(18px, 1.5cqw, 22px) clamp(18px, 1.5cqw, 22px); }
+.wg-shell .studio-app .studio-sheet { box-shadow: 0 12px 32px rgba(0, 4, 13, 0.5), 0 0 0 1px rgba(213, 234, 255, 0.24); }
+.wg-shell .studio-app .studio-canvas-foot { min-height: 32px; gap: 6px; color: #b9d2ee; font-size: 11px; }
+.wg-shell .studio-app .zoom-control { height: 25px; min-width: 26px; padding: 0 7px; border-radius: 6px; border: 1px solid rgba(150, 180, 220, 0.1); background: rgba(20, 35, 54, 0.55); color: #c9def5; font-size: 11px; }
+.wg-shell .studio-app #zoomValue { min-width: 38px; color: #e3f2ff; }
+.wg-shell .studio-app .studio-status { min-height: 28px; padding-top: 3px; border-top: 1px solid rgba(150, 180, 220, 0.08); color: #7f96b1; font-size: 10.5px; }
+.wg-shell .studio-app .studio-status #undo { margin-left: auto; }
+.wg-shell .studio-app .studio-status .soft { height: 25px; border-radius: 6px; color: #a9c4e0; }
+
+/* Primary inspector */
+.wg-shell .studio-app .studio-controls { display: flex; flex-direction: column; }
+.wg-shell .studio-app .studio-inspector-head { display: none !important; }
+.wg-shell .studio-app .studio-controls > .studio-tabs { display: flex; flex: none; gap: 18px; height: 46px; margin: 0; padding: 0 14px; border: 0; border-bottom: 1px solid rgba(156, 188, 228, 0.1); border-radius: 0; background: transparent; }
+.wg-shell .studio-app .studio-controls > .studio-tabs button { position: relative; flex: none; height: auto; padding: 0 0 12px; border: 0; border-radius: 0; background: transparent; color: #859ab5; font-size: 12px; font-weight: 500; }
+.wg-shell .studio-app .studio-controls > .studio-tabs button:hover { color: #d6eaff; background: transparent; }
+.wg-shell .studio-app .studio-controls > .studio-tabs button[aria-pressed='true'] { color: #eef9ff; font-weight: 650; background: transparent; box-shadow: none; }
+.wg-shell .studio-app .studio-controls > .studio-tabs button[aria-pressed='true']::after { content: ''; position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; border-radius: 2px; background: #79d9ff; }
+.wg-shell .studio-app .studio-properties { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px 18px; scrollbar-width: thin; scrollbar-color: #31485f transparent; }
+.wg-shell .studio-app .studio-properties h3 { margin: 12px 0 8px; font-size: 12px; color: #e4f1ff; }
+.wg-shell .studio-app .studio-properties .studio-section-heading { margin: 8px 0 6px; }
+.wg-shell .studio-app .studio-properties .studio-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 9px; }
+.wg-shell .studio-app .studio-properties .studio-options button { height: 34px; border-radius: 8px; border: 1px solid rgba(150, 180, 220, 0.11); background: rgba(225, 235, 250, 0.06); color: #c8dcf2; font-size: 11px; }
+.wg-shell .studio-app .studio-presets { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.wg-shell .studio-app .studio-presets button { height: auto; min-height: 52px; padding: 0 0 3px; border: 0; border-radius: 7px; background: transparent; color: #98aec8; font-size: 9.5px; }
+.wg-shell .studio-app .studio-presets button::before { content: ''; display: block; width: 100%; aspect-ratio: 1.15; margin-bottom: 3px; border-radius: 6px; background: linear-gradient(135deg, var(--palette)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09); }
+.wg-shell .studio-app .studio-properties .slider,
+.wg-shell .studio-app .studio-properties .field { display: flex; flex-direction: column; align-items: stretch; gap: 4px; color: #91a8c3; font-size: 10.5px; }
+.wg-shell .studio-app .studio-properties .studio-ranges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 10px; margin: 7px 0; }
+.wg-shell .studio-app .studio-properties .slider output { color: #cfe3f8; }
+.wg-shell .studio-app .studio-properties input[type='range'] { width: 100%; accent-color: #8bdcff; height: 16px; }
+.wg-shell .studio-app .studio-properties .field select,
+.wg-shell .studio-app .studio-properties .field input { height: 29px; border-radius: 6px; border: 1px solid rgba(150, 180, 220, 0.12); background: #0a1626; color: #d5e8fb; font-size: 11px; }
+.wg-shell .studio-app .studio-properties .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wg-shell .studio-app .studio-properties .pair .field { min-width: 0; }
+.wg-shell .studio-app .studio-properties input[type='color'] { width: 100%; height: 27px; padding: 2px; border-radius: 6px; border: 1px solid rgba(150, 180, 220, 0.12); background: #0a1626; }
+.wg-shell .studio-app .studio-properties .studio-current { padding: 6px 7px; border-radius: 8px; border: 1px solid rgba(160, 200, 255, 0.16); background: rgba(50, 83, 120, 0.2); }
+.wg-shell .studio-app .studio-properties .studio-current textarea { font-size: 12px; }
+.wg-shell .studio-app .studio-properties .studio-styles { gap: 6px; }
+.wg-shell .studio-app .studio-properties .studio-styles button { min-height: 46px; padding: 6px; border-radius: 8px; border: 1px solid rgba(150, 180, 220, 0.1); background: rgba(20, 35, 54, 0.5); }
+.wg-shell .studio-app .studio-properties .studio-styles button[aria-pressed='true'] { border-color: rgba(135, 212, 250, 0.4); background: rgba(43, 84, 118, 0.35); box-shadow: inset 0 0 0 1px rgba(130, 212, 250, 0.15); }
+.wg-shell .studio-app .studio-properties .studio-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wg-shell .studio-app .studio-properties .studio-type { gap: 5px; flex-wrap: wrap; margin: 7px 0; }
+.wg-shell .studio-app .studio-properties .studio-tabs { border-radius: 7px; }
+
+/* Secondary element inspector */
+.wg-shell .studio-app .studio-side { overflow: hidden; }
+.wg-shell .studio-app #sideProps { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 11px 11px 16px; scrollbar-width: thin; scrollbar-color: #31485f transparent; }
+.wg-shell .studio-app .studio-side-section { display: flex; flex-direction: column; gap: 7px; flex: none; }
+.wg-shell .studio-app .studio-side-head { display: flex; align-items: center; justify-content: space-between; color: #e8f4ff; font-size: 12.5px; font-weight: 650; }
+.wg-shell .studio-app .studio-side-chevron { display: inline-flex; color: #7f96b1; transform: rotate(180deg); }
+.wg-shell .studio-app .studio-side-chevron svg { width: 14px; height: 14px; }
+.wg-shell .studio-app .studio-side-card { display: flex; flex-direction: column; gap: 8px; padding: 9px 9px 10px; border: 1px solid rgba(155, 185, 225, 0.12); border-radius: 10px; background: rgba(16, 30, 47, 0.62); }
+.wg-shell .studio-app .studio-side-fontrow { display: flex; align-items: center; gap: 8px; }
+.wg-shell .studio-app .studio-side-fontmark { display: grid; place-items: center; flex: none; width: 31px; height: 31px; border-radius: 8px; background: linear-gradient(135deg, #7b92f6, #b478f0); color: #fff; font-size: 17px; font-weight: 700; }
+.wg-shell .studio-app .studio-side-fontinfo { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.wg-shell .studio-app .studio-side-fontinfo b { overflow: hidden; color: #e7f3ff; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.wg-shell .studio-app .studio-side-fontinfo small { color: #8198b3; font-size: 10px; white-space: nowrap; }
+.wg-shell .studio-app .studio-side-weight { flex: none; padding: 3px 7px; border: 1px solid rgba(150, 200, 250, 0.16); border-radius: 5px; background: rgba(145, 200, 255, 0.08); color: #b6d3f1; font-size: 10px; }
+.wg-shell .studio-app .studio-side-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.wg-shell .studio-app .studio-side-fields label { display: flex; flex-direction: column; gap: 3px; color: #8ba2bd; font-size: 10px; }
+.wg-shell .studio-app .studio-side-fields input { width: 100%; height: 25px; padding: 0 5px; border: 1px solid rgba(150, 180, 220, 0.13); border-radius: 5px; background: #0a1626; color: #e1effc; font-size: 10.5px; }
+.wg-shell .studio-app .studio-side-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.wg-shell .studio-app .studio-side-colors label { display: flex; align-items: center; justify-content: space-between; gap: 5px; color: #8ba2bd; font-size: 10px; }
+.wg-shell .studio-app .studio-side-colors input[type='color'] { width: 38px; height: 21px; padding: 2px; border: 1px solid rgba(150, 180, 220, 0.13); border-radius: 5px; background: #0a1626; }
+.wg-shell .studio-app .studio-side-range { display: flex; align-items: center; gap: 6px; color: #8ba2bd; font-size: 10px; }
+.wg-shell .studio-app .studio-side-range > span { flex: none; width: 47px; }
+.wg-shell .studio-app .studio-side-range output { flex: none; width: 29px; color: #c7dbf2; font-variant-numeric: tabular-nums; text-align: right; }
+.wg-shell .studio-app .studio-side-range input[type='range'] { flex: 1; min-width: 0; height: 16px; accent-color: #8bdcff; }
+.wg-shell .studio-app .studio-filter-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.wg-shell .studio-app .studio-filter-presets button { display: flex; flex-direction: column; gap: 3px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #9cb3ce; font-size: 9px; }
+.wg-shell .studio-app .studio-filter-presets button:hover { background: transparent; color: #e4f4ff; }
+.wg-shell .studio-app .studio-filter-thumb { display: block; width: 100%; aspect-ratio: 1.08; border-radius: 6px; background-size: cover; background-position: center; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.wg-shell .studio-app .studio-filter-presets button[aria-pressed='true'] .studio-filter-thumb { box-shadow: 0 0 0 2px #7fdcff; }
+.wg-shell .studio-app .studio-filter-presets small { font-size: 9px; white-space: nowrap; }
+.wg-shell .studio-app .studio-side-motions { display: flex; flex-wrap: wrap; gap: 4px; }
+.wg-shell .studio-app .studio-side-motions button { height: 25px; padding: 0 7px; border: 1px solid rgba(150, 180, 220, 0.1); border-radius: 6px; background: rgba(20, 35, 54, 0.5); color: #a8bfda; font-size: 9.5px; }
+.wg-shell .studio-app .studio-side-motions button[aria-pressed='true'] { border-color: rgba(136, 214, 250, 0.34); background: rgba(45, 88, 122, 0.36); color: #e2f6ff; box-shadow: inset 0 0 0 1px rgba(135, 212, 250, 0.12); }
+.wg-shell .studio-app .studio-side-preview { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 34px; margin-top: 2px; border: 1px solid rgba(150, 180, 220, 0.11); border-radius: 8px; background: rgba(20, 35, 54, 0.56); color: #d3e8fc; font-size: 11px; }
+.wg-shell .studio-app .studio-side-preview svg { width: 12px; height: 12px; }
+.wg-shell .studio-app .studio-side-preview:hover { background: rgba(43, 80, 112, 0.5); }
+
+/* Material library and works pages */
+.wg-shell .studio-app .studio-gallery-page { display: flex; flex-direction: column; min-height: 100%; padding: 14px clamp(18px, 2.3cqw, 46px) 34px; }
+.wg-shell .studio-app .studio-gallery-tabsrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 42px; margin-bottom: 10px; }
+.wg-shell .studio-app .studio-category-pills { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.wg-shell .studio-app .studio-category-pills button { height: 32px; padding: 0 15px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #9ab0ca; font-size: 12px; }
+.wg-shell .studio-app .studio-category-pills button:hover { background: rgba(115, 165, 225, 0.08); color: #e0f1ff; }
+.wg-shell .studio-app .studio-category-pills button[aria-pressed='true'] { border-color: rgba(135, 215, 240, 0.3); background: rgba(66, 128, 152, 0.32); color: #d9f5ff; font-weight: 600; box-shadow: none; }
+.wg-shell .studio-app .studio-sort { display: flex; align-items: center; gap: 8px; flex: none; color: #91a8c3; font-size: 11.5px; }
+.wg-shell .studio-app .studio-sort select { height: 32px; padding: 0 26px 0 11px; border: 1px solid rgba(150, 180, 220, 0.12); border-radius: 7px; background: #0d1a2a; color: #dcecff; font-size: 11px; }
+.wg-shell .studio-app .studio-gallery-page > h2 { margin: 12px 0 11px; color: #eef8ff; font-size: 15px; font-weight: 650; letter-spacing: 0.01em; }
+.wg-shell .studio-app .studio-material-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(10px, 1.1cqw, 18px); margin-bottom: 20px; }
+.wg-shell .studio-app .studio-material { position: relative; min-width: 0; }
+.wg-shell .studio-app .studio-material-pick { display: block; width: 100%; aspect-ratio: 1.46; padding: 0; overflow: hidden; border: 1px solid rgba(150, 180, 220, 0.1); border-radius: 10px; background: #111e2e; box-shadow: 0 8px 18px rgba(0, 5, 15, 0.25); }
+.wg-shell .studio-app .studio-material-pick img,
+.wg-shell .studio-app .studio-material-gradient { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wg-shell .studio-app .studio-material-actions { position: absolute; right: 8px; bottom: 49px; display: flex; gap: 5px; }
+.wg-shell .studio-app .studio-material-actions button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 50%; background: rgba(8, 19, 33, 0.62); color: #eaf5ff; backdrop-filter: blur(8px); }
+.wg-shell .studio-app .studio-material-actions button:hover { background: rgba(26, 54, 84, 0.88); color: #fff; }
+.wg-shell .studio-app .studio-material-actions svg { width: 13px; height: 13px; }
+.wg-shell .studio-app .studio-material-star[aria-pressed='true'] { color: #ffe29a; background: rgba(58, 50, 28, 0.7); }
+.wg-shell .studio-app .studio-material-star[aria-pressed='true'] svg { fill: #ffe29a; }
+.wg-shell .studio-app .studio-material-info { display: flex; flex-direction: column; gap: 3px; padding: 8px 2px 0; }
+.wg-shell .studio-app .studio-material-info b { overflow: hidden; color: #e7f4ff; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.wg-shell .studio-app .studio-material-info small { color: #8299b4; font-size: 10px; }
+.wg-shell .studio-app .studio-gallery-empty { margin: 30px 0; padding: 44px 18px; border: 1px dashed rgba(150, 180, 220, 0.16); border-radius: 12px; color: #849ab6; font-size: 12px; text-align: center; }
+
+/* Works page */
+.wg-shell .studio-app .studio-works-tabsrow { align-items: flex-end; gap: 16px; padding-bottom: 0; }
+.wg-shell .studio-app .studio-work-tabs { display: flex; align-items: flex-end; gap: 25px; flex: 1; min-width: 0; }
+.wg-shell .studio-app .studio-work-tabs button { position: relative; height: 36px; padding: 0 0 9px; border: 0; border-radius: 0; background: transparent; color: #8ea4bf; font-size: 13px; font-weight: 500; }
+.wg-shell .studio-app .studio-work-tabs button:hover { color: #d6eaff; background: transparent; }
+.wg-shell .studio-app .studio-work-tabs button[aria-pressed='true'] { color: #eff9ff; font-weight: 650; background: transparent; box-shadow: none; }
+.wg-shell .studio-app .studio-work-tabs button[aria-pressed='true']::after { content: ''; position: absolute; right: 0; bottom: 0; left: 0; height: 2px; border-radius: 2px; background: #79d9ff; }
+.wg-shell .studio-app .studio-works-tools { display: flex; align-items: center; gap: 10px; flex: none; }
+.wg-shell .studio-app .studio-works-search { display: flex; align-items: center; gap: 7px; width: clamp(170px, 16cqw, 314px); height: 36px; padding: 0 11px; border: 1px solid rgba(150, 180, 220, 0.12); border-radius: 8px; background: rgba(14, 26, 42, 0.72); color: #8199b5; }
+.wg-shell .studio-app .studio-works-search svg { width: 14px; height: 14px; }
+.wg-shell .studio-app .studio-works-search input { width: 100%; border: 0; background: transparent; color: #e1effc; font-size: 11.5px; outline: none; }
+.wg-shell .studio-app .studio-work-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.05cqw, 18px); }
+.wg-shell .studio-app .studio-work-card { min-width: 0; padding: 9px 10px 11px; border: 1px solid rgba(150, 180, 220, 0.12); border-radius: 10px; background: linear-gradient(180deg, #122033, #0e1929); box-shadow: 0 8px 20px rgba(0, 5, 15, 0.22); }
+.wg-shell .studio-app .studio-work-preview { position: relative; display: block; width: 100%; aspect-ratio: 1.72; padding: 0; overflow: hidden; border: 1px solid rgba(150, 180, 220, 0.08); border-radius: 8px; background: #0a1524; }
+.wg-shell .studio-app .studio-work-preview.is-portrait { display: grid; place-items: center; background: #091522; }
+.wg-shell .studio-app .studio-work-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wg-shell .studio-app .studio-work-preview.is-portrait img { width: auto; max-width: 100%; object-fit: contain; }
+.wg-shell .studio-app .studio-work-copy h3 { margin: 9px 0 4px; overflow: hidden; color: #edf7ff; font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.wg-shell .studio-app .studio-work-copy p { margin: 0; color: #8299b4; font-size: 10.5px; }
+.wg-shell .studio-app .studio-work-chip { display: inline-flex; align-items: center; height: 20px; margin: 7px 0 4px; padding: 0 8px; border-radius: 4px; font-size: 10px; font-weight: 500; }
+.wg-shell .studio-app .studio-work-chip.is-applied { background: rgba(47, 122, 107, 0.28); color: #a9eedc; }
+.wg-shell .studio-app .studio-work-chip.is-draft { background: rgba(51, 83, 118, 0.3); color: #a7d1f6; }
+.wg-shell .studio-app .studio-work-actions { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(150, 180, 220, 0.08); }
+.wg-shell .studio-app .studio-work-actions button { height: 26px; padding: 0 4px; border: 0; border-radius: 5px; background: transparent; color: #a8bfd9; font-size: 10.5px; gap: 4px; }
+.wg-shell .studio-app .studio-work-actions button:hover { background: rgba(100, 150, 210, 0.1); color: #ecf7ff; }
+.wg-shell .studio-app .studio-work-actions svg { width: 13px; height: 13px; }
+.wg-shell .studio-app .studio-work-actions .studio-work-fav,
+.wg-shell .studio-app .studio-work-actions .studio-work-del { justify-content: center; width: 26px; padding: 0; }
+.wg-shell .studio-app .studio-work-actions .studio-work-fav { margin-left: auto; }
+.wg-shell .studio-app .studio-work-actions .studio-work-fav[aria-pressed='true'] { color: #ffe29a; }
+.wg-shell .studio-app .studio-work-actions .studio-work-fav[aria-pressed='true'] svg { fill: #ffe29a; }
+.wg-shell .studio-app .studio-work-actions .studio-work-del { color: #b48fea; }
+.wg-shell .studio-app .studio-work-actions .studio-work-del:hover { color: #ffb3c0; background: rgba(255, 100, 130, 0.1); }
+
+/* Works header tools, density and batch selection */
+.wg-shell .studio-app .studio-title-block { display: flex; flex: none; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; }
+.wg-shell .studio-app .studio-title-block h1 { line-height: 1.08; }
+.wg-shell .studio-app .studio-subline { color: #8299b4; font-size: 10px; font-weight: 400; line-height: 1.1; }
+.wg-shell .studio-app .studio-subline:empty { display: none; }
+.wg-shell .studio-app .studio-top-works-tools { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; white-space: nowrap; }
+.wg-shell .studio-app .studio-top-works-tools .studio-works-search { width: clamp(160px, 15cqw, 296px); height: 32px; padding: 0 10px; border-radius: 8px; background: #0d1928; }
+.wg-shell .studio-app .studio-top-works-tools .studio-sort select { height: 32px; border-radius: 8px; background: #0d1928; }
+.wg-shell .studio-app .studio-density-toggle { display: flex; align-items: center; gap: 2px; height: 32px; padding: 2px; border: 1px solid rgba(150, 180, 220, 0.1); border-radius: 8px; background: #0d1928; }
+.wg-shell .studio-app .studio-density-toggle button { display: grid; place-items: center; width: 29px; height: 26px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #758ca7; }
+.wg-shell .studio-app .studio-density-toggle button svg { width: 14px; height: 14px; }
+.wg-shell .studio-app .studio-density-toggle button[aria-pressed='true'] { background: #27526f; color: #c9f1ff; box-shadow: none; }
+.wg-shell .studio-app .studio-batch { height: 32px; padding: 0 12px; border: 1px solid rgba(150, 180, 220, 0.12); border-radius: 8px; background: rgba(19, 33, 52, 0.86); color: #c7dcf2; font-size: 11px; font-weight: 500; }
+.wg-shell .studio-app .studio-batch:hover { background: #1a2d45; color: #f0f9ff; }
+.wg-shell .studio-app .studio-batch.is-danger { border-color: rgba(255, 125, 150, 0.3); background: rgba(120, 42, 60, 0.35); color: #ffb7c4; }
+.wg-shell .studio-app .studio-new-work { height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: linear-gradient(180deg, #a9e3ff, #7ccbf3); color: #0b1b29; font-size: 11.5px; font-weight: 700; }
+.wg-shell .studio-app .studio-new-work:hover { filter: brightness(1.05); }
+.wg-shell .studio-app .studio-work-grid.is-compact { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.wg-shell .studio-app .studio-work-grid.is-compact .studio-work-card { padding: 6px 7px 8px; }
+.wg-shell .studio-app .studio-work-grid.is-compact .studio-work-copy h3 { margin-top: 6px; font-size: 11.5px; }
+.wg-shell .studio-app .studio-work-grid.is-compact .studio-work-copy p { font-size: 9px; }
+.wg-shell .studio-app .studio-work-grid.is-compact .studio-work-actions { gap: 2px; }
+.wg-shell .studio-app .studio-work-grid.is-compact .studio-work-actions button { font-size: 0; height: 24px; padding: 0 3px; }
+.wg-shell .studio-app .studio-work-grid.is-compact .studio-work-actions svg { width: 12px; height: 12px; }
+.wg-shell .studio-app .studio-work-check { display: none; position: absolute; right: 8px; top: 8px; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.42); background: rgba(8, 19, 33, 0.55); color: transparent; backdrop-filter: blur(6px); }
+.wg-shell .studio-app .studio-work-check svg { width: 11px; height: 11px; stroke-width: 3; }
+.wg-shell .studio-app .studio-work-grid.is-batch .studio-work-check { display: grid; }
+.wg-shell .studio-app .studio-work-grid.is-batch .studio-work-card.is-checked { border-color: rgba(132, 216, 250, 0.62); box-shadow: 0 0 0 1px rgba(132, 216, 250, 0.28), 0 10px 22px rgba(0, 5, 15, 0.28); }
+.wg-shell .studio-app .studio-work-grid.is-batch .studio-work-card.is-checked .studio-work-check { border-color: #9ce4ff; background: #6bc9f2; color: #0a1b29; }
+
+/* Compact fallback for narrow windows */
+@container (max-width: 1280px) {
+  .wg-shell .studio-app .studio-tools { padding-inline: 7px; }
+  .wg-shell .studio-app .studio-controls > .studio-tabs { gap: 11px; padding-inline: 10px; }
+  .wg-shell .studio-app .studio-properties { padding-inline: 9px; }
+  .wg-shell .studio-app #sideProps { padding: 9px 8px 12px; gap: 8px; }
+  .wg-shell .studio-app .studio-toolbar { gap: 5px; font-size: 10px; }
+  .wg-shell .studio-app .studio-toolbar #format { min-width: 104px; padding-inline: 5px; font-size: 10px; }
+  .wg-shell .studio-app .studio-toolbar input[type='number'] { width: 44px; padding-inline: 4px; font-size: 10px; }
+  .wg-shell .studio-app .studio-lock span { display: none; }
+  .wg-shell .studio-app .studio-device-toggle button { padding: 0 5px; font-size: 0; }
+  .wg-shell .studio-app .studio-device-toggle button svg { width: 13px; height: 13px; }
+  .wg-shell .studio-app .studio-add-button { font-size: 9px; }
+  .wg-shell .studio-app .studio-side-fields { gap: 4px; }
+  .wg-shell .studio-app .studio-side-fontinfo small { display: none; }
+  .wg-shell .studio-app .studio-side-weight { font-size: 9px; padding-inline: 5px; }
+}
+@container (max-width: 1000px) {
+  .wg-shell .studio-app .studio-editor { grid-template-columns: clamp(176px, 21cqw, 250px) minmax(0, 1fr) clamp(200px, 25cqw, 280px); }
+  .wg-shell .studio-app .studio-editor > .studio-side { display: none; }
+  .wg-shell .studio-app .studio-actions .studio-top-action span { display: none; }
+}
+@container (max-width: 860px) {
+  .wg-shell .studio-app .studio-editor { grid-template-columns: minmax(0, 1fr) clamp(210px, 31cqw, 260px); }
+  .wg-shell .studio-app .studio-tools { display: none; }
+  .wg-shell .studio-app .studio-actions .studio-top-action { display: none; }
+  .wg-shell .studio-app .studio-gallery-page { padding-inline: 14px; }
+  .wg-shell .studio-app .studio-material-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wg-shell .studio-app .studio-work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Studio confirmation dialog: guard unsaved edits and destructive work removal. */
+.wg-shell .studio-app #studioConfirm {
+  width: min(400px, 90vw);
+  margin: auto;
+  padding: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(170, 205, 255, 0.26);
+  border-radius: 18px;
+  background: #142236;
+  color: #e7f1ff;
+  box-shadow: 0 28px 80px rgba(2, 8, 20, 0.64);
+}
+.wg-shell .studio-app #studioConfirm::backdrop {
+  background: rgba(3, 8, 18, 0.58);
+  backdrop-filter: blur(8px);
+}
+.wg-shell .studio-app #studioConfirm h3 {
+  margin: 0;
+  color: #f4f9ff;
+  font-size: 16px;
+  font-weight: 650;
+}
+.wg-shell .studio-app #studioConfirm p {
+  margin: 9px 0 18px;
+  color: #c5d6e9;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.wg-shell .studio-app #studioConfirm > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.wg-shell .studio-app #studioConfirm button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e8f4ff;
+  box-shadow: inset 0 0 0 1px rgba(170, 205, 255, 0.2);
+  font-size: 13px;
+}
+.wg-shell .studio-app #studioConfirm button:enabled:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.wg-shell .studio-app #studioConfirmOk {
+  border: 0;
+  background: #7bd8ff;
+  color: #062137;
+  font-weight: 650;
+  box-shadow: none;
+}
+.wg-shell .studio-app #studioConfirmOk:enabled:hover {
+  background: #a8e7ff;
+  color: #062137;
+}
+.wg-shell .studio-app #studioConfirmOk.is-danger {
+  background: #ffb2be;
+  color: #3a0b16;
+}
+.wg-shell .studio-app #studioConfirmOk.is-danger:enabled:hover {
+  background: #ffd0d8;
+  color: #3a0b16;
+}

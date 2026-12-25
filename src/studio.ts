@@ -4,6 +4,7 @@ import { find, icon } from './view'
 import type { Art, Layer, Project } from './canvas'
 import { newArt, makeLayer, draw, dimensions, hitTest, photoSize, positionPhoto } from './canvas'
 import { linkedURL, readFile, readProject, updateLibrary } from './library'
+import type { Wallpaper } from './library'
 import { inspect, maxBytes } from './media'
 import { StudioFonts } from './studioFonts'
 import { translateText } from './i18n'
@@ -21,7 +22,13 @@ import {
   layerPanel,
   effectsPanel,
   motionPanel,
+  materials,
+  recentMaterialIds,
+  sidePanel,
 } from './studioView'
+import type { Material } from './studioView'
+
+type StudioPage = 'home' | 'library' | 'works'
 
 function projectData(raw: unknown): raw is Project {
   return (
@@ -132,6 +139,29 @@ export async function studio(work: Workspace): Promise<void> {
   let inspector = '样式'
   let frameId = 0
   let isPlaying = false
+  let libraryCategory: string = '全部'
+  let librarySort = 'latest'
+  const materialRecents = [...recentMaterialIds]
+  const uploadedMaterials: (Material & { file?: File })[] = []
+  let workFilter = '全部'
+  let workDensity: 'large' | 'compact' = 'large'
+  let batchMode = false
+  let freshWork = false
+  const workSelected = new Set<string>()
+  const studioFavorites = new Set<string>()
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem('dsh-whale-studio:favorites') ?? '[]')
+    if (Array.isArray(saved)) for (const value of saved) if (typeof value === 'string') studioFavorites.add(value)
+  } catch {
+    /* Favorites are optional studio metadata. */
+  }
+  function saveFavorites(): void {
+    try {
+      localStorage.setItem('dsh-whale-studio:favorites', JSON.stringify([...studioFavorites]))
+    } catch {
+      /* A full local store must not block editing. */
+    }
+  }
   const win = root.ownerDocument.defaultView ?? window
   const title = find(root, '#title', HTMLInputElement)
   const format = find(root, '#format', HTMLSelectElement)
@@ -144,6 +174,12 @@ export async function studio(work: Workspace): Promise<void> {
   const btn = (id: string): HTMLButtonElement => find(root, '#' + id, HTMLButtonElement)
   const props = find(root, '#props')
   const bitmap = find(root, '#bitmap', HTMLInputElement)
+  const confirmDialog = find(root, '#studioConfirm', HTMLDialogElement)
+  const confirmTitle = find(root, '#studioConfirmTitle')
+  const confirmText = find(root, '#studioConfirmText')
+  const confirmOk = find(root, '#studioConfirmOk', HTMLButtonElement)
+  const confirmCancel = find(root, '#studioConfirmCancel', HTMLButtonElement)
+  let confirmAction: (() => void) | undefined
   const files: Blob[] = []
   const images: ImageBitmap[] = []
   let art = newArt()
@@ -157,6 +193,11 @@ export async function studio(work: Workspace): Promise<void> {
   const past: Art[] = [],
     future: Art[] = []
   let before = structuredClone(art)
+  const deviceSizes: Record<string, [number, number]> = {
+    desktop: [2560, 1440],
+    phone: [1080, 1920],
+    dual: [3840, 1080],
+  }
   signal.addEventListener(
     'abort',
     () => {
@@ -246,12 +287,58 @@ export async function studio(work: Workspace): Promise<void> {
   if (signal.aborted) return
 
   before = structuredClone(art)
-  const initial = JSON.stringify(art)
-  const initialName = title.value
+  let initial = JSON.stringify(art)
+  let initialName = title.value
+  function isDirty(): boolean {
+    return title.value !== initialName || JSON.stringify(art) !== initial
+  }
+  function askConfirm(options: {
+    title: string
+    text: string
+    confirm: string
+    cancel?: string
+    danger?: boolean
+    run: () => void
+  }): void {
+    confirmAction = options.run
+    confirmTitle.textContent = options.title
+    confirmText.textContent = options.text
+    confirmOk.textContent = options.confirm
+    confirmCancel.textContent = options.cancel ?? (language() === 'en' ? 'Cancel' : '取消')
+    confirmOk.classList.toggle('is-danger', Boolean(options.danger))
+    if (!confirmDialog.open) confirmDialog.showModal()
+    confirmCancel.focus()
+  }
+  function guardUnsaved(message: string, run: () => void): void {
+    if (!isDirty()) {
+      run()
+      return
+    }
+    askConfirm({
+      title: language() === 'en' ? 'Discard unsaved changes?' : '放弃未保存的修改？',
+      text: message,
+      confirm: language() === 'en' ? 'Discard and continue' : '放弃并继续',
+      cancel: language() === 'en' ? 'Keep editing' : '继续编辑',
+      danger: true,
+      run,
+    })
+  }
+  confirmCancel.onclick = () => {
+    confirmDialog.close()
+  }
+  confirmOk.onclick = () => {
+    const run = confirmAction
+    confirmAction = undefined
+    confirmDialog.close()
+    run?.()
+  }
+  confirmDialog.addEventListener('close', () => {
+    confirmAction = undefined
+  })
   function updateState(): void {
-    const hasChanges = title.value !== initialName || JSON.stringify(art) !== initial
+    const hasChanges = isDirty()
     const state = find(root, '#studioState')
-    state.textContent = hasChanges ? '未保存' : item.project ? '已载入' : '新作品'
+    state.textContent = hasChanges ? '未保存' : freshWork ? '新作品' : item.project ? '已载入' : '新作品'
     state.classList.toggle('is-dirty', hasChanges)
   }
   title.oninput = updateState
@@ -299,6 +386,22 @@ export async function studio(work: Workspace): Promise<void> {
       if (isPlaying) frameId = win.requestAnimationFrame(tick)
     }
     tick()
+  }
+  function syncPreviewControls(): void {
+    const disabled = art.motion === '静态'
+    const hint =
+      disabled && language() === 'en'
+        ? 'Choose an animation first'
+        : disabled
+          ? '请先选择一种动效'
+          : ''
+    btn('previewMotion').disabled = disabled
+    btn('previewMotion').title = hint
+    const sidePreview = root.querySelector<HTMLButtonElement>('#sidePreviewMotion')
+    if (sidePreview) {
+      sidePreview.disabled = disabled
+      sidePreview.title = hint
+    }
   }
   btn('previewMotion').onclick = () => {
     preview(!isPlaying)
@@ -512,6 +615,83 @@ export async function studio(work: Workspace): Promise<void> {
       art.photo < 0 ? (palettes.find(([, a, b]) => a === art.top && b === art.bottom)?.[0] ?? '') : '',
     )
   }
+  function applyFilter(value: string): void {
+    const filter = filters[Number(value)]
+    if (!filter) return
+    const [, exposure, saturation, contrast, hue, blur] = filter
+    Object.assign(art, { exposure, saturation, contrast, hue, blur })
+    changed()
+  }
+  function paintSide(): void {
+    const layer = art.layers[selected]
+    const host = find(root, '#sideProps')
+    host.innerHTML = sidePanel(layer, art)
+    for (const input of host.querySelectorAll<HTMLInputElement>('[data-side]')) {
+      const key = input.dataset.side ?? ''
+      input.oninput = () => {
+        const current = art.layers[selected]
+        if (!current || current.kind !== '文字') return
+        if (key === 'size') current.size = Math.max(8, Math.min(400, Number(input.value) || current.size))
+        else if (key === 'weight')
+          current.weight = Math.max(1, Math.min(9, Math.round(Number(input.value) || current.weight)))
+        else if (key === 'lineHeight')
+          current.lineHeight = Math.round(
+            Math.max(0.7, Math.min(3, Number(input.value) || current.lineHeight / 100)) * 100,
+          )
+        else if (key === 'ink' || key === 'edge') current[key] = input.value
+        else if (key === 'shadow') current.shadow = Number(input.value) > 0
+        const output = input.parentElement?.querySelector('output')
+        if (output && key === 'shadow') output.textContent = input.value
+        updateState()
+        paint()
+      }
+      input.onchange = () => {
+        commit()
+        display()
+      }
+    }
+    for (const input of host.querySelectorAll<HTMLInputElement>('[data-side-art]')) {
+      const key = input.dataset.sideArt ?? ''
+      input.oninput = () => {
+        const value = Number(input.value)
+        if (key === 'particles') art.particles = Math.max(0, Math.round(value * 5))
+        else if (key === 'duration') art.duration = Math.max(1, Math.round(value))
+        else if (key === 'amplitude') art.amplitude = Math.max(1, Math.round(value * 100))
+        else if (key === 'grain' || key === 'leak' || key === 'aberration' || key === 'halo')
+          art[key] = Math.max(0, Math.min(100, Math.round(value)))
+        const output = input.parentElement?.querySelector('output')
+        if (output) {
+          if (key === 'amplitude') output.textContent = value.toFixed(2)
+          else if (key === 'grain' || key === 'leak' || key === 'aberration' || key === 'halo')
+            output.textContent = String(Math.round(value)) + '%'
+          else output.textContent = String(Math.round(value))
+        }
+        updateState()
+        paint()
+      }
+      input.onchange = () => {
+        commit()
+        display()
+      }
+    }
+    for (const node of host.querySelectorAll<HTMLButtonElement>('[data-filter]')) {
+      node.onclick = () => {
+        applyFilter(node.dataset.filter ?? '')
+      }
+    }
+    for (const node of host.querySelectorAll<HTMLButtonElement>('[data-side-motion]')) {
+      node.onclick = () => {
+        art.motion = node.dataset.sideMotion ?? '静态'
+        changed()
+        preview(art.motion !== '静态')
+      }
+    }
+    const sidePreview = host.querySelector<HTMLButtonElement>('#sidePreviewMotion')
+    if (sidePreview)
+      sidePreview.onclick = () => {
+        btn('previewMotion').click()
+      }
+  }
   function bindInspector(): void {
     const layer = art.layers[selected]
     find(root, '[data-inspector=元素]', HTMLButtonElement).disabled = !art.layers.length
@@ -546,13 +726,7 @@ export async function studio(work: Workspace): Promise<void> {
       actions(
         props,
         'filter',
-        (value) => {
-          const filter = filters[Number(value)]
-          if (!filter) return
-          const [, exposure, saturation, contrast, hue, blur] = filter
-          Object.assign(art, { exposure, saturation, contrast, hue, blur })
-          changed()
-        },
+        applyFilter,
         String(
           filters.findIndex(
             ([, e, s, c, h, b]) =>
@@ -636,7 +810,15 @@ export async function studio(work: Workspace): Promise<void> {
         commit()
       }
     }
+    for (const node of root.querySelectorAll<HTMLButtonElement>('[data-device]')) {
+      node.setAttribute(
+        'aria-pressed',
+        String(deviceSizes[node.dataset.device ?? '']?.join('x') === art.size),
+      )
+    }
     paint()
+    paintSide()
+    syncPreviewControls()
   }
   for (const node of root.querySelectorAll<HTMLButtonElement>('[data-align]')) {
     node.onclick = () => {
@@ -700,6 +882,520 @@ export async function studio(work: Workspace): Promise<void> {
     } catch {
       if (!signal.aborted) notify('无法载入图片，请检查格式或大小', 'error')
     }
+  }
+  const escapeHtml = (value: string): string =>
+    value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char)
+  function libraryEntries(): (Material & { file?: File })[] {
+    return [...materials, ...uploadedMaterials]
+  }
+  function toggleFavorite(id: string): void {
+    if (studioFavorites.has(id)) studioFavorites.delete(id)
+    else studioFavorites.add(id)
+    saveFavorites()
+  }
+  function rememberMaterial(id: string): void {
+    const at = materialRecents.indexOf(id)
+    if (at >= 0) materialRecents.splice(at, 1)
+    materialRecents.unshift(id)
+    if (materialRecents.length > 5) materialRecents.length = 5
+  }
+  function materialCard(entry: Material): string {
+    const name = escapeHtml(entry.name)
+    const visual = entry.src
+      ? `<img src="${entry.src}" alt="">`
+      : `<span class="studio-material-gradient" style="background:${entry.gradient ?? ''}"></span>`
+    return `<article class="studio-material" data-material="${entry.id}">
+      <button type="button" class="studio-material-pick" data-material-add="${entry.id}" title="添加到画布" aria-label="将 ${name} 添加到画布">${visual}</button>
+      <div class="studio-material-info"><b>${name}</b><small>${String(entry.width)} × ${String(entry.height)}</small></div>
+      <div class="studio-material-actions"><button type="button" class="studio-material-star" data-material-fav="${entry.id}" aria-pressed="${String(studioFavorites.has(entry.id))}" aria-label="收藏 ${name}">${icon('star')}</button><button type="button" data-material-save="${entry.id}" aria-label="下载 ${name}">${icon('download')}</button></div>
+    </article>`
+  }
+  function bindMaterialCards(host: HTMLElement): void {
+    for (const node of host.querySelectorAll<HTMLButtonElement>('[data-material-add]')) {
+      const id = node.dataset.materialAdd ?? ''
+      node.onclick = () => {
+        const entry = libraryEntries().find((row) => row.id === id)
+        if (entry) void addMaterial(entry)
+      }
+    }
+    for (const node of host.querySelectorAll<HTMLButtonElement>('[data-material-fav]')) {
+      const id = node.dataset.materialFav ?? ''
+      node.onclick = () => {
+        toggleFavorite(id)
+        paintLibrary()
+      }
+    }
+    for (const node of host.querySelectorAll<HTMLButtonElement>('[data-material-save]')) {
+      const id = node.dataset.materialSave ?? ''
+      node.onclick = () => {
+        const entry = libraryEntries().find((row) => row.id === id)
+        if (entry) saveMaterial(entry)
+      }
+    }
+  }
+  function paintLibrary(): void {
+    const query = find(root, '#librarySearch', HTMLInputElement).value.trim().toLowerCase()
+    let list = libraryEntries().filter((entry) => {
+      const inCategory = libraryCategory === '全部' || entry.category === libraryCategory
+      const inSearch =
+        !query ||
+        entry.name.toLowerCase().includes(query) ||
+        entry.category.toLowerCase().includes(query)
+      return inCategory && inSearch
+    })
+    if (librarySort === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
+    const filtered = query !== '' || libraryCategory !== '全部'
+    const recommendedHost = find(root, '#libraryRecommended')
+    const recentHost = find(root, '#libraryRecent')
+    const recommended = (filtered ? list : list.filter((entry) => !materialRecents.includes(entry.id))).slice(0, 5)
+    const recent = filtered
+      ? []
+      : materialRecents
+          .map((id) => list.find((entry) => entry.id === id))
+          .filter((entry): entry is Material & { file?: File } => !!entry)
+    recommendedHost.innerHTML = (recommended.length ? recommended : list.slice(0, 5)).map(materialCard).join('')
+    recentHost.innerHTML = recent.map(materialCard).join('')
+    find(root, '#libraryRecentHeading').hidden = recent.length === 0
+    find(root, '#libraryEmpty').hidden = list.length > 0
+    bindMaterialCards(recommendedHost)
+    bindMaterialCards(recentHost)
+  }
+  async function addMaterial(entry: Material & { file?: File }): Promise<void> {
+    try {
+      if (entry.gradient) {
+        const colors = entry.gradient.match(/#[0-9a-f]{6}/gi) ?? ['#182453', '#a875b7']
+        add({
+          ...makeLayer('渐变'),
+          x: 50,
+          y: 50,
+          size: 560,
+          ink: colors.at(0) ?? '#182453',
+          end: colors.at(1) ?? '#a875b7',
+          fill: 'linear',
+          corner: 12,
+          stretch: 100,
+        })
+        rememberMaterial(entry.id)
+        setStudioPage('home')
+        notify('已添加素材到画布')
+        return
+      }
+      if (!entry.src) return
+      const blob = entry.file ?? (await (await fetch(entry.src, { signal })).blob())
+      const file = entry.file ?? new File([blob], entry.name + '.png', { type: blob.type || 'image/png' })
+      await upload(file, false)
+      if (signal.aborted) return
+      rememberMaterial(entry.id)
+      setStudioPage('home')
+      notify('已添加素材到画布')
+    } catch {
+      if (!signal.aborted) notify('无法载入素材，请重试', 'error')
+    }
+  }
+  function saveMaterial(entry: Material): void {
+    if (!entry.src) {
+      notify('该渐变素材可以直接添加到画布', 'info')
+      return
+    }
+    const link = root.ownerDocument.createElement('a')
+    link.href = entry.src
+    link.download = entry.name
+    link.click()
+    notify('已下载素材「' + entry.name + '」')
+  }
+  function relativeTime(created?: number): string {
+    if (!created) return '—'
+    const seconds = Math.max(0, Math.round((Date.now() - created) / 1000))
+    const english = language() === 'en'
+    if (seconds < 60) return english ? 'just now' : '刚刚'
+    const minutes = Math.round(seconds / 60)
+    if (minutes < 60) return english ? String(minutes) + ' min ago' : String(minutes) + ' 分钟前'
+    const hours = Math.round(minutes / 60)
+    if (hours < 24) return english ? String(hours) + ' h ago' : String(hours) + ' 小时前'
+    const days = Math.round(hours / 24)
+    if (days < 30)
+      return english ? String(days) + (days === 1 ? ' day ago' : ' days ago') : String(days) + ' 天前'
+    const weeks = Math.max(1, Math.round(days / 7))
+    return english ? (weeks === 1 ? 'a week ago' : String(weeks) + ' weeks ago') : String(weeks) + ' 周前'
+  }
+  function workCard(entry: Wallpaper): string {
+    const name = escapeHtml(entry.name)
+    const applied = entry.id === work.applied
+    const favorite = studioFavorites.has(entry.id)
+    const portrait = entry.height > entry.width
+    return `<article class="studio-work-card${batchMode ? ' is-batch' : ''}${batchMode && workSelected.has(entry.id) ? ' is-checked' : ''}" data-work="${entry.id}">
+      <button type="button" class="studio-work-preview${portrait ? ' is-portrait' : ''}" data-work-edit="${entry.id}" aria-label="继续编辑 ${name}"><img src="${entry.thumbnail}" alt=""><span class="studio-work-check" aria-hidden="true">${icon('check')}</span></button>
+      <div class="studio-work-copy">
+        <h3>${name}</h3>
+        <p>${String(entry.width)} × ${String(entry.height)} · ${relativeTime(entry.created)}</p>
+        <span class="studio-work-chip ${applied ? 'is-applied' : 'is-draft'}">${applied ? '已应用' : '草稿'}</span>
+        <div class="studio-work-actions">
+          <button type="button" data-work-edit="${entry.id}">${icon('pen')}继续编辑</button>
+          <button type="button" data-work-export="${entry.id}">${icon('download')}导出</button>
+          <button type="button" class="studio-work-fav" data-work-fav="${entry.id}" aria-pressed="${String(favorite)}" aria-label="收藏 ${name}">${icon('star')}</button>
+          <button type="button" class="studio-work-del" data-work-delete="${entry.id}" aria-label="删除 ${name}">${icon('remove')}</button>
+        </div>
+      </div>
+    </article>`
+  }
+  async function exportStudioWork(entry: Wallpaper): Promise<void> {
+    try {
+      const blob = await readFile(db, entry.id)
+      const url = URL.createObjectURL(blob)
+      const link = root.ownerDocument.createElement('a')
+      link.href = url
+      link.download = entry.name + '.png'
+      link.click()
+      win.setTimeout(() => {
+        URL.revokeObjectURL(url)
+      }, 30000)
+      notify('已导出「' + entry.name + '」')
+    } catch {
+      notify('导出失败，请重试', 'error')
+    }
+  }
+  async function deleteStudioWork(entry: Wallpaper): Promise<void> {
+    try {
+      await updateLibrary(db, entry)
+      const at = work.items.findIndex((row) => row.id === entry.id)
+      if (at >= 0) work.items.splice(at, 1)
+      notify('已移除「' + entry.name + '」')
+      paintWorks()
+    } catch {
+      notify('移除失败，请重试', 'error')
+    }
+  }
+  function paintWorks(): void {
+    const host = find(root, '#studioWorkGrid')
+    const query = find(root, '#worksSearch', HTMLInputElement).value.trim().toLowerCase()
+    const sort = find(root, '#worksSort', HTMLSelectElement).value
+    const all = work.items.filter((entry) => entry.project)
+    let list = all.filter((entry) => {
+      if (query && !entry.name.toLowerCase().includes(query)) return false
+      if (workFilter === '草稿') return entry.id !== work.applied
+      if (workFilter === '已应用') return entry.id === work.applied
+      if (workFilter === '收藏') return studioFavorites.has(entry.id)
+      return true
+    })
+    list = [...list].sort((a, b) =>
+      sort === 'name' ? a.name.localeCompare(b.name, 'zh-CN') : (b.created ?? 0) - (a.created ?? 0),
+    )
+    host.innerHTML = list.map(workCard).join('')
+    host.classList.toggle('is-compact', workDensity === 'compact')
+    host.classList.toggle('is-batch', batchMode)
+    for (const card of host.querySelectorAll<HTMLElement>('.studio-work-card')) {
+      card.classList.toggle('is-checked', workSelected.has(card.dataset.work ?? ''))
+    }
+    find(root, '#studioSubline').textContent =
+      language() === 'en'
+        ? String(all.length) + (all.length === 1 ? ' work' : ' works')
+        : '共 ' + String(all.length) + ' 件作品'
+    const batchButton = find(root, '#workBatch')
+    batchButton.textContent = batchMode
+      ? workSelected.size
+        ? '删除所选 (' + String(workSelected.size) + ')'
+        : '退出批量'
+      : '批量管理'
+    batchButton.classList.toggle('is-danger', batchMode && workSelected.size > 0)
+    const empty = find(root, '#worksEmpty')
+    empty.hidden = list.length > 0
+    empty.textContent = all.length
+      ? language() === 'en'
+        ? 'No works match these filters. Try another view.'
+        : '没有符合条件的作品，试试其他筛选。'
+      : language() === 'en'
+        ? 'No works yet. Head back to Home to start creating.'
+        : '还没有作品，回到首页开始创作吧。'
+    for (const node of host.querySelectorAll<HTMLButtonElement>('[data-work-edit]')) {
+      const id = node.dataset.workEdit ?? ''
+      node.onclick = () => {
+        if (batchMode) {
+          if (workSelected.has(id)) workSelected.delete(id)
+          else workSelected.add(id)
+          paintWorks()
+          return
+        }
+        const entry = work.items.find((row) => row.id === id)
+        if (!entry) return
+        if (!work.edit) {
+          notify('请从「我的壁纸 → 已下载」中继续编辑这张作品', 'info')
+          return
+        }
+        guardUnsaved(
+          language() === 'en'
+            ? 'Opening another work will discard the unsaved changes on this canvas.'
+            : '打开其他作品会放弃当前画布上尚未保存的修改。',
+          () => {
+            void work.edit?.(entry)
+          },
+        )
+      }
+    }
+    for (const node of host.querySelectorAll<HTMLButtonElement>('[data-work-export]')) {
+      const id = node.dataset.workExport ?? ''
+      node.onclick = () => {
+        const entry = work.items.find((row) => row.id === id)
+        if (entry) void exportStudioWork(entry)
+      }
+    }
+    for (const node of host.querySelectorAll<HTMLButtonElement>('[data-work-fav]')) {
+      const id = node.dataset.workFav ?? ''
+      node.onclick = () => {
+        toggleFavorite(id)
+        paintWorks()
+      }
+    }
+    for (const node of host.querySelectorAll<HTMLButtonElement>('[data-work-delete]')) {
+      const id = node.dataset.workDelete ?? ''
+      node.onclick = () => {
+        const entry = work.items.find((row) => row.id === id)
+        if (!entry) return
+        if (language() === 'en')
+          askConfirm({
+            title: 'Remove this work?',
+            text: `“${entry.name}” will be removed from the local work library. This cannot be undone.`,
+            confirm: 'Remove',
+            danger: true,
+            run: () => {
+              void deleteStudioWork(entry)
+            },
+          })
+        else
+          askConfirm({
+            title: '移除这件作品？',
+            text: `「${entry.name}」将从本地作品库移除，且无法恢复。`,
+            confirm: '移除',
+            danger: true,
+            run: () => {
+              void deleteStudioWork(entry)
+            },
+          })
+      }
+    }
+  }
+  async function removeSelectedWorks(): Promise<void> {
+    const targets = work.items.filter((entry) => workSelected.has(entry.id))
+    for (const entry of targets) {
+      try {
+        await updateLibrary(db, entry)
+        const at = work.items.findIndex((row) => row.id === entry.id)
+        if (at >= 0) work.items.splice(at, 1)
+      } catch {
+        /* Keep the remaining rows and report below when nothing could be removed. */
+      }
+    }
+    workSelected.clear()
+    batchMode = false
+    notify(targets.length ? '已移除所选作品' : '请先选择作品', targets.length ? 'success' : 'info')
+    paintWorks()
+  }
+  function startNewWork(): void {
+    if (isPlaying) preview(false)
+    images.forEach((img) => {
+      img.close()
+    })
+    images.length = 0
+    files.length = 0
+    thumbnails.length = 0
+    art = newArt()
+    selected = -1
+    past.length = 0
+    future.length = 0
+    before = structuredClone(art)
+    initial = JSON.stringify(art)
+    title.value = language() === 'en' ? 'New work' : '新作品'
+    initialName = title.value
+    freshWork = true
+    inspector = '样式'
+    updateView()
+    updateState()
+    display()
+    setStudioPage('home')
+    canvas.focus({ preventScroll: true })
+    notify(language() === 'en' ? 'Started a blank work' : '已新建空白作品')
+  }
+  function setStudioPage(next: StudioPage): void {
+    const app = root.querySelector<HTMLElement>('.studio-app')
+    if (app) app.dataset.page = next
+    for (const node of root.querySelectorAll<HTMLElement>('[data-studio-page]')) {
+      node.setAttribute('aria-current', node.dataset.studioPage === next ? 'page' : 'false')
+    }
+    for (const node of root.querySelectorAll<HTMLElement>('[data-studio-page-body]')) {
+      node.hidden = node.dataset.studioPageBody !== next
+    }
+    for (const node of root.querySelectorAll<HTMLElement>('[data-page-only]')) {
+      node.hidden = !(node.dataset.pageOnly ?? '').split(/\s+/).includes(next)
+    }
+    const headings: Record<StudioPage, string> = {
+      home: '壁纸工作台',
+      library: '素材库',
+      works: '我的作品',
+    }
+    find(root, '#studioHeading').textContent = headings[next]
+    find(root, '#studioPageCount').textContent =
+      next === 'library'
+        ? String(libraryEntries().length) + (language() === 'en' ? ' items' : ' 张')
+        : ''
+    find(root, '#studioSubline').textContent = ''
+    if (next !== 'home' && isPlaying) preview(false)
+    if (next === 'library') paintLibrary()
+    else if (next === 'works') paintWorks()
+    const active = root.querySelector<HTMLElement>('[data-studio-page-body="' + next + '"]')
+    if (active) active.scrollTop = 0
+  }
+  function bindStudioRail(): void {
+    const app = find(root, '.studio-app')
+    const rail = find(root, '#studioRail')
+    const toggle = find(root, '#studioRailToggle', HTMLButtonElement)
+    let collapsed = false
+    try {
+      collapsed = localStorage.getItem('dsh-whale-studio:rail') === 'collapsed'
+    } catch {
+      /* Rail preference is optional. */
+    }
+    const apply = (next: boolean, persist = true): void => {
+      collapsed = next
+      app.dataset.rail = next ? 'collapsed' : 'expanded'
+      rail.inert = next
+      toggle.setAttribute('aria-expanded', String(!next))
+      const label =
+        language() === 'en'
+          ? next
+            ? 'Expand sidebar'
+            : 'Collapse sidebar'
+          : next
+            ? '展开侧边栏'
+            : '收起侧边栏'
+      toggle.title = label
+      toggle.setAttribute('aria-label', label)
+      if (persist)
+        try {
+          localStorage.setItem('dsh-whale-studio:rail', next ? 'collapsed' : 'expanded')
+        } catch {
+          /* Storage failures should not block collapsing the rail. */
+        }
+    }
+    toggle.onclick = () => {
+      apply(!collapsed)
+    }
+    apply(collapsed, false)
+  }
+  function bindStudioPages(): void {
+    for (const node of root.querySelectorAll<HTMLButtonElement>('[data-studio-page]')) {
+      node.onclick = () => {
+        setStudioPage(node.dataset.studioPage as StudioPage)
+      }
+    }
+    for (const node of root.querySelectorAll<HTMLButtonElement>('[data-library-category]')) {
+      node.onclick = () => {
+        libraryCategory = node.dataset.libraryCategory ?? '全部'
+        for (const peer of root.querySelectorAll<HTMLButtonElement>('[data-library-category]')) {
+          peer.setAttribute('aria-pressed', String(peer === node))
+        }
+        paintLibrary()
+      }
+    }
+    const librarySearch = find(root, '#librarySearch', HTMLInputElement)
+    librarySearch.oninput = () => {
+      paintLibrary()
+    }
+    const librarySortSelect = find(root, '#librarySort', HTMLSelectElement)
+    librarySortSelect.onchange = () => {
+      librarySort = librarySortSelect.value
+      paintLibrary()
+    }
+    btn('uploadMaterial').onclick = () => {
+      find(root, '#materialUpload', HTMLInputElement).click()
+    }
+    const materialUpload = find(root, '#materialUpload', HTMLInputElement)
+    materialUpload.onchange = () => {
+      const chosen = [...(materialUpload.files ?? [])]
+      materialUpload.value = ''
+      for (const file of chosen) {
+        uploadedMaterials.unshift({
+          id: 'upload-' + String(Date.now()) + '-' + Math.random().toString(36).slice(2, 7),
+          name: file.name.replace(/\.[^.]+$/, '') || '素材',
+          category: '全部',
+          width: 2560,
+          height: 1440,
+          src: URL.createObjectURL(file),
+          file,
+        })
+      }
+      if (chosen.length) {
+        notify('已上传 ' + String(chosen.length) + ' 个素材')
+        paintLibrary()
+      }
+    }
+    for (const node of root.querySelectorAll<HTMLButtonElement>('[data-work-filter]')) {
+      node.onclick = () => {
+        workFilter = node.dataset.workFilter ?? '全部'
+        for (const peer of root.querySelectorAll<HTMLButtonElement>('[data-work-filter]')) {
+          peer.setAttribute('aria-pressed', String(peer === node))
+        }
+        paintWorks()
+      }
+    }
+    const worksSearch = find(root, '#worksSearch', HTMLInputElement)
+    worksSearch.oninput = () => {
+      paintWorks()
+    }
+    const worksSort = find(root, '#worksSort', HTMLSelectElement)
+    worksSort.onchange = () => {
+      paintWorks()
+    }
+    for (const node of root.querySelectorAll<HTMLButtonElement>('[data-work-density]')) {
+      node.onclick = () => {
+        workDensity = node.dataset.workDensity === 'compact' ? 'compact' : 'large'
+        for (const peer of root.querySelectorAll<HTMLButtonElement>('[data-work-density]')) {
+          peer.setAttribute('aria-pressed', String(peer === node))
+        }
+        paintWorks()
+      }
+    }
+    btn('workBatch').onclick = () => {
+      if (batchMode && workSelected.size) {
+        const count = workSelected.size
+        if (language() === 'en')
+          askConfirm({
+            title: 'Remove selected works?',
+            text: `${String(count)} selected work${count === 1 ? '' : 's'} will be removed from the local library. This cannot be undone.`,
+            confirm: 'Remove',
+            danger: true,
+            run: () => {
+              void removeSelectedWorks()
+            },
+          })
+        else
+          askConfirm({
+            title: '移除所选作品？',
+            text: `选中的 ${String(count)} 件作品将从本地作品库移除，且无法恢复。`,
+            confirm: '移除',
+            danger: true,
+            run: () => {
+              void removeSelectedWorks()
+            },
+          })
+        return
+      }
+      batchMode = !batchMode
+      workSelected.clear()
+      paintWorks()
+    }
+    btn('newWork').onclick = () => {
+      guardUnsaved(
+        language() === 'en'
+          ? 'Starting a new work will clear the unsaved changes on this canvas.'
+          : '新建作品会清空当前画布上尚未保存的修改。',
+        startNewWork,
+      )
+    }
+    const building = (): void => {
+      notify('正在全力开发中.....', 'info')
+    }
+    btn('aiGenerate').onclick = building
+    btn('aiAssistant').onclick = building
+    btn('shelfAiTab').onclick = building
   }
   bitmap.onchange = async () => {
     const chosen = [...(bitmap.files ?? [])]
@@ -834,6 +1530,12 @@ export async function studio(work: Workspace): Promise<void> {
   }
   heightInput.onchange = () => {
     editCanvasDimension('height')
+  }
+  for (const node of root.querySelectorAll<HTMLButtonElement>('[data-device]')) {
+    node.onclick = () => {
+      const size = deviceSizes[node.dataset.device ?? '']
+      if (size) setCanvasSize(size[0], size[1])
+    }
   }
   function setZoom(value: number): void {
     canvasZoom = Math.max(25, Math.min(300, value))
@@ -1079,6 +1781,20 @@ export async function studio(work: Workspace): Promise<void> {
   btn('saveArt').onclick = () => {
     void finish(false)
   }
+  const backButton = find(root, '#back', HTMLButtonElement)
+  backButton.onclick = () => {
+    guardUnsaved(
+      language() === 'en'
+        ? 'Your current changes have not been saved. Returning to the wallpaper library will discard them.'
+        : '当前作品还有未保存的修改，返回壁纸库后将无法恢复。',
+      () => {
+        work.back()
+      },
+    )
+  }
+  bindStudioRail()
+  bindStudioPages()
+  setStudioPage('home')
   inspector = selected < 0 ? '样式' : '元素'
   updateView()
   updateState()

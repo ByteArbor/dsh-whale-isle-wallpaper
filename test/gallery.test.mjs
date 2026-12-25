@@ -8,7 +8,7 @@ import { createServer } from 'node:http'
 
 test('wallpapers are downloaded online instead of bundled locally', async () => {
   const assets = await readdir('lib/assets')
-  assert.equal(assets.filter((name) => /-sm\.[a-f0-9]{12}\.webp$/.test(name)).length, 20)
+  assert.equal(assets.filter((name) => /-sm\.[a-f0-9]{12}\.webp$/.test(name)).length, 38)
   // Only the UI background video is bundled; every wallpaper full-size asset is online-only.
   const videos = assets.filter((name) => /\.[a-f0-9]{12}\.mp4$/.test(name))
   assert.equal(videos.length, 1)
@@ -16,8 +16,9 @@ test('wallpapers are downloaded online instead of bundled locally', async () => 
   assert.equal(assets.filter((name) => /\.(?:jpe?g|png)$/i.test(name)).length, 0)
   const meta = JSON.parse(await readFile('preset-meta.json', 'utf8'))
   const entries = Object.values(meta)
-  assert.equal(entries.length, 20)
-  assert.equal(entries.filter((entry) => entry.isVideo).length, 14)
+  assert.equal(entries.length, 38)
+  assert.equal(entries.filter((entry) => entry.isVideo).length, 16)
+  assert.equal(entries.filter((entry) => entry.release === true && !entry.isVideo).length, 16)
   for (const name of await readdir('art')) assert.equal(entries.some((entry) => entry.file === name), false, name)
   for (const entry of entries) assert.equal(assets.some((name) => name.startsWith(entry.file + '.') || name.startsWith(entry.file.replace(/\.\w+$/, '') + '.')), false, entry.file)
   for (const legacy of ['whale', 'coast', 'mist', 'orbit', 'aurora', 'gate', 'jelly', 'desert'])
@@ -78,9 +79,27 @@ test('the local plugin exposes only the UI background until wallpapers are insta
     'anime-street',
     'light-anime',
     'anime-basket',
+    'ember-bear',
+    'mecha-neon',
+    'crossing-anime',
+    'whale-office',
+    'lowlight-profile',
+    'laptop-cat',
+    'cool-ring',
+    'night-dress',
+    'wood-room',
+    'headphone-cats',
+    'paper-bag-cat',
+    'stacked-cats',
+    'windows-nebula',
+    'alpine-mirror',
+    'summer-tree',
+    'lone-tree-night',
+    'sky-pier',
+    'orange-isle',
   ]
   const presets = await (await fetch(url + '/whale-gallery/presets')).json()
-  assert.equal(presets.presets.length, 20)
+  assert.equal(presets.presets.length, 38)
   assert.ok(presets.presets.every((preset) => preset.installed === false && preset.bundled === false))
   assert.deepEqual(
     presets.presets.map((preset) => preset.id).sort(),
@@ -120,6 +139,24 @@ const presetIds = [
   'anime-street',
   'light-anime',
   'anime-basket',
+  'ember-bear',
+  'mecha-neon',
+  'crossing-anime',
+  'whale-office',
+  'lowlight-profile',
+  'laptop-cat',
+  'cool-ring',
+  'night-dress',
+  'wood-room',
+  'headphone-cats',
+  'paper-bag-cat',
+  'stacked-cats',
+  'windows-nebula',
+  'alpine-mirror',
+  'summer-tree',
+  'lone-tree-night',
+  'sky-pier',
+  'orange-isle',
 ]
 const fixtureVideoIds = new Set([
   'anime-girl',
@@ -136,6 +173,8 @@ const fixtureVideoIds = new Set([
   'anime-street',
   'light-anime',
   'anime-basket',
+  'mecha-neon',
+  'whale-office',
 ])
 const fixture = async (options = {}) => {
   const onDemand = new Set(options.onDemand ?? [])
@@ -477,7 +516,7 @@ test('gallery with Chromium', async (t) => {
   await t.test('discovery previews keep the applied wallpaper and support search and favorites', async () => {
     assert.equal(await control('.current-meta h2').innerText(), '日落海岸')
     assert.equal(await control('.genres button').count(), 6)
-    assert.equal(await control('.recent button').count(), 33)
+    assert.equal(await control('.recent button').count(), presetIds.length + 13)
     assert.equal(await control('.latest-heading [data-route=latest]').count(), 0)
     const discoverIds = await control('.recent button').evaluateAll((nodes) =>
       nodes.map((node) => node.dataset.preview),
@@ -517,7 +556,7 @@ test('gallery with Chromium', async (t) => {
     await Promise.all(images.map((image) => image.decode()))
     return images.map((image) => image.naturalWidth)
   })
-  assert.equal(sizes.length, 20)
+  assert.equal(sizes.length, 38)
   assert.ok(sizes.every((width) => width > 0))
   assert.equal(await control('.topbar #addMenu, .topbar #toolsMenu, .topbar #import, .topbar #sync, .topbar #theme').count(), 0)
   assert.equal(await control('.topbar .appbar-actions .round').count(), 1)
@@ -545,7 +584,7 @@ test('gallery with Chromium', async (t) => {
       }),
       512,
     )
-    assert.match(await mark.getAttribute('src'), /whale-mark\.[a-f0-9]{12}\.svg$/)
+    assert.match(await mark.getAttribute('src'), /whale-mark\.[a-f0-9]{12}\.webp$/)
     assert.equal(
       await mark.evaluate((img) => getComputedStyle(img).backgroundColor),
       'rgba(0, 0, 0, 0)',
@@ -567,6 +606,23 @@ test('gallery with Chromium', async (t) => {
       }
     })
   assert.ok(cardLine.height + 0.5 >= cardLine.line, JSON.stringify(cardLine))
+  // The normal catalog view is a larger four-column grid; compact mode remains denser.
+  const catalogLayout = await control('.catalog .grid').evaluate((grid) => {
+    const style = getComputedStyle(grid)
+    const card = grid.querySelector('article')?.getBoundingClientRect()
+    return {
+      columns: style.gridTemplateColumns.split(' ').filter(Boolean).length,
+      gap: parseFloat(style.columnGap),
+      gridWidth: grid.getBoundingClientRect().width,
+      cardWidth: card?.width ?? 0,
+    }
+  })
+  assert.equal(catalogLayout.columns, 4, JSON.stringify(catalogLayout))
+  assert.ok(catalogLayout.cardWidth >= 170, JSON.stringify(catalogLayout))
+  assert.ok(
+    Math.abs(catalogLayout.cardWidth - (catalogLayout.gridWidth - catalogLayout.gap * 3) / 4) < 2,
+    JSON.stringify(catalogLayout),
+  )
   await t.test('official categories, hot ordering, and my wallpapers', async () => {
     assert.deepEqual(
       await control('[data-tab]').evaluateAll((nodes) =>
@@ -577,18 +633,19 @@ test('gallery with Chromium', async (t) => {
         ]),
       ),
       [
-        ['hot', '热门', '20'],
-        ['people', '人物', '3'],
-        ['anime', '二次元', '11'],
-        ['scenery', '风景', '2'],
-        ['animals', '动物', '2'],
-        ['minimal', '极简', '2'],
+        ['hot', '热门', '38'],
+        ['people', '人物', '7'],
+        ['anime', '二次元', '20'],
+        ['scenery', '风景', '5'],
+        ['animals', '动物', '5'],
+        ['minimal', '极简', '1'],
         ['saved', '收藏', '0'],
         ['downloaded', '已下载', '0'],
+        ['works', '我的作品', '0'],
         ['synced', '已同步壁纸', '0'],
       ],
     )
-    for (const removed of ['all', 'local', 'collected', 'works'])
+    for (const removed of ['all', 'local', 'collected'])
       assert.equal(await control(`[data-tab=${removed}]`).count(), 0, removed)
     assert.equal(await control('.bar button[data-view=mine]').count(), 0)
     assert.equal((await control('.vista-nav [data-route=downloaded]').innerText()).trim(), '我的壁纸')
@@ -602,22 +659,43 @@ test('gallery with Chromium', async (t) => {
     await click('[data-tab=people]')
     assert.deepEqual(
       await control('.grid article').evaluateAll((nodes) => nodes.map((node) => node.dataset.id)),
-      ['cartoon-3d', 'city-skyline', 'cozy-portrait'],
+      ['city-skyline', 'cozy-portrait', 'lowlight-profile', 'laptop-cat', 'cool-ring', 'night-dress', 'wood-room'],
     )
+    const categoryIds = async () =>
+      await control('.grid article').evaluateAll((nodes) => nodes.map((node) => node.dataset.id))
+    await click('[data-tab=anime]')
+    const animeIds = await categoryIds()
+    assert.equal(animeIds.length, 20)
+    for (const id of ['cartoon-3d', 'fat-fish', 'sakura-girl', 'light-anime', 'anime-basket', 'ember-bear', 'mecha-neon'])
+      assert.ok(animeIds.includes(id), id)
+    await click('[data-tab=minimal]')
+    assert.deepEqual(await categoryIds(), ['windows-nebula'])
+    await click('[data-tab=scenery]')
+    const sceneryIds = await categoryIds()
+    assert.equal(sceneryIds.length, 5)
+    for (const id of ['sakura-girl', 'anime-basket']) assert.equal(sceneryIds.includes(id), false, id)
     await click('.vista-nav [data-route=downloaded]')
     await control('.mine-bar').waitFor()
+    assert.equal(await control('#categoryBar').isVisible(), false)
     assert.equal(await control('.vista-nav [data-route=downloaded]').getAttribute('aria-current'), 'page')
     assert.equal(await control('[data-tab=people]').getAttribute('aria-pressed'), 'false')
     assert.equal(await control('[data-tab=downloaded]').getAttribute('aria-pressed'), 'true')
     assert.equal(await control('article').count(), 0)
     assert.match(await control('.empty').textContent(), /已下载的动态壁纸/)
+    await click('[data-tab=works]')
+    assert.equal(await control('[data-tab=works]').getAttribute('aria-pressed'), 'true')
+    assert.equal(await control('.mine-bar-label').innerText(), '我的壁纸')
+    assert.equal(await control('article').count(), 0)
+    assert.match(await control('.empty').textContent(), /在工作台保存的作品/)
+    await capture('my-works')
     await click('[data-tab=synced]')
     assert.equal(await control('[data-tab=synced]').getAttribute('aria-pressed'), 'true')
     assert.match(await control('.empty').textContent(), /Wallpaper Engine/)
-    await click('[data-tab=hot]')
+    await click('.vista-nav [data-route=hot]')
     await control('.mine-bar').waitFor({ state: 'hidden' })
+    assert.equal(await control('#categoryBar').isVisible(), true)
     assert.equal(await control('.vista-nav [data-route=hot]').getAttribute('aria-current'), 'page')
-    assert.equal(await control('article').count(), 20)
+    assert.equal(await control('article').count(), 38)
   })
   await t.test('full-window wallpaper keeps the Windows caption tint in sync', async () => {
     const fill = () =>
@@ -778,8 +856,8 @@ test('gallery with Chromium', async (t) => {
     await notice('已取消收藏「二次元少女」')
     await active('anime-girl')
   })
-  await t.test('twenty bundled wallpapers and rapid selection', async () => {
-    assert.equal(await control('article').count(), 20)
+  await t.test('thirty-eight wallpapers and rapid selection', async () => {
+    assert.equal(await control('article').count(), 38)
     await click('[data-id=anime-girl] .choose')
     await active('anime-girl')
     await control('.grid').evaluate((grid) => {
@@ -891,6 +969,66 @@ test('gallery with Chromium', async (t) => {
       /22px/,
     )
   })
+  await t.test('every new wallpaper brings its own tuned appearance', async () => {
+    const tuned = [
+      ['ember-bear', '23px', 'rgb(59, 35, 24)', '26px'],
+      ['mecha-neon', '22px', 'rgb(238, 248, 255)', '20px'],
+      ['crossing-anime', '24px', 'rgb(35, 41, 45)', '22px'],
+      ['whale-office', '24px', 'rgb(26, 42, 72)', '26px'],
+      ['lowlight-profile', '22px', 'rgb(247, 235, 225)', '22px'],
+      ['laptop-cat', '24px', 'rgb(50, 38, 31)', '24px'],
+      ['cool-ring', '22px', 'rgb(34, 36, 41)', '20px'],
+      ['night-dress', '22px', 'rgb(247, 244, 239)', '24px'],
+      ['wood-room', '24px', 'rgb(53, 34, 22)', '24px'],
+      ['headphone-cats', '23px', 'rgb(61, 46, 55)', '26px'],
+      ['paper-bag-cat', '24px', 'rgb(58, 40, 27)', '26px'],
+      ['stacked-cats', '22px', 'rgb(248, 241, 233)', '26px'],
+      ['windows-nebula', '22px', 'rgb(239, 249, 255)', '22px'],
+      ['alpine-mirror', '24px', 'rgb(38, 42, 66)', '24px'],
+      ['summer-tree', '22px', 'rgb(23, 54, 46)', '24px'],
+      ['lone-tree-night', '22px', 'rgb(250, 239, 234)', '24px'],
+      ['sky-pier', '22px', 'rgb(18, 51, 78)', '24px'],
+      ['orange-isle', '24px', 'rgb(61, 41, 19)', '24px'],
+    ]
+    const looks = new Set()
+    for (const [id, blur, ink, radius] of tuned) {
+      await click('[data-id=' + id + '] .choose')
+      await active(id)
+      await page.waitForFunction(
+        ({ blur, ink }) => {
+          const card = document.querySelector('[data-composer-card]')
+          if (!card) return false
+          const style = getComputedStyle(card)
+          return style.backdropFilter.includes(blur) && style.color === ink
+        },
+        { blur, ink },
+      )
+      const look = await page.locator('[data-composer-card]').first().evaluate((node) => {
+        const style = getComputedStyle(node)
+        return {
+          backgroundImage: style.backgroundImage,
+          borderRadius: style.borderRadius,
+          color: style.color,
+          sidebarFilter: getComputedStyle(document.querySelector('[data-slot="sidebar"] > div'))
+            .backdropFilter,
+        }
+      })
+      assert.match(look.backgroundImage, /linear-gradient/, id)
+      assert.equal(look.borderRadius, radius, id)
+      assert.equal(look.color, ink, id)
+      assert.equal(look.sidebarFilter, 'none', id)
+      looks.add(look.backgroundImage + '|' + look.color + '|' + look.borderRadius)
+    }
+    assert.equal(looks.size, tuned.length)
+    await click('[data-id=deepseek] .choose')
+    await active('deepseek')
+    await page.waitForFunction(
+      () =>
+        !getComputedStyle(document.querySelector('[data-composer-card]')).backdropFilter.includes(
+          '23px',
+        ),
+    )
+  })
   await t.test('image and invalid file in one batch, restore after reload', async () => {
     await control('#files').setInputFiles([
       { name: '<海岸>.webp', mimeType: 'image/webp', buffer: await readFile('test/photo.webp') },
@@ -957,7 +1095,7 @@ test('gallery with Chromium', async (t) => {
       await control('.live-cover video').waitFor({ state: 'detached' })
       await page.keyboard.press('Alt+Shift+w')
       await playing('.live-cover video')
-      await click('[data-tab=hot]')
+      await click('.vista-nav [data-route=hot]')
       await click('[data-id=deepseek] .choose')
       await active('deepseek')
       await click('.vista-nav [data-route=downloaded]')
@@ -984,7 +1122,7 @@ test('gallery with Chromium', async (t) => {
     await click('.delete')
     await click('#remove')
     await active('deepseek')
-    await click('[data-tab=hot]')
+    await click('.vista-nav [data-route=hot]')
     await page.setViewportSize({ width: 385, height: 740 })
     await page.waitForTimeout(400)
     await capture('compact')
@@ -1462,10 +1600,12 @@ test('gallery with Chromium', async (t) => {
     assert.equal(bytes.readUInt32BE(20), 1440)
     await control('[role=status]').filter({ hasText: '已导出 PNG' }).waitFor()
     await click('#saveArt')
-    await control('[data-tab=downloaded][aria-pressed=true]').waitFor()
+    await control('[data-tab=works][aria-pressed=true]').waitFor()
     await oneLayer()
     await control('[role=status]').filter({ hasText: '作品和图层已保存' }).waitFor()
     assert.equal(await control('article').count(), 1)
+    assert.equal(await control('[data-tab=works] small').innerText(), '1')
+    assert.equal(await control('[data-tab=downloaded] small').innerText(), '0')
     const chosen = await control('article').getAttribute('data-id')
     await active(chosen)
     await home()
@@ -1481,6 +1621,7 @@ test('gallery with Chromium', async (t) => {
     assert.equal(await size(), resized)
     await click('#back')
     await click('.vista-nav [data-route=downloaded]')
+    await click('[data-tab=works]')
     await click('.delete')
     await click('#remove')
     await active('deepseek')
@@ -1852,7 +1993,7 @@ test('discover defaults to the most-downloaded wallpapers, shows counts, and aut
 
   await control('.vista-nav [data-route=hot]').click()
   assert.equal(await control('.bar button[data-view=mine]').count(), 0)
-  assert.equal(await control('.grid article .download-count').count(), 20)
+  assert.equal(await control('.grid article .download-count').count(), 38)
   assert.equal(await control('[data-id=anime] .download-count-value').innerText(), '36')
   assert.equal(await control('[data-id=deepseek] .download-count-value').innerText(), '0')
   assert.deepEqual(errors, [])
@@ -2003,93 +2144,8 @@ test('wallpaper details slide in on click and can be closed at any time', async 
   assert.deepEqual(errors, [])
 })
 
-test('every built-in wallpaper downloads online before it can be applied', async (t) => {
+test('online wallpapers install only from the details panel before they can be applied', async (t) => {
   const host = await fixture({ onDemand: presetIds, installDelay: 160 })
-  t.after(() => host.close())
-  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
-  t.after(async () => await browser.close())
-  const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1440, height: 900 } })
-  const errors = []
-  page.on('pageerror', (err) => errors.push(err.message))
-  page.setDefaultTimeout(12000)
-  const gallery = page.locator('#whale-gallery')
-  const control = (sel) => gallery.locator(sel)
-  const openGallery = async () => {
-    await page.locator('.whale-gallery-launch').waitFor({ state: 'attached' })
-    await page.locator('.whale-gallery-launch').click()
-    await control('dialog[open]').waitFor()
-  }
-  await page.goto(host.url, { waitUntil: 'domcontentloaded', timeout: 20000 })
-  await openGallery()
-  await page.waitForTimeout(400)
-
-  // Nothing is applied on first launch: the default wallpaper is not installed yet.
-  assert.equal(await page.locator('.whale-gallery-wall[data-current]').count(), 0)
-  assert.equal(await control('.wg-shell').evaluate((node) => node.classList.contains('details-open')), false)
-  await control('.vista-nav [data-route=hot]').click()
-  const deepseekInstall = control('[data-id=deepseek] .install')
-  await deepseekInstall.waitFor({ state: 'visible' })
-  assert.equal(await deepseekInstall.getAttribute('data-state'), 'idle')
-  assert.equal(await control('[data-id=sakura-girl] .install').getAttribute('data-state'), 'idle')
-
-  // A static official wallpaper installs online, then applies and can be closed from details.
-  await control('[data-id=deepseek] .choose').click()
-  await control('.wg-shell.details-open').waitFor()
-  await page.waitForSelector('.whale-gallery-wall[data-current="deepseek"] img')
-  await control('.preset-bar:not([hidden])').waitFor()
-  assert.match(await control('.preset-summary').innerText(), /^已安装到本机/)
-  assert.ok(host.requests.includes('POST /whale-gallery/presets/deepseek/install'))
-  await control('#closeDetails').click()
-  assert.equal(await control('.wg-shell').evaluate((node) => node.classList.contains('details-open')), false)
-  await control('.vista-nav [data-route=downloaded]').click()
-  await control('[data-tab=downloaded][aria-pressed=true]').waitFor()
-  assert.equal(await control('article').getAttribute('data-id'), 'deepseek')
-
-  // A dynamic wallpaper follows the same online flow.
-  await control('.vista-nav [data-route=hot]').click()
-  await control('[data-id=anime-girl] .choose').click()
-  await control('.wg-shell.details-open').waitFor()
-  await page.waitForSelector('.whale-gallery-wall[data-current="anime-girl"] video')
-  assert.ok(host.requests.includes('POST /whale-gallery/presets/anime-girl/install'))
-  assert.equal(await control('[data-id=anime-girl] .install').getAttribute('data-state'), 'installed')
-  await control('#closeDetails').click()
-  assert.equal(await control('.wg-shell').evaluate((node) => node.classList.contains('details-open')), false)
-  assert.deepEqual(errors, [])
-})
-
-test('native window reopens with a working DSH preview after closing during inspection', async (t) => {
-  const host = await fixture({ popup: true })
-  t.after(() => host.close())
-  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
-  t.after(async () => await browser.close())
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-  const errors = []
-  page.context().on('weberror', (event) => errors.push(event.error().message))
-  page.context().setDefaultTimeout(8000)
-  await page.goto(host.url)
-  await page.locator('.whale-gallery-wall[data-current=deepseek]').waitFor({ state: 'attached' })
-  for (const width of [1180, 900]) {
-    const [popup] = await Promise.all([
-      page.waitForEvent('popup'),
-      page.locator('.whale-gallery-launch').click(),
-    ])
-    await popup.setViewportSize({ width, height: 720 })
-    await popup.locator('#theme').click()
-    const preview = popup.locator('.tw-viewport iframe')
-    await preview.contentFrame().locator('[data-slot=main]').waitFor()
-    assert.equal(await popup.locator('#pick').getAttribute('aria-pressed'), 'false')
-    await popup.locator('#pick').click()
-    const rect = await preview.boundingBox()
-    assert.ok(rect && rect.x > 0 && rect.x + rect.width <= width && rect.y + rect.height <= 720)
-    await popup.mouse.click(rect.x + rect.width * 0.07, rect.y + rect.height / 2)
-    assert.equal(await popup.locator('#componentName').textContent(), '点选 · 左侧边栏')
-    await popup.close()
-  }
-  assert.deepEqual(errors, [])
-})
-
-test('preset videos install on demand from the gallery', async (t) => {
-  const host = await fixture({ onDemand: ['anime-girl', 'anime', 'kitten'] })
   t.after(() => host.close())
   const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
   t.after(async () => await browser.close())
@@ -2104,72 +2160,260 @@ test('preset videos install on demand from the gallery', async (t) => {
     await page.locator('.whale-gallery-launch').waitFor({ state: 'attached' })
     await page.locator('.whale-gallery-launch').click()
     await control('dialog[open]').waitFor()
+  }
+  await page.goto(host.url, { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await openGallery()
+  await page.waitForTimeout(400)
+
+  // Nothing is applied on first launch: the default wallpaper is not installed yet.
+  assert.equal(await page.locator('.whale-gallery-wall[data-current]').count(), 0)
+  assert.equal(await control('.wg-shell').evaluate((node) => node.classList.contains('details-open')), false)
+  await control('.vista-nav [data-route=hot]').click()
+  assert.equal(await control('.grid .install').count(), 0)
+
+  // Opening a card reveals details only. It must not start an install or apply anything.
+  await control('[data-id=deepseek] .choose').click()
+  await control('.wg-shell.details-open').waitFor()
+  await control('.preset-bar:not([hidden])').waitFor()
+  await page.waitForTimeout(220)
+  assert.equal(await page.locator('.whale-gallery-wall[data-current]').count(), 0)
+  assert.equal(host.requests.includes('POST /whale-gallery/presets/deepseek/install'), false)
+  assert.equal(await control('#presetInstall').innerText(), '安装壁纸')
+  assert.equal(await control('#downloadWall').isDisabled(), true)
+  assert.equal(await control('#downloadWall span').innerText(), '下载到本地')
+  assert.equal(await control('#applyWall').isDisabled(), true)
+  assert.equal(await control('#presetRemove').isVisible(), false)
+
+  // The dedicated install button downloads the static wallpaper. When it finishes,
+  // its label becomes Installed and the separate download and apply actions unlock.
+  await control('#presetInstall').click()
+  await control('#presetInstall').filter({ hasText: '已安装' }).waitFor()
+  assert.equal(await control('#presetInstall').isDisabled(), true)
+  assert.match(await control('.preset-summary').innerText(), /^已安装到本机/)
+  assert.equal(await control('#presetRemove').isVisible(), true)
+  assert.equal(await control('#downloadWall').isDisabled(), false)
+  assert.equal(await control('#applyWall').isDisabled(), false)
+  assert.ok(host.requests.includes('POST /whale-gallery/presets/deepseek/install'))
+  // DeepSeek is the remembered current wallpaper, so it resumes once installed.
+  await page.waitForSelector('.whale-gallery-wall[data-current="deepseek"] img')
+  await control('#closeDetails').click()
+  assert.equal(await control('.wg-shell').evaluate((node) => node.classList.contains('details-open')), false)
+  await control('.vista-nav [data-route=downloaded]').click()
+  await control('[data-tab=downloaded][aria-pressed=true]').waitFor()
+  assert.equal(await control('article').getAttribute('data-id'), 'deepseek')
+
+  // A live wallpaper follows the same explicit flow, but installing it alone does not
+  // replace the current wallpaper. Apply remains in charge of switching backgrounds.
+  await control('.vista-nav [data-route=hot]').click()
+  await control('[data-id=anime-girl] .choose').click()
+  await control('.wg-shell.details-open').waitFor()
+  await control('.preset-bar:not([hidden])').waitFor()
+  await page.waitForTimeout(220)
+  assert.equal(host.requests.includes('POST /whale-gallery/presets/anime-girl/install'), false)
+  assert.equal(await control('#presetInstall').innerText(), '安装壁纸')
+  assert.equal(await control('#downloadWall').isDisabled(), true)
+  await control('#presetInstall').click()
+  await control('#presetInstall').filter({ hasText: '已安装' }).waitFor()
+  assert.ok(host.requests.includes('POST /whale-gallery/presets/anime-girl/install'))
+  assert.equal(await page.locator('.whale-gallery-wall[data-current="anime-girl"]').count(), 0)
+  assert.equal(await page.locator('.whale-gallery-wall[data-current="deepseek"]').count(), 1)
+  assert.equal(await control('#applyWall').isDisabled(), false)
+  await control('#applyWall').click()
+  await page.waitForSelector('.whale-gallery-wall[data-current="anime-girl"] video')
+  await notice('已应用「二次元少女」')
+  await control('#closeDetails').click()
+  assert.deepEqual(errors, [])
+})
+
+test('page switches and button presses animate smoothly, with a reduced-motion opt-out', async (t) => {
+  const host = await fixture()
+  t.after(() => host.close())
+  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
+  t.after(async () => await browser.close())
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const gallery = page.locator('#whale-gallery')
+  await page.goto(host.url, { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await page.locator('.whale-gallery-launch').click()
+  await gallery.locator('dialog[open]').waitFor()
+  await gallery.locator('.vista-nav [data-route=hot]').click()
+
+  // Switching a category replays a short content entrance on the result grid.
+  await gallery.locator('[data-tab=anime]').click()
+  assert.equal(
+    await gallery
+      .locator('.grid')
+      .evaluate((node) => node.getAnimations().some((animation) => animation.id === 'wg-reveal')),
+    true,
+  )
+
+  // Pressing any control eases its individual scale down and springs it back on release.
+  const favorite = gallery.locator('[data-id=ember-bear] .favorite')
+  await favorite.scrollIntoViewIfNeeded()
+  const box = await favorite.boundingBox()
+  assert.ok(box)
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(60)
+  assert.ok(
+    await favorite.evaluate((node) =>
+      node.getAnimations().some((animation) => animation.playState === 'running'),
+    ),
+  )
+  assert.notEqual(await favorite.evaluate((node) => getComputedStyle(node).scale), 'none')
+  await page.mouse.move(8, 8)
+  await page.mouse.up()
+  await page.waitForTimeout(320)
+  assert.equal(await favorite.evaluate((node) => getComputedStyle(node).scale), 'none')
+
+  // The full-page editors (Style, Studio) fade and lift in when opened.
+  await gallery.locator('#theme').click()
+  await gallery.locator('.lab').waitFor()
+  assert.match(
+    await gallery.locator('.lab').evaluate((node) => getComputedStyle(node).animationName),
+    /wg-page-in/,
+  )
+  await page.close()
+
+  // Reduced motion removes both CSS and scripted animation.
+  const calm = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce',
+  })
+  await calm.goto(host.url, { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await calm.locator('.whale-gallery-launch').click()
+  const reduced = calm.locator('#whale-gallery')
+  await reduced.locator('dialog[open]').waitFor()
+  await reduced.locator('.vista-nav [data-route=hot]').click()
+  await reduced.locator('[data-tab=anime]').click()
+  assert.equal(await reduced.locator('.grid').evaluate((node) => node.getAnimations().length), 0)
+  const calmFavorite = reduced.locator('[data-id=ember-bear] .favorite')
+  await calmFavorite.scrollIntoViewIfNeeded()
+  const calmBox = await calmFavorite.boundingBox()
+  assert.ok(calmBox)
+  await calm.mouse.move(calmBox.x + calmBox.width / 2, calmBox.y + calmBox.height / 2)
+  await calm.mouse.down()
+  await calm.waitForTimeout(60)
+  assert.equal(await calmFavorite.evaluate((node) => getComputedStyle(node).scale), 'none')
+  assert.equal(await calmFavorite.evaluate((node) => node.getAnimations().length), 0)
+  await calm.mouse.move(8, 8)
+  await calm.mouse.up()
+})
+
+test('preset install, cancel, uninstall and local download stay independent in the details panel', async (t) => {
+  const host = await fixture({ onDemand: ['anime-girl', 'anime', 'kitten'], installDelay: 900 })
+  t.after(() => host.close())
+  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
+  t.after(async () => await browser.close())
+  const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1440, height: 900 } })
+  const errors = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.setDefaultTimeout(15000)
+  const gallery = page.locator('#whale-gallery')
+  const control = (sel) => gallery.locator(sel)
+  const notice = (text) => control('[role=status]').filter({ hasText: text }).waitFor()
+  const openGallery = async () => {
+    await page.locator('.whale-gallery-launch').waitFor({ state: 'attached' })
+    await page.locator('.whale-gallery-launch').click()
+    await control('dialog[open]').waitFor()
     await control('.vista-nav [data-route=hot]').click()
   }
 
   await page.goto(host.url, { waitUntil: 'domcontentloaded', timeout: 20000 })
   await openGallery()
   await page.waitForSelector('.whale-gallery-wall[data-current="deepseek"]')
+  assert.equal(await control('.grid .install').count(), 0)
 
-  const installGirl = control('[data-id=anime-girl] .install')
-  await installGirl.waitFor({ state: 'visible' })
-  assert.equal(await installGirl.getAttribute('data-state'), 'idle')
-  assert.match(await installGirl.getAttribute('title'), /^安装 二次元少女（24 KB/)
-  assert.equal(await control('[data-id=vocaloid] .install').isVisible(), false)
-  assert.equal(await control('[data-id=deepseek] .install').isVisible(), false)
+  // Opening an uninstalled preset shows details only; no install request is sent.
+  await control('[data-id=anime-girl] .choose').click()
+  await control('.wg-shell.details-open').waitFor()
+  await control('.preset-bar:not([hidden])').waitFor()
+  await page.waitForTimeout(220)
+  assert.equal(host.requests.includes('POST /whale-gallery/presets/anime-girl/install'), false)
+  assert.equal(await control('#presetInstall').innerText(), '安装壁纸')
+  assert.match(await control('#presetInstall').getAttribute('title'), /^安装 二次元少女（24 KB/)
+  assert.equal(await control('#downloadWall').isDisabled(), true)
+  assert.equal(await control('#applyWall').isDisabled(), true)
+  assert.equal(await control('#presetRemove').isVisible(), false)
 
-  // Installing from the card button must not replace the current wallpaper.
-  await installGirl.click()
-  await control('[data-id=anime-girl] .install[data-state=busy]').waitFor()
-    await notice('「二次元少女」已安装')
-    await control('[data-id=anime-girl] .install[data-state=installed]').waitFor()
-    assert.equal(await control('[data-id=anime-girl] .install').isDisabled(), true)
-    assert.equal(await page.locator('.whale-gallery-wall[data-current="anime-girl"]').count(), 0)
+  // Installing flips the label to Installed, unlocks local download and Apply, and
+  // reveals a red uninstall action without changing the current wallpaper.
+  await control('#presetInstall').click()
+  await control('#presetInstall').filter({ hasText: '已安装' }).waitFor()
+  assert.equal(await control('#presetInstall').isDisabled(), true)
+  assert.match(await control('.preset-summary').innerText(), /^已安装到本机/)
+  assert.equal(await control('#presetRemove').isVisible(), true)
+  const removeColor = await control('#presetRemove').evaluate((node) => {
+    const match = getComputedStyle(node).color.match(/\d+/g) ?? []
+    return match.slice(0, 3).map(Number)
+  })
+  assert.ok(removeColor[0] > removeColor[1] + 40 && removeColor[0] > removeColor[2] + 40, String(removeColor))
+  assert.equal(await control('#downloadWall').isDisabled(), false)
+  assert.equal(await control('#downloadWall span').innerText(), '下载到本地')
+  assert.equal(await control('#applyWall').isDisabled(), false)
+  assert.equal(await page.locator('.whale-gallery-wall[data-current="anime-girl"]').count(), 0)
+  assert.equal(await page.locator('.whale-gallery-wall[data-current="deepseek"]').count(), 1)
 
-    // A completed download appears under My Wallpapers → Downloaded.
-    await control('.vista-nav [data-route=downloaded]').click()
-    await control('.mine-bar').waitFor()
-    await control('[data-tab=downloaded][aria-pressed=true]').waitFor()
-    assert.equal(await control('article').count(), 1)
-    assert.equal(await control('article').getAttribute('data-id'), 'anime-girl')
-    await control('[data-tab=hot]').click()
+  // Download to local is its own action: it saves a file without applying the wallpaper.
+  const [saved] = await Promise.all([
+    page.waitForEvent('download'),
+    (async () => {
+      await control('#downloadWall').click()
+      await notice('已发起下载「二次元少女」')
+    })(),
+  ])
+  assert.equal(saved.suggestedFilename(), '二次元少女.mp4')
+  assert.equal(await page.locator('.whale-gallery-wall[data-current="anime-girl"]').count(), 0)
+  assert.equal(await control('.wg-shell').evaluate((node) => node.classList.contains('details-open')), true)
+  // Apply switches the wallpaper only after installation.
+  await control('#applyWall').click()
+  await page.waitForSelector('.whale-gallery-wall[data-current="anime-girl"] video')
+  await notice('已应用「二次元少女」')
 
-    // Applying an installed wallpaper reveals the installed details and the uninstall action.
+  // A completed install appears under My Wallpapers → Downloaded.
+  await control('#closeDetails').click()
+  await control('.vista-nav [data-route=downloaded]').click()
+  await control('.mine-bar').waitFor()
+  await control('[data-tab=downloaded][aria-pressed=true]').waitFor()
+  assert.equal(await control('article').count(), 1)
+  assert.equal(await control('article').getAttribute('data-id'), 'anime-girl')
+  await control('.vista-nav [data-route=hot]').click()
+
+  // Uninstalling the active wallpaper confirms first, frees the file, and falls back.
   await control('[data-id=anime-girl] .choose').click()
   await page.waitForSelector('.whale-gallery-wall[data-current="anime-girl"]')
   await control('.preset-bar:not([hidden])').waitFor()
-  assert.match(await control('.preset-summary').innerText(), /^已安装到本机/)
-  assert.equal(await control('#presetInstall').isVisible(), false)
+  assert.equal(await control('#presetInstall').innerText(), '已安装')
   assert.equal(await control('#presetRemove').isVisible(), true)
-
-  // Uninstalling the active wallpaper confirms first, frees the file, and falls back.
   await control('#presetRemove').click()
   await control('#confirm[open]').waitFor()
   assert.equal(await control('#confirm h3').innerText(), '卸载这张壁纸？')
   await control('#remove').click()
   await notice('已卸载「二次元少女」，释放 24 KB')
   await page.waitForSelector('.whale-gallery-wall[data-current="deepseek"]')
-  await control('[data-id=anime-girl] .install[data-state=idle]').waitFor()
   assert.ok(host.requests.includes('DELETE /whale-gallery/presets/anime-girl'))
-
-  // Clicking an uninstalled card installs it and then applies it.
-  await control('[data-id=anime] .choose').click()
-  await control('[data-id=anime] .install[data-state=busy]').waitFor()
-  await page.waitForSelector('.whale-gallery-wall[data-current="anime"]')
-  await notice('已应用「二次元」')
-  assert.ok(host.requests.includes('POST /whale-gallery/presets/anime/install'))
+  await control('#closeDetails').click()
+  await control('.vista-nav [data-route=hot]').click()
+  await control('[data-id=anime-girl] .choose').click()
+  await control('.wg-shell.details-open').waitFor()
+  await control('.preset-bar:not([hidden])').waitFor()
+  assert.equal(await control('#presetInstall').innerText(), '安装壁纸')
+  assert.equal(await control('#downloadWall').isDisabled(), true)
+  await control('#closeDetails').click()
 
   // Installing can be cancelled while it is in progress.
-  await control('[data-id=kitten] .install').click()
-  await control('[data-id=kitten] .install[data-state=busy]').waitFor()
-  assert.match(await control('[data-id=kitten] .install').innerText(), /取消安装/)
-  await control('[data-id=kitten] .install').click()
+  await control('[data-id=kitten] .choose').click()
+  await control('.wg-shell.details-open').waitFor()
+  await control('.preset-bar:not([hidden])').waitFor()
+  await control('#presetInstall').click()
+  await control('#presetInstall').filter({ hasText: '取消安装' }).waitFor()
+  await control('#presetInstall').click()
   await notice('已取消安装「小猫」')
-  await control('[data-id=kitten] .install[data-state=idle]').waitFor()
+  await control('#presetInstall').filter({ hasText: '安装壁纸' }).waitFor()
   assert.ok(host.requests.includes('POST /whale-gallery/presets/kitten/cancel'))
+  await control('#closeDetails').click()
 
-  // A remembered preset that is not installed shows "尚未安装" instead of failing,
-  // and installing it resumes display automatically.
+  // A remembered current preset that is not installed still resumes after
+  // installing it explicitly from the details panel.
   await page.evaluate(() => {
     const key = 'dsh-whale-gallery:v1'
     const value = JSON.parse(localStorage.getItem(key))
@@ -2180,8 +2424,217 @@ test('preset videos install on demand from the gallery', async (t) => {
   await page.reload({ waitUntil: 'domcontentloaded' })
   await openGallery()
   await notice('尚未安装')
-  await control('[data-id=anime-girl] .install').click()
-  await page.waitForSelector('.whale-gallery-wall[data-current="anime-girl"]')
+  const installsBefore = host.requests.filter(
+    (line) => line === 'POST /whale-gallery/presets/anime-girl/install',
+  ).length
+  await control('[data-id=anime-girl] .choose').click()
+  await control('.wg-shell.details-open').waitFor()
+  await control('.preset-bar:not([hidden])').waitFor()
+  await page.waitForTimeout(200)
+  assert.equal(
+    host.requests.filter((line) => line === 'POST /whale-gallery/presets/anime-girl/install').length,
+    installsBefore,
+  )
+  await control('#presetInstall').click()
+  await page.waitForSelector('.whale-gallery-wall[data-current="anime-girl"] video')
   await notice('已应用「二次元少女」')
+  await control('#closeDetails').click()
   assert.deepEqual(errors, [])
+})
+
+test('wallpaper studio exposes the new pages, AI placeholder and works header', async (t) => {
+  const host = await fixture()
+  t.after(() => host.close())
+  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
+  t.after(async () => await browser.close())
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await page.goto(host.url, { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await page.locator('.whale-gallery-launch').click()
+  const gallery = page.locator('#whale-gallery')
+  const control = (sel) => gallery.locator(sel)
+  await control('dialog[open]').waitFor()
+  const fallback = page.locator('#whale-gallery-window-fallback')
+  const galleryBox = await fallback.boundingBox()
+  await control('#create').click()
+  await control('.studio-selection').waitFor()
+
+  // The workbench gets a wider window than the gallery instead of inheriting its original size.
+  const studioBox = await fallback.boundingBox()
+  assert.ok(studioBox.width > galleryBox.width + 200, JSON.stringify({ galleryBox, studioBox }))
+  assert.ok(studioBox.x < galleryBox.x - 100, JSON.stringify({ galleryBox, studioBox }))
+  assert.ok(studioBox.height >= galleryBox.height, JSON.stringify({ galleryBox, studioBox }))
+  assert.ok(studioBox.x >= 8 && studioBox.x + studioBox.width <= 1432)
+  assert.ok(studioBox.y >= 8 && studioBox.y + studioBox.height <= 892)
+
+  // The left rail collapses smoothly, frees its column for the editor, and can be expanded again.
+  const rail = control('#studioRail')
+  const railToggle = control('#studioRailToggle')
+  const pages = control('.studio-pages')
+  assert.equal(
+    await railToggle.evaluate(
+      (element) =>
+        element.closest('.studio-topbar') === null &&
+        element.parentElement?.classList.contains('studio-main') === true &&
+        element.previousElementSibling?.id === 'studioRail' &&
+        element.nextElementSibling?.classList.contains('studio-pages') === true,
+    ),
+    true,
+  )
+  assert.equal(await railToggle.locator('svg rect').count(), 0)
+  assert.equal(await railToggle.locator('svg path').count(), 1)
+  const toggleOffset = await control('.studio-main').evaluate((main) => {
+    const toggle = main.querySelector('#studioRailToggle')
+    if (!toggle) return Number.POSITIVE_INFINITY
+    const mainRect = main.getBoundingClientRect()
+    const toggleRect = toggle.getBoundingClientRect()
+    return Math.abs(
+      toggleRect.top + toggleRect.height / 2 - (mainRect.top + mainRect.height / 2),
+    )
+  })
+  assert.ok(toggleOffset < 2, String(toggleOffset))
+  const railBefore = (await rail.boundingBox()).width
+  const pagesBefore = (await pages.boundingBox()).width
+  const toggleWidth = (await railToggle.boundingBox()).width
+  assert.equal(await railToggle.getAttribute('aria-expanded'), 'true')
+  assert.equal(await rail.evaluate((element) => element.inert), false)
+  const railMotion = await rail.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return {
+      durations: style.transitionDuration.split(',').map((value) => parseFloat(value)),
+      properties: style.transitionProperty,
+    }
+  })
+  assert.ok(railMotion.durations.some((value) => value > 0), JSON.stringify(railMotion))
+  assert.match(railMotion.properties, /width/)
+  await railToggle.click()
+  await page.waitForFunction(() => {
+    const host = document.querySelector('#whale-gallery')?.shadowRoot
+    const element = host?.querySelector('#studioRail')
+    return (
+      element !== null &&
+      element.getBoundingClientRect().width < 1 &&
+      host?.querySelector('#studioRailToggle')?.getAttribute('aria-expanded') === 'false'
+    )
+  })
+  assert.equal(await rail.evaluate((element) => element.inert), true)
+  const pagesCollapsed = (await pages.boundingBox()).width
+  assert.ok(
+    pagesCollapsed > pagesBefore + railBefore - toggleWidth - 2,
+    JSON.stringify({ pagesBefore, pagesCollapsed, railBefore, toggleWidth }),
+  )
+  await railToggle.click()
+  await page.waitForFunction(() => {
+    const host = document.querySelector('#whale-gallery')?.shadowRoot
+    const element = host?.querySelector('#studioRail')
+    return (
+      element !== null &&
+      element.getBoundingClientRect().width > 40 &&
+      host?.querySelector('#studioRailToggle')?.getAttribute('aria-expanded') === 'true'
+    )
+  })
+  assert.equal(await rail.evaluate((element) => element.inert), false)
+
+  assert.deepEqual(await control('.studio-rail button').allInnerTexts(), ['首页', '素材库', 'AI生成', '作品'])
+  await control('#aiGenerate').click()
+  assert.equal(await control('[role=status]').innerText(), '正在全力开发中.....')
+  assert.equal(await control('.studio-app').getAttribute('data-page'), 'home')
+
+  await control('[data-studio-page=library]').click()
+  assert.equal(await control('#studioHeading').innerText(), '素材库')
+  assert.equal(await control('.studio-material').count(), 10)
+  const layersBefore = await control('#layers>div').count()
+  await control('.studio-material-pick').first().click()
+  await page.waitForFunction(
+    (before) =>
+      (document.querySelector('#whale-gallery')?.shadowRoot?.querySelectorAll('#layers>div').length ??
+        0) > before,
+    layersBefore,
+  )
+  assert.equal(await control('.studio-app').getAttribute('data-page'), 'home')
+
+  // Dirty edits require confirmation before leaving the workbench.
+  await control('#back').click()
+  await control('#studioConfirm[open]').waitFor()
+  assert.match(await control('#studioConfirmText').innerText(), /未保存/)
+  await control('#studioConfirmCancel').click()
+  assert.equal(await control('#studioConfirm').evaluate((dialog) => dialog.open), false)
+  assert.equal(await control('.studio-app').getAttribute('data-page'), 'home')
+
+  await control('[data-studio-page=works]').click()
+  assert.equal(await control('#studioHeading').innerText(), '我的作品')
+  assert.match(await control('#studioSubline').innerText(), /^共 \d+ 件作品$/)
+  assert.equal(await control('#worksSearch').isVisible(), true)
+  assert.equal(await control('#worksSort').isVisible(), true)
+  assert.equal(await control('[data-work-density]').count(), 2)
+  assert.equal(await control('#workBatch').innerText(), '批量管理')
+  assert.equal(await control('#newWork').innerText(), '新建作品')
+  await control('#newWork').click()
+  await control('#studioConfirm[open]').waitFor()
+  assert.match(await control('#studioConfirmText').innerText(), /尚未保存/)
+  await control('#studioConfirmCancel').click()
+  assert.equal(await control('.studio-app').getAttribute('data-page'), 'works')
+  await control('#newWork').click()
+  await control('#studioConfirmOk').click()
+  assert.equal(await control('.studio-app').getAttribute('data-page'), 'home')
+  assert.equal(await control('#title').inputValue(), '新作品')
+  await control('#back').click()
+  await control('.workspace').waitFor()
+  const restoredBox = await fallback.boundingBox()
+  assert.ok(Math.abs(restoredBox.width - galleryBox.width) < 2, JSON.stringify({ galleryBox, restoredBox }))
+  assert.ok(Math.abs(restoredBox.x - galleryBox.x) < 2, JSON.stringify({ galleryBox, restoredBox }))
+  assert.ok(Math.abs(restoredBox.y - galleryBox.y) < 2, JSON.stringify({ galleryBox, restoredBox }))
+})
+
+test('wallpaper studio guards drafts, preview state and work deletion', async (t) => {
+  const host = await fixture()
+  t.after(() => host.close())
+  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
+  t.after(async () => await browser.close())
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await page.goto(host.url, { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await page.locator('.whale-gallery-launch').click()
+  const gallery = page.locator('#whale-gallery')
+  const control = (sel) => gallery.locator(sel)
+  await control('dialog[open]').waitFor()
+  await control('#create').click()
+  await control('.studio-selection').waitFor()
+
+  await control('[data-add="文字"]').click()
+  assert.match(await control('#studioState').innerText(), /未保存/)
+  // A static canvas has nothing to preview; choosing a motion restores the preview controls.
+  await control('[data-side-motion="静态"]').click()
+  assert.equal(await control('#previewMotion').isDisabled(), true)
+  assert.equal(await control('#sidePreviewMotion').isDisabled(), true)
+  await control('[data-side-motion="漂浮"]').click()
+  assert.equal(await control('#previewMotion').isDisabled(), false)
+  assert.equal(await control('#sidePreviewMotion').isDisabled(), false)
+
+  await control('#saveArt').click()
+  await control('.workspace').waitFor()
+  await control('[role=status]').filter({ hasText: '作品和图层已保存' }).waitFor()
+  await control('#create').click()
+  await control('.studio-selection').waitFor()
+  await control('[data-studio-page=works]').click()
+  const card = control('.studio-work-card').first()
+  await card.waitFor()
+  const before = await control('.studio-work-card').count()
+  assert.ok(before >= 1)
+
+  await card.locator('[data-work-delete]').click()
+  await control('#studioConfirm[open]').waitFor()
+  assert.match(await control('#studioConfirmTitle').innerText(), /移除/)
+  await control('#studioConfirmCancel').click()
+  assert.equal(await control('.studio-work-card').count(), before)
+  await card.locator('[data-work-delete]').click()
+  await control('#studioConfirmOk').click()
+  await page.waitForFunction(
+    (count) =>
+      (document.querySelector('#whale-gallery')?.shadowRoot?.querySelectorAll('.studio-work-card')
+        .length ?? -1) < count,
+    before,
+  )
+  assert.equal(await control('#worksEmpty').isVisible(), true)
+  await control('[data-studio-page=home]').click()
+  await control('#back').click()
+  await control('.workspace').waitFor()
 })
