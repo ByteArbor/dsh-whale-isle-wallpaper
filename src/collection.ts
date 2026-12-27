@@ -1,9 +1,11 @@
+import { saveTheme } from './theme/state'
+import { isRecord } from './record'
 import type { Workspace } from './controls'
 import { heading } from './controls'
 import { find } from './view'
 import type { Wallpaper } from './library'
 import type { Preset } from './presets'
-import { loadPreset, remotePresets, styleFor, applyStyle } from './presets'
+import { loadPreset, remotePresets, styleFor } from './presets'
 import { linkedURL, updateLibrary } from './library'
 import { inspectUrl } from './media'
 
@@ -17,9 +19,10 @@ interface Candidate {
   category?: string
 }
 function stringProp(obj: unknown, key: string): string {
-  if (!obj || typeof obj !== 'object') return ''
-  const v: unknown = Reflect.get(obj, key)
-  return typeof v === 'string' ? v : typeof v === 'number' ? String(v) : ''
+  if (!isRecord(obj)) return ''
+  const value = obj[key]
+  if (typeof value === 'number') return String(value)
+  return typeof value === 'string' ? value : ''
 }
 async function steam(signal: AbortSignal): Promise<Candidate[]> {
   const res = await fetch(new URL('whale-gallery/inventory', document.baseURI), {
@@ -27,8 +30,7 @@ async function steam(signal: AbortSignal): Promise<Candidate[]> {
     cache: 'no-store',
   })
   const data: unknown = await res.json()
-  if (!data || typeof data !== 'object' || !('wallpapers' in data) || !Array.isArray(data.wallpapers))
-    return []
+  if (!isRecord(data) || !Array.isArray(data.wallpapers)) return []
   const list: Candidate[] = []
   for (const row of data.wallpapers) {
     const get = (k: string): string => stringProp(row, k)
@@ -191,7 +193,12 @@ export function collect(work: Workspace): void {
       if (signal.aborted) return
       summary.textContent = '正在收录 ' + entry.title
       try {
-        const item = await inspectUrl(linkedURL(entry.linked), entry.kind.includes('视频'), entry.title, signal)
+        const item = await inspectUrl(
+          linkedURL(entry.linked),
+          entry.kind.includes('视频'),
+          entry.title,
+          signal,
+        )
         if (entry.linked) item.linked = entry.linked
         item.name = entry.title
         item.collectionKey = entry.key
@@ -201,21 +208,22 @@ export function collect(work: Workspace): void {
         const matched = auto ? await loadPreset(auto.id, signal).catch(() => null) : null
         signal.throwIfAborted()
         const style =
-          choice !== 'none' ? await styleFor(item, entry.scheme ?? '', matched ?? values, choice) : ''
-        if (style)
-          item.preset =
-            matched && auto
-              ? '壁纸引擎 · ' + auto.name
-              : choice === 'auto'
-                ? '自动配色'
-                : (preset.selectedOptions[0]?.text ?? '自动匹配')
+          choice === 'none'
+            ? undefined
+            : await styleFor(item, entry.scheme ?? '', matched ?? values, choice)
+        if (style) {
+          if (matched && auto) item.preset = '壁纸引擎 · ' + auto.name
+          else if (choice === 'auto') item.preset = '自动配色'
+          else item.preset = preset.selectedOptions[0]?.text ?? '自动匹配'
+        }
         await updateLibrary(db, item, undefined, undefined, true)
-        if (style)
+        if (style) {
           try {
-            applyStyle(item, style)
+            saveTheme(item.id, style)
           } catch {
             stylesFailed++
           }
+        }
         added.push(item)
       } catch (e) {
         failure = e instanceof Error ? e.message : '读取失败'

@@ -38,17 +38,33 @@ const english: Record<string, string> = {
   '切换至国际版（全英文界面）': 'Switch to English',
   'Switch to Chinese': 'Switch to Chinese',
 
+  '自动更新': 'Auto-update',
+  '打开图库时每天检查一次': 'Check once a day when opening the gallery',
+  '检查更新': 'Check for updates',
+  '检查中…': 'Checking…',
+  '壁纸排序': 'Sort wallpapers',
+  '壁纸库已是最新': 'Your gallery is up to date',
+  '壁纸库已更新': 'Gallery updated',
+  '检查更新失败，继续使用本地壁纸库': 'Update check failed. Using the local gallery.',
+  '排队中': 'Queued',
+  '暂停下载': 'Pause',
+  '继续下载': 'Resume',
+  '正在暂停…': 'Pausing…',
+  '操作失败，请重试': 'Action failed. Please try again.',
+  '已下架': 'Unavailable',
+  '壁纸已下架': 'Wallpaper no longer available',
+  '该壁纸已下架，卸载后无法重新安装。': 'This wallpaper is no longer available. You cannot reinstall it after removal.',
+
   // Discover
   '精选壁纸': 'Featured Wallpapers',
   '精选壁纸轮播': 'Featured wallpaper carousel',
   '精选壁纸使用说明': 'About featured wallpapers',
   '查看更多': 'View more',
   '查看更多精选壁纸': 'View more featured wallpapers',
-  '查看更多热门分类': 'View more wallpaper categories',
+  '查看更多壁纸分类': 'View all wallpaper categories',
   '查看更多最新壁纸': 'View more latest wallpapers',
   '查看更多热门壁纸': 'View more popular wallpapers',
   '查看更多相关壁纸': 'View more related wallpapers',
-  '热门分类': 'Popular Categories',
   '最新壁纸': 'Latest Wallpapers',
   '相关推荐': 'You May Also Like',
   '相关壁纸': 'Related wallpapers',
@@ -68,7 +84,7 @@ const english: Record<string, string> = {
   '搜索结果': 'Search Results',
   '我的壁纸': 'My Wallpapers',
   '我的壁纸分类': 'My wallpaper categories',
-  '壁纸分类': 'Wallpaper categories',
+  '壁纸分类': 'Wallpaper Categories',
   '已下载': 'Downloaded',
   '已同步壁纸': 'Synced',
   '热门': 'Popular',
@@ -260,43 +276,6 @@ const english: Record<string, string> = {
   '都市夜色': 'City After Dark',
   '晴空雪山': 'Clear Sky Peak',
   '猫咪特写': 'Close-up Cat',
-  '大肥鱼 DeepSeek': 'Chubby Fish DeepSeek',
-  '二次元少女': 'Anime Girl',
-  '大肥鱼蓝瞳': 'Chubby Fish · Blue Eyes',
-  'DeepSeek Q版': 'DeepSeek Chibi',
-  '3D卡通': '3D Cartoon',
-  '小猫': 'Kitten',
-  '二次元少女2': 'Anime Girl 2',
-  '原神 · 太刀 · 星空': 'Genshin · Katana · Starry Sky',
-  '剑 · 原神 · 紫色': 'Sword · Genshin · Violet',
-  'VOCALOID · 二次元': 'VOCALOID · Anime',
-  '丑萌玩偶 · 吹泡泡': 'Bubble Blowing Doll',
-  '樱花少女': 'Sakura Girl',
-  '城市天际线': 'City Skyline',
-  'JK 制服 · LiLiA': 'JK Uniform · LiLiA',
-  '居家 · 蓝格': 'At Home · Blue Plaid',
-  'DeepSeek 拟人 · Q版': 'DeepSeek Personified · Chibi',
-  '二次元 · 街头': 'Anime · Street',
-  '光影 · 水色': 'Light & Shadow · Aqua',
-  '动漫场景 · 小白': 'Anime Scene · Shiro',
-  '3D 暖棕小熊': '3D Ember Bear',
-  '机甲 · 霓虹战线': 'Mecha · Neon Frontline',
-  '次元交汇 · 天桥': 'Anime Crossing · Overpass',
-  '大肥鱼 · 蓝色工位': 'Chubby Fish · Blue Desk',
-  '低光侧颜': 'Low-light Profile',
-  '白猫与笔记本': 'White Cat & Laptop',
-  '冷调 · 黑框': 'Cool Tone · Black Frames',
-  '夜海 · 粉色吊带': 'Night Sea · Pink Slip Dress',
-  '木门 · 暖调居家': 'Wooden Door · Warm Home',
-  '便签 · 耳机双喵': 'Sticky Notes · Two Cats',
-  '纸袋喵 · 大眼睛': 'Paper-bag Cat · Wide Eyes',
-  '叠叠猫 · 星夜': 'Cat Stack · Starry Night',
-  'Windows · 星云': 'Windows · Nebula',
-  '镜湖 · 雪山霞光': 'Mirror Lake · Alpine Glow',
-  '夏日 · 树荫与猫': 'Summer · Tree Shade & Cat',
-  '星夜 · 孤树花海': 'Starry Night · Lone Tree',
-  '天空之镜 · 栈道': 'Sky Mirror · Pier',
-  '橘洲 · 金色江岸': 'Orange Isle · Golden River',
   '日落': 'Sunset',
   '海洋': 'Ocean',
   '晚霞': 'Afterglow',
@@ -896,7 +875,8 @@ const dynamic: Array<[RegExp, (match: MatchGroups) => string]> = [
   [/^重新安装 (.+)$/, (m) => `Reinstall ${enName(m[1])}`],
   [/^(.+) 已安装到本机$/, (m) => `${enName(m[1])} is installed locally`],
   [/^安装 (.+)（(.+)，需联网下载）$/, (m) => `Install ${enName(m[1])} (${m[2]}, requires internet)`],
-  [/^正在下载 (\d+)% · (.+)$/, (m) => `Downloading ${m[1]}% of ${m[2]}`],
+  [/^下载已暂停 · (.+)$/, (m) => `Paused · ${m[1]}`],
+  [/^正在下载 (\d+)% · (.+)$/, (m) => `Downloading ${m[1]}% · ${m[2]}`],
   [/^正在下载 (\d+)%$/, (m) => `Downloading ${m[1]}%`],
   [/^在线动态壁纸 · (.+)$/, (m) => `Online live wallpaper · ${m[1]}`],
   [/^在线壁纸 · (.+)$/, (m) => `Online wallpaper · ${m[1]}`],
@@ -944,6 +924,13 @@ const dynamic: Array<[RegExp, (match: MatchGroups) => string]> = [
   [/^点选 · (.+)$/, (m) => `Picked · ${enName(m[1])}`],
 ]
 
+const wallpaperNames = new Map<string, string>()
+
+export function registerWallpaperNames(names: { zh: string; en: string }[]): void {
+  wallpaperNames.clear()
+  for (const name of names) wallpaperNames.set(name.zh, name.en)
+}
+
 function enName(value: string | undefined): string {
   if (!value) return ''
   const key = value.trim()
@@ -951,7 +938,7 @@ function enName(value: string | undefined): string {
 }
 
 function translateCore(text: string): string {
-  const direct = english[text]
+  const direct = Object.hasOwn(english, text) ? english[text] : wallpaperNames.get(text)
   if (direct !== undefined) return direct
   for (const [pattern, replace] of dynamic) {
     const match = pattern.exec(text) as MatchGroups | null

@@ -19,10 +19,7 @@ test('WinINET proxy server forms become curl proxy URLs', () => {
   const https = 'https://github.com/ByteArbor/dsh-whale-isle-wallpaper/releases/download/media-v1/anime.mp4'
   assert.equal(proxyAddress('127.0.0.1:7877', https), 'http://127.0.0.1:7877')
   assert.equal(proxyAddress('http://proxy.internal:8080', https), 'http://proxy.internal:8080')
-  assert.equal(
-    proxyAddress('http=127.0.0.1:8080;https=127.0.0.1:8443', https),
-    'http://127.0.0.1:8443',
-  )
+  assert.equal(proxyAddress('http=127.0.0.1:8080;https=127.0.0.1:8443', https), 'http://127.0.0.1:8443')
   assert.equal(
     proxyAddress('http=127.0.0.1:8080;https=127.0.0.1:8443', 'http://example.org/a.mp4'),
     'http://127.0.0.1:8080',

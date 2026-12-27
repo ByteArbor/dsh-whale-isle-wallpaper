@@ -1,3 +1,4 @@
+import { setupFloatingWindow } from './floating-window'
 import stars from './stars.css'
 import hostStyles from './host.css'
 import { Gallery } from './gallery'
@@ -44,7 +45,7 @@ function Launcher({ wide, openGallery }: LaunchProps): unknown {
     },
     create('img', {
       className: 'whale-gallery-mark',
-        src: resolveAsset('whale-mark.webp'),
+      src: resolveAsset('whale-mark.webp'),
       alt: '',
       'aria-hidden': true,
     }),
@@ -63,7 +64,6 @@ function syncLauncher(language: Language): void {
 }
 
 export const inject = ['slots']
-const cleanupKey = '__dshWhaleGalleryCleanup'
 const windowName = 'whale-gallery-window'
 
 function cleanupStale(): void {
@@ -104,14 +104,14 @@ function isGalleryStyle(style: HTMLStyleElement): boolean {
 export function apply(ctx: Client): void {
   // A client bundle can be re-evaluated (hot reload or a DSH reconnect) without a matching
   // dispose. Tear down the previous Gallery before registering another one.
-  const previous: unknown = Reflect.get(window, cleanupKey)
+  const previous = window.__dshWhaleGalleryCleanup
   if (typeof previous === 'function') {
     try {
-      Reflect.apply(previous, undefined, [])
+      previous()
     } catch {
       /* The stale instance may already be partially torn down. */
     }
-    Reflect.deleteProperty(window, cleanupKey)
+    delete window.__dshWhaleGalleryCleanup
   }
   cleanupStale()
   const style = document.createElement('style')
@@ -276,160 +276,7 @@ export function apply(ctx: Client): void {
     }
     mount = box
     gallery.attach(box)
-    setupFloatingWindow(box)
-  }
-
-  function setupFloatingWindow(box: HTMLElement): void {
-    const topbar = gallery.hostElement.shadowRoot?.querySelector<HTMLElement>('.topbar')
-    const skip = (target: EventTarget | null): boolean =>
-      target instanceof Element &&
-      !!target.closest('button, summary, details, a, input, select, textarea, label')
-    const clamp = (value: number, min: number, max: number): number =>
-      Math.max(min, Math.min(Math.max(min, max), value))
-    const px = (value: number): string => `${String(value)}px`
-    let restore: { left: string; top: string; width: string; height: string } | null = null
-    const startDrag = (event: PointerEvent): void => {
-      const rect = box.getBoundingClientRect()
-      box.style.left = px(rect.left)
-      box.style.top = px(rect.top)
-      box.style.right = 'auto'
-      box.style.width = px(rect.width)
-      box.style.height = px(rect.height)
-      restore = null
-      const startX = event.clientX
-      const startY = event.clientY
-      const move = (moveEvent: PointerEvent): void => {
-        const left = clamp(rect.left + moveEvent.clientX - startX, 8, window.innerWidth - 120)
-        const top = clamp(rect.top + moveEvent.clientY - startY, 8, window.innerHeight - 48)
-        box.style.left = px(left)
-        box.style.top = px(top)
-      }
-      const end = (): void => {
-        if (topbar) topbar.style.cursor = 'grab'
-        window.removeEventListener('pointermove', move)
-        window.removeEventListener('pointerup', end)
-        window.removeEventListener('pointercancel', end)
-      }
-      if (topbar) topbar.style.cursor = 'grabbing'
-      window.addEventListener('pointermove', move)
-      window.addEventListener('pointerup', end)
-      window.addEventListener('pointercancel', end)
-      event.preventDefault()
-    }
-    const dragController = new AbortController()
-    const onFallbackPointerDown = (event: PointerEvent): void => {
-      if (event.button !== 0 || !topbar || !box.isConnected) return
-      const path = event.composedPath()
-      if (
-        path.includes(box) &&
-        path.some(
-          (node) => node instanceof Element && node.matches('.studio-header, .tw-canvas-bar, .tw-head-top'),
-        )
-      ) {
-        if (!skip(path[0] ?? null)) startDrag(event)
-        return
-      }
-      // A normal click inside our own titlebar is handled by the titlebar listener below.
-      // A modal opened earlier lives in the top layer; its pointer events no longer pass
-      // through any element of our titlebar, but the window capture listener still sees
-      // the coordinates. In that case start dragging from the titlebar rectangle.
-      if (path.includes(topbar)) return
-      const rect = topbar.getBoundingClientRect()
-      if (
-        event.clientX < rect.left ||
-        event.clientX > rect.right ||
-        event.clientY < rect.top ||
-        event.clientY > rect.bottom
-      )
-        return
-      startDrag(event)
-      event.stopPropagation()
-      event.stopImmediatePropagation()
-    }
-    window.addEventListener('pointerdown', onFallbackPointerDown, {
-      capture: true,
-      signal: dragController.signal,
-    })
-    floatingCleanup.set(box, () => {
-      dragController.abort()
-    })
-    if (topbar) {
-      topbar.style.cursor = 'grab'
-      topbar.addEventListener(
-        'pointerdown',
-        (event) => {
-          if (event.button !== 0 || skip(event.target)) return
-          startDrag(event)
-        },
-        { signal: dragController.signal },
-      )
-      topbar.addEventListener(
-        'dblclick',
-        (event) => {
-          if (skip(event.target)) return
-          if (restore) {
-            Object.assign(box.style, restore)
-            restore = null
-            return
-          }
-          restore = {
-            left: box.style.left,
-            top: box.style.top,
-            width: box.style.width,
-            height: box.style.height,
-          }
-          box.style.left = '16px'
-          box.style.top = '16px'
-          box.style.width = px(Math.max(320, window.innerWidth - 32))
-          box.style.height = px(Math.max(320, window.innerHeight - 32))
-        },
-        { signal: dragController.signal },
-      )
-    }
-    const grip = document.createElement('span')
-    grip.className = 'wg-window-resize'
-    grip.title =
-      loadPreferences().language === 'en' ? 'Drag to resize window' : '拖动调整窗口大小'
-    grip.setAttribute('aria-hidden', 'true')
-    grip.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0) return
-      const rect = box.getBoundingClientRect()
-      box.style.left = px(rect.left)
-      box.style.top = px(rect.top)
-      box.style.right = 'auto'
-      box.style.width = px(rect.width)
-      box.style.height = px(rect.height)
-      restore = null
-      const startX = event.clientX
-      const startY = event.clientY
-      const minWidth = Math.min(620, window.innerWidth - 16)
-      const minHeight = Math.min(480, window.innerHeight - 16)
-      const move = (moveEvent: PointerEvent): void => {
-        const width = clamp(
-          rect.width + moveEvent.clientX - startX,
-          minWidth,
-          window.innerWidth - rect.left - 8,
-        )
-        const height = clamp(
-          rect.height + moveEvent.clientY - startY,
-          minHeight,
-          window.innerHeight - rect.top - 8,
-        )
-        box.style.width = px(width)
-        box.style.height = px(height)
-      }
-      const end = (): void => {
-        window.removeEventListener('pointermove', move)
-        window.removeEventListener('pointerup', end)
-        window.removeEventListener('pointercancel', end)
-      }
-      window.addEventListener('pointermove', move)
-      window.addEventListener('pointerup', end)
-      window.addEventListener('pointercancel', end)
-      event.preventDefault()
-      event.stopPropagation()
-    })
-    box.append(grip)
+    floatingCleanup.set(box, setupFloatingWindow(box, gallery.hostElement, loadPreferences().language))
   }
 
   function openWindow(): void {
@@ -562,7 +409,7 @@ export function apply(ctx: Client): void {
     gallery.dispose()
     style.remove()
   }
-  Reflect.set(window, cleanupKey, dispose)
+  window.__dshWhaleGalleryCleanup = dispose
 
   ctx.slots.inject('sidebar.footer.action', () =>
     ctx.slots.register(
@@ -586,8 +433,7 @@ export function apply(ctx: Client): void {
   window.addEventListener('whale-gallery-language', onLanguage)
   ctx.on('dispose', () => {
     window.removeEventListener('whale-gallery-language', onLanguage)
-    const active: unknown = Reflect.get(window, cleanupKey)
-    if (active === dispose) Reflect.deleteProperty(window, cleanupKey)
+    if (window.__dshWhaleGalleryCleanup === dispose) delete window.__dshWhaleGalleryCleanup
     dispose()
   })
 }

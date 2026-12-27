@@ -1,5 +1,5 @@
 import type { Layer } from './canvas'
-import { fontName } from './controls'
+import { fontName } from './theme/fonts'
 import { find, icon } from './view'
 
 const fonts = [

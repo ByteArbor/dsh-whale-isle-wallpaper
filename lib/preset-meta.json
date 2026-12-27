@@ -298,5 +298,510 @@
     "bytes": 5120300,
     "sha256": "557d048bc5b059bbdbfdc15d52f86e609c668cf8451281258a4ee897a48815cd",
     "release": true
+  },
+  "blue-night-solitude": {
+    "file": "blue-night-solitude.mp4",
+    "isVideo": true,
+    "bytes": 76110935,
+    "sha256": "b2ef5915c7790a78578fbd4a7d27a97e52ea7cb15ff3ff454521c7f696c27be9"
+  },
+  "pool-pups": {
+    "file": "pool-pups.jpg",
+    "isVideo": false,
+    "bytes": 2065522,
+    "sha256": "88640d3e2b795c8e746007d04f94ac8e785e096ddf05a191c56c7e82e1ba5733",
+    "release": true
+  },
+  "figurine-wall": {
+    "file": "figurine-wall.jpg",
+    "isVideo": false,
+    "bytes": 1006109,
+    "sha256": "8fe8212e06c6732f9eb6faa01ee3ee0e920cfa84eefe30ca571b1adc3f871c10",
+    "release": true
+  },
+  "frost-blade": {
+    "file": "frost-blade.mp4",
+    "isVideo": true,
+    "bytes": 6685445,
+    "sha256": "3347cc800b96878171f7c96249f12fb30429a5a805509d6897488f5c63da7d80"
+  },
+  "starlit-eyes": {
+    "file": "starlit-eyes.mp4",
+    "isVideo": true,
+    "bytes": 7108972,
+    "sha256": "f94b63fb7f6a04ac929ad2ed2849c1840b58e670f74b506ce2b22e7ba438d21f"
+  },
+  "petal-dream": {
+    "file": "petal-dream.jpg",
+    "isVideo": false,
+    "bytes": 4709701,
+    "sha256": "b9ed487499cd0d8c4170c9dd4126ee4703e081b2cf8bf8efeba4678fc27a73b2",
+    "release": true
+  },
+  "genshin-travelers": {
+    "file": "genshin-travelers.jpg",
+    "isVideo": false,
+    "bytes": 2589198,
+    "sha256": "182f91e4fe769b4e32364a1c6f694c51d4872b96b65fe6d4051736d1c68dfddc",
+    "release": true
+  },
+  "genshin-snow": {
+    "file": "genshin-snow.jpg",
+    "isVideo": false,
+    "bytes": 3346557,
+    "sha256": "b8d98795913fbf4d0a1e46f5f79fddb052984e48b1070f297acba81c4d8917ef",
+    "release": true
+  },
+  "genshin-ningguang": {
+    "file": "genshin-ningguang.png",
+    "isVideo": false,
+    "bytes": 9269159,
+    "sha256": "268088fd2d0ed836a217d97168d29dd5cded1e7fd6b054ffb0abc4d274fcbd82",
+    "release": true
+  },
+  "zenitsu": {
+    "file": "zenitsu.jpg",
+    "isVideo": false,
+    "bytes": 1593600,
+    "sha256": "207f8bdcd473212cd16a866af62521fc2a4a44e8593caef88d88985479c8a04d",
+    "release": true
+  },
+  "jersey-ten": {
+    "file": "jersey-ten.jpg",
+    "isVideo": false,
+    "bytes": 2937886,
+    "sha256": "5763472e493b3844b9e40266b16bdcbf16c036fce470a4c6ec53eaf0eb6a4fc5",
+    "release": true
+  },
+  "nba-champions": {
+    "file": "nba-champions.jpg",
+    "isVideo": false,
+    "bytes": 1968545,
+    "sha256": "9fb0743a2e0bff35598b940c6eefbf2683df0a1bd2d3d158ce7a982416f46d29",
+    "release": true
+  },
+  "pastel-girl": {
+    "file": "pastel-girl.jpg",
+    "isVideo": false,
+    "bytes": 1480395,
+    "sha256": "428cd7b1f60973af547c50122b5434e3a24d03a2bedd2bdf9779a0147eb37302",
+    "release": true
+  },
+  "dark-joker": {
+    "file": "dark-joker.jpg",
+    "isVideo": false,
+    "bytes": 963962,
+    "sha256": "9647e169282bb44242536398a00270159912df3deb82853c97953fd7cb9a61f5",
+    "release": true
+  },
+  "gold-embroidery": {
+    "file": "gold-embroidery.jpg",
+    "isVideo": false,
+    "bytes": 1638274,
+    "sha256": "0003b9c3517ab12ae4c63f432daf0caf6fba524870fe33eeb437858c33c1e023",
+    "release": true
+  },
+  "sunny-dog-girl": {
+    "file": "sunny-dog-girl.jpg",
+    "isVideo": false,
+    "bytes": 873764,
+    "sha256": "9f1c6af17514ed3b7f5280aa9e7edb5ef9206005e1198105fb52939f28b6957c",
+    "release": true
+  },
+  "home-portrait": {
+    "file": "home-portrait.jpg",
+    "isVideo": false,
+    "bytes": 1261632,
+    "sha256": "012adfe324c41a5f90c417057ba8dcf6ab93b9a75d37e751206e31a225d23367",
+    "release": true
+  },
+  "kitten-leaves": {
+    "file": "kitten-leaves.jpg",
+    "isVideo": false,
+    "bytes": 1237666,
+    "sha256": "d9650e64c5d7e49e34aa9120b8116983f6464d6249564e356ac6eacad4d5dc4a",
+    "release": true
+  },
+  "palm-bichon": {
+    "file": "palm-bichon.jpg",
+    "isVideo": false,
+    "bytes": 1166403,
+    "sha256": "f60833cf6d984fe06113992303ca15ccdf25d41bc8f277f54769fae4b74cee7a",
+    "release": true
+  },
+  "beach-dog": {
+    "file": "beach-dog.jpg",
+    "isVideo": false,
+    "bytes": 1493129,
+    "sha256": "bdd88e42988f9615a05e96646e8362afff6c60a44704866763edcf8e5db053ba",
+    "release": true
+  },
+  "amber-cat": {
+    "file": "amber-cat.mp4",
+    "isVideo": true,
+    "bytes": 19861544,
+    "sha256": "ecc51e3698bee2f9a330052e08d4216acf42e88e3b441ba47d49ba557c7aa1bf"
+  },
+  "angry-flock": {
+    "file": "angry-flock.jpg",
+    "isVideo": false,
+    "bytes": 824674,
+    "sha256": "21e458d55fdf40716012e0bf811a9e0374210f905d9ad3c93063662697e28a13",
+    "release": true
+  },
+  "recharge-work": {
+    "file": "recharge-work.jpg",
+    "isVideo": false,
+    "bytes": 558265,
+    "sha256": "daea7304f23a6419d9cfb586c87e725a4df96ad8117de078abd5262e6ee9526d",
+    "release": true
+  },
+  "smiling-buns": {
+    "file": "smiling-buns.jpg",
+    "isVideo": false,
+    "bytes": 794115,
+    "sha256": "c8f4194af1ec192ca88a407b15c3c77289769369fdcda089b0184fa844b88f84",
+    "release": true
+  },
+  "lucky-caishen": {
+    "file": "lucky-caishen.jpg",
+    "isVideo": false,
+    "bytes": 2155271,
+    "sha256": "14e3cf9460cca7cbd07cf16302b57fb6377af17bb5d8d8eea398864e99c734b4",
+    "release": true
+  },
+  "sleepy-bear": {
+    "file": "sleepy-bear.jpg",
+    "isVideo": false,
+    "bytes": 708413,
+    "sha256": "a09d35664086b703de2dfc6b1af6131279b079d40a05904d937a312b580c285f",
+    "release": true
+  },
+  "winter-sun-forest": {
+    "file": "winter-sun-forest.jpg",
+    "isVideo": false,
+    "bytes": 2692811,
+    "sha256": "f4408c0e9555b7bc42ddc9a7cb332d7ff7ec57cd10a6ae31632b80c4ae0fba46",
+    "release": true
+  },
+  "alpine-meadow": {
+    "file": "alpine-meadow.jpg",
+    "isVideo": false,
+    "bytes": 2329419,
+    "sha256": "7206cf9b75f4f00f014980a25c3e40a70f948e22d3cf345f2e7fe0db77a882b9",
+    "release": true
+  },
+  "island-palms": {
+    "file": "island-palms.jpg",
+    "isVideo": false,
+    "bytes": 1291329,
+    "sha256": "c320ec9eaf18698b6c76928cae93ad3648351df0503b5664017b07f400ab1f8b",
+    "release": true
+  },
+  "twilight-lighthouse": {
+    "file": "twilight-lighthouse.jpg",
+    "isVideo": false,
+    "bytes": 3521522,
+    "sha256": "262af5e7886ed4bbb4e0d360d9fc6683357e12e32379948d325ef3ebc7106e0f",
+    "release": true
+  },
+  "spring-sakura": {
+    "file": "spring-sakura.jpg",
+    "isVideo": false,
+    "bytes": 1961333,
+    "sha256": "bc4493f5ba25518766b9700af16c878f9190ed1dd6d39d93a7d2f22c4774f418",
+    "release": true
+  },
+  "nebula-room": {
+    "file": "nebula-room.mp4",
+    "isVideo": true,
+    "bytes": 46894514,
+    "sha256": "40f2b345d27e1043eb71566f598843935e7aace8e3f677a98f7f7ecbcff34158"
+  },
+  "speckled-knit": {
+    "file": "speckled-knit.jpg",
+    "isVideo": false,
+    "bytes": 2934351,
+    "sha256": "926cd6f36739370402003520e2b500f377bb4abb605874142dd6e71dd5e2fcef",
+    "release": true
+  },
+  "mahjong-luck": {
+    "file": "mahjong-luck.jpg",
+    "isVideo": false,
+    "bytes": 3190748,
+    "sha256": "e315c6b1a2e0990dff6e3098876dc330d56d84e490830a325979108fefbedc6a",
+    "release": true
+  },
+  "snow-heart": {
+    "file": "snow-heart.jpg",
+    "isVideo": false,
+    "bytes": 2047590,
+    "sha256": "c4a479485bcf13334d7940403ba1d0e8efb32c4bdd7b508729fbcb87c7b62705",
+    "release": true
+  },
+  "silver-dress": {
+    "file": "silver-dress.jpg",
+    "isVideo": false,
+    "bytes": 2692851,
+    "sha256": "ce224e58fe524a15e61e97bdb955b92f55972018542bcec8266307d8d5e4607d",
+    "release": true
+  },
+  "city-window": {
+    "file": "city-window.jpg",
+    "isVideo": false,
+    "bytes": 2327662,
+    "sha256": "f9809f6913c95c0a738c25a9e24b7674ffba8aea26ca048a952d69dc7ed1d831",
+    "release": true
+  },
+  "crystal-light": {
+    "file": "crystal-light.jpg",
+    "isVideo": false,
+    "bytes": 4778238,
+    "sha256": "49b636ada878dbdaa4947a35eb1b1ce1a90b39e1323f2a552346402fa09316ed",
+    "release": true
+  },
+  "rainy-petals": {
+    "file": "rainy-petals.jpg",
+    "isVideo": false,
+    "bytes": 1132698,
+    "sha256": "c5679cb7ff4d8b7445f8f69a00153fbcd29966b1a94a74efc90f4dbc99b616ba",
+    "release": true
+  },
+  "seagull-dusk": {
+    "file": "seagull-dusk.jpg",
+    "isVideo": false,
+    "bytes": 1644916,
+    "sha256": "ae965baf2b244822655f57def7945d65be69bc7e71041a0e0cb01d41020c69c0",
+    "release": true
+  },
+  "velvet-gaze": {
+    "file": "velvet-gaze.jpg",
+    "isVideo": false,
+    "bytes": 628902,
+    "sha256": "d0b827d1b9072e9219177ff5c7f5934d67cddb2b4a2ba4708c540fcb7b7747db",
+    "release": true
+  },
+  "winter-smile": {
+    "file": "winter-smile.jpg",
+    "isVideo": false,
+    "bytes": 431154,
+    "sha256": "23845707b742873a4fddae081ea8e3315b077bf22716e6c0891626063218bb9c",
+    "release": true
+  },
+  "pink-hair-clip": {
+    "file": "pink-hair-clip.jpg",
+    "isVideo": false,
+    "bytes": 714678,
+    "sha256": "5b8632e2fa5a284d9bc97e812ef7d8978def3c05bca919447723550d037c9e94",
+    "release": true
+  },
+  "street-camera": {
+    "file": "street-camera.jpg",
+    "isVideo": false,
+    "bytes": 1279088,
+    "sha256": "f372fbc791ced79f7b6e49041994d7d636a075008e7bbab8f2ad4df9e21fc42e",
+    "release": true
+  },
+  "lavender-curls": {
+    "file": "lavender-curls.jpg",
+    "isVideo": false,
+    "bytes": 1026794,
+    "sha256": "59e8860edc220a07a8c3550f17a0cb89ff1fa8f18a7dad4e10908ca2fab79725",
+    "release": true
+  },
+  "curtain-glow": {
+    "file": "curtain-glow.jpg",
+    "isVideo": false,
+    "bytes": 930412,
+    "sha256": "c09dbce7f359a5fd3d5c35d33e7ce373e007712ec3761df4c6c32478b9a1d689",
+    "release": true
+  },
+  "sunlit-cheek": {
+    "file": "sunlit-cheek.jpg",
+    "isVideo": false,
+    "bytes": 1380958,
+    "sha256": "6410e9fa53ce26a204e46bf262b00680bc9a984dd1f661015e49d432b61023fe",
+    "release": true
+  },
+  "wlop-staff": {
+    "file": "wlop-staff.mp4",
+    "isVideo": true,
+    "bytes": 60576023,
+    "sha256": "e8bcd0c5193a3c82c60c74e19c8d70a05a982380709c26e222b3106da6305501"
+  },
+  "saber-seaside": {
+    "file": "saber-seaside.mp4",
+    "isVideo": true,
+    "bytes": 54101238,
+    "sha256": "25a9a9179040be16b0148c0b855707831631441784cde4c7a3a22377e2f06192"
+  },
+  "saber-picnic": {
+    "file": "saber-picnic.mp4",
+    "isVideo": true,
+    "bytes": 47833605,
+    "sha256": "edd5b3759b9d5db5dd840b50c78ee683de8cd2a02b430163780c08ee0352253a"
+  },
+  "pool-friends": {
+    "file": "pool-friends.jpg",
+    "isVideo": false,
+    "bytes": 1702709,
+    "sha256": "38ba8292e102abdc43faa4ad02febda189d2dce263ab886dcca5f3f449d12461",
+    "release": true
+  },
+  "yixuan-gold": {
+    "file": "yixuan-gold.mp4",
+    "isVideo": true,
+    "bytes": 24665612,
+    "sha256": "bb7a0d5c7d69bfcc4ca23a211b3a7f9e3276093b1328c0002b20dc8aedbddfa6"
+  },
+  "violet-starlight": {
+    "file": "violet-starlight.mp4",
+    "isVideo": true,
+    "bytes": 42227666,
+    "sha256": "3ff2a82eb9a16d6a177264b25f389bb1653685ae84351b254c85d7c8195eb6f7"
+  },
+  "crystal-wings": {
+    "file": "crystal-wings.mp4",
+    "isVideo": true,
+    "bytes": 14217528,
+    "sha256": "551c62eceeff83f27f5f912ea3bc9030601337cc9e1ff9217a96858b8cb1534e"
+  },
+  "winter-breath": {
+    "file": "winter-breath.jpg",
+    "isVideo": false,
+    "bytes": 1647070,
+    "sha256": "7bf5fe0bf2ca1c672be41f88f46383da2b01635929262f6268ef97dddd2f1f79",
+    "release": true
+  },
+  "genshin-moonblade": {
+    "file": "genshin-moonblade.mp4",
+    "isVideo": true,
+    "bytes": 32404630,
+    "sha256": "2371a978bc3286216cc43de80521acd230d06caf1025e87f05fb1deb41259b75"
+  },
+  "igor-hood": {
+    "file": "igor-hood.mp4",
+    "isVideo": true,
+    "bytes": 54008547,
+    "sha256": "cecde8e4cfa4799b3059257c4b32c271e8e3514bf45898a55b7891cf9bc4f177"
+  },
+  "summer-splash": {
+    "file": "summer-splash.png",
+    "isVideo": false,
+    "bytes": 8718282,
+    "sha256": "9afa825c5b59fcf6b90926386049b44efd98276acf0801fe25ff8188d25876d6",
+    "release": true
+  },
+  "riverside-melon": {
+    "file": "riverside-melon.jpg",
+    "isVideo": false,
+    "bytes": 1925386,
+    "sha256": "c037c1859ca5cdf3d4ffcb53b8db5963adcd55ac69b38522ef73f4ec3b7690a9",
+    "release": true
+  },
+  "winter-lane": {
+    "file": "winter-lane.jpg",
+    "isVideo": false,
+    "bytes": 1998530,
+    "sha256": "10e79a75c5d75c48cdae536c4ab2479e17cb67e7f9daa4f4bdf316b3ea81cde0",
+    "release": true
+  },
+  "frosted-clouds": {
+    "file": "frosted-clouds.jpg",
+    "isVideo": false,
+    "bytes": 2042138,
+    "sha256": "1bd2ddffdadb1a286e95ea86e4e38308ee0ca1c98e96a047c1fa198f191c7ce6",
+    "release": true
+  },
+  "village-dusk": {
+    "file": "village-dusk.jpg",
+    "isVideo": false,
+    "bytes": 1881324,
+    "sha256": "9b1b8e30ec3029d882c37a4e0917792f1bd9510af09c711d80d2b744fa1e585c",
+    "release": true
+  },
+  "arctic-sails": {
+    "file": "arctic-sails.jpg",
+    "isVideo": false,
+    "bytes": 934214,
+    "sha256": "aa9047675002ea7663b737e57babe1bef5a505113017e0263fe316b6a3b8553f",
+    "release": true
+  },
+  "sea-cave": {
+    "file": "sea-cave.jpg",
+    "isVideo": false,
+    "bytes": 2505189,
+    "sha256": "30b118ee7768b1c5fd9afafe9064909e0dd6c8dee274f76bada56fe9a1bab0fc",
+    "release": true
+  },
+  "yawning-kitten": {
+    "file": "yawning-kitten.jpg",
+    "isVideo": false,
+    "bytes": 1167739,
+    "sha256": "09d5f0d4417202e2c0669bc8e541f92f79fba084e14b0c99c2cd0a43c1de0c77",
+    "release": true
+  },
+  "early-retirement": {
+    "file": "early-retirement.jpg",
+    "isVideo": false,
+    "bytes": 906467,
+    "sha256": "07091a36805da25df91401d7cb0dbd157aaff492b37b3a0bf778f9f4b9d898ff",
+    "release": true
+  },
+  "stay-calm": {
+    "file": "stay-calm.jpg",
+    "isVideo": false,
+    "bytes": 1199708,
+    "sha256": "74c53399ba12fce283d894d7fd84af82c8711251e3cfcc8869a3004804af05ce",
+    "release": true
+  },
+  "peoples-faith": {
+    "file": "peoples-faith.png",
+    "isVideo": false,
+    "bytes": 1614023,
+    "sha256": "5247a5d4aa383dbf61c09d7d9d80844428748d61de22c569bfb7d648883a8138",
+    "release": true
+  },
+  "open-fields": {
+    "file": "open-fields.jpg",
+    "isVideo": false,
+    "bytes": 938550,
+    "sha256": "ced9d77598240ae3e76aedd9c3b54a50d52c7cb18958cb52cf477513dbfff881",
+    "release": true
+  },
+  "screen-peek": {
+    "file": "screen-peek.jpg",
+    "isVideo": false,
+    "bytes": 585842,
+    "sha256": "d3975f98edfa73bbe9a6379b20408b3b9ea21eb7f92643e19b06429576dd6b38",
+    "release": true
+  },
+  "princess-fortune": {
+    "file": "princess-fortune.jpg",
+    "isVideo": false,
+    "bytes": 957224,
+    "sha256": "c3e731de1d01bf15b3420011e78a7022519731170e117e0c439a0b2a021c39e4",
+    "release": true
+  },
+  "princess-work": {
+    "file": "princess-work.jpg",
+    "isVideo": false,
+    "bytes": 778358,
+    "sha256": "2dda549a5fc686ef132e5e2b39ee31158d12b95522ccbbf53608137ac80e90bc",
+    "release": true
+  },
+  "chin-up": {
+    "file": "chin-up.jpg",
+    "isVideo": false,
+    "bytes": 1027826,
+    "sha256": "09a25ac17e7c38e75f89e5ca2fca12d28453c634ddec1aecadf684068a479c42",
+    "release": true
+  },
+  "payday-smiles": {
+    "file": "payday-smiles.jpg",
+    "isVideo": false,
+    "bytes": 961413,
+    "sha256": "7d5d47feb4fc17d4466d1b4410a7385344cd6512c0d4478d8161bd7829c6186d",
+    "release": true
   }
 }

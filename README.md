@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-whale-isle-wallpaper"><img src="https://img.shields.io/npm/v/dsh-whale-isle-wallpaper?style=flat-square&label=npm&labelColor=071827&color=7ddcf5&logo=npm&logoColor=eaf7ff" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8ee5c4?style=flat-square&labelColor=071827" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.4-8b96ff?style=flat-square&labelColor=071827" alt="DeepSeek Harness 0.3.0-rc.4">
+  <img src="https://img.shields.io/badge/DeepSeek%20Harness-plugin-8b96ff?style=flat-square&labelColor=071827" alt="DeepSeek Harness 插件">
   <a href="https://github.com/ByteArbor/dsh-whale-isle-wallpaper"><img src="https://img.shields.io/github/stars/ByteArbor/dsh-whale-isle-wallpaper?style=flat-square&label=stars&labelColor=071827&color=ffb38a&logo=github&logoColor=eaf7ff" alt="GitHub stars"></a>
 </p>
 
@@ -38,7 +38,7 @@
 
 <p align="center"><img src="docs/media/gallery.jpg?v=2.2.0" alt="壁纸库：焦点 CoverFlow、全部壁纸与按需下载" width="100%"></p>
 
-<p align="center"><sub><strong>第一幕 · 壁纸库</strong> — 三十八张官方壁纸全部按需线上下载；本地导入、收藏搜索、制作壁纸与 Wallpaper Engine 同步都在同一个窗口里。</sub></p>
+<p align="center"><sub><strong>第一幕 · 壁纸库</strong> — 内置 112 张官方壁纸的预览，支持在线更新，原图和视频按需下载；本地导入、收藏搜索、制作壁纸与 Wallpaper Engine 同步都在同一个窗口里。</sub></p>
 
 <p align="center"><img src="docs/media/theme.jpg?v=2.2.0" alt="界面样式：动态壁纸上的单元素点选、材质预设与本机字体列表" width="100%"></p>
 
@@ -94,7 +94,8 @@ dsh-whale-isle-wallpaper
 <summary><strong>壁纸库与动态壁纸 · Wallpapers</strong></summary>
 
 - **独立窗口**：在独立窗口或可拖动、可缩放的悬浮窗口中展示；左侧栏提供发现、分类、收藏、我的壁纸、制作壁纸、界面样式、导入壁纸与语言切换。壁纸详情默认收起，点击壁纸时从右侧平滑滑出，可通过详情栏右上角 ×、`Esc` 或切换侧栏分类关闭；中部可按「热门 / 人物 / 二次元 / 风景 / 动物 / 极简」浏览（热门按下载量从高到低排序），也可查看「收藏」；侧栏「我的壁纸」中提供「已下载」「我的作品」与「已同步壁纸」三个分类，在工作台保存的作品会自动进入「我的作品」。支持大图 / 紧凑两种浏览密度。
-- **在线壁纸**：38 张官方壁纸（22 张静态、16 张动态）均不随插件打包，首次使用需联网下载。点击壁纸卡片或图片只会打开详情，不会自动安装；只有点击详情栏的「安装壁纸」才会下载，完成后按钮显示「已安装」，并解锁独立的「下载到本地」与「应用」按钮；「卸载」以红色显示。下载文件按 `preset-meta.json` 校验 SHA-256 后保存在本机数据目录，安装后可离线播放 / 显示；静态壁纸同样会进入「已下载」。插件仅保留 UI 动态背景视频、品牌图标、发现页插图、预览缩略图与高清展示封面。
+- **在线更新**　插件自带 112 张官方壁纸的清单和预览图，包含 83 张静态壁纸、29 张动态壁纸。打开图库时每天自动检查一次。可以在「发现」或「分类」关闭自动更新、手动检查更新，也可以切换到「最新」排序。新壁纸从发布起显示 NEW 标记，满 24 小时后自动消失。
+- **安装壁纸**　点击卡片查看详情，选择「安装壁纸」才会下载原图或视频。最多同时安装 3 张，支持排队、暂停、继续、取消和失败重试。文件大小和 SHA-256 校验通过后即可应用、保存到本地或离线使用。已安装的壁纸即使从在线清单下架，仍可在「我的壁纸 → 已下载」中使用。
 - **发现页**：精选壁纸使用焦点向前的 CoverFlow 轮播——当前卡片居中放大，两侧卡片缩小并倾斜后退，每 5 秒自动切换；轮播使用高清封面且不叠加标题文案。「热门壁纸」不再提供「查看更多」，直接在发现页以更大卡片、每行最多 4 个展示全部壁纸并按下载量排序；每张壁纸卡片与展示图的左下角均标注「下载量」及数量。壁纸区域支持滚轮滚动至底部，末端提示「已经到底啦~」；向下滚动后右下角会出现悬浮的回到顶部按钮。
 - **官方预设配色**：27 张官方预设壁纸逐张调校了界面样式，选用后自动应用相配的玻璃输入框、侧栏、用户气泡、助手回复卡片与粒子光效，下载即用；仍可在「界面样式」中继续修改或恢复通用。新增的 18 张壁纸尤其针对原画的明暗分布、主体色与留白位置单独配色，并检查了文字对比度。
 - **丝滑过渡**：切换分类或页面时内容会轻柔淡入，卡片与按钮按下时有回弹反馈；系统启用「减少动态效果」时会自动关闭这些动画。
@@ -137,22 +138,16 @@ dsh-whale-isle-wallpaper
 <summary><strong>本地与隐私 · Local-first</strong></summary>
 
 - 壁纸、导入副本、缩略图、作品工程与样式设置都保存在这台电脑的本地存储中，不会上传云端。
-- 首次安装任意官方壁纸（静态或动态）时会联网下载。动态壁纸的下载源按出口 IP 选择：**中国大陆 IP 优先 npmmirror**（`registry.npmmirror.com` 上的版本化媒体包 tarball），**其他地区优先 GitHub Release 直连**；早期静态壁纸从固定版本的 GitHub 仓库源下载，并以 jsDelivr 与公共加速源回退；新增的静态壁纸与动态壁纸一起托管在 `media-v1` Release，并支持公共加速源回退。任一来源失败时自动回退到其余来源；下载文件均须通过 SHA-256 校验。下载遵循 Windows 系统代理、`HTTPS_PROXY` / `HTTP_PROXY` 环境变量，也可用 `DSH_WHALE_MEDIA_PROXY` 单独指定代理。
-- 可用 `DSH_WHALE_MEDIA_REGION` 设为 `cn` 或 `global` 固定区域选择（默认按公网 IP 归属地自动判断，会向公共 IP 归属地服务发送轻量请求）；`DSH_WHALE_MEDIA_NPM_BASE` 覆盖 npmmirror 源地址（设为 `off` 可关闭国内源）；`DSH_WHALE_MEDIA_MIRRORS` 可替换公共加速源列表（设为 `off` 只使用直连）；`DSH_WHALE_MEDIA_BASE` 指向 Release 托管壁纸（动态壁纸与新增静态壁纸）的自建镜像目录，`DSH_WHALE_STATIC_BASE` 指向所有静态壁纸的自建镜像目录。修改环境变量后需完全重启 DSH。
+- 清单和缩略图来自 GitHub 的 `catalog` 分支与 jsDelivr。网络不可用时继续使用最近有效的清单或随包清单。检查更新只获取清单，浏览时才加载所需的预览图。
+- 新图和视频来自 GitHub Release 的 `media-v1`。6 张旧静态壁纸沿用固定提交和 jsDelivr，14 个旧视频另有 npm 媒体包。下载器会记住最近成功的渠道，失败时尝试备用来源。默认优先尝试旧视频的 npmmirror 镜像，设置 `DSH_WHALE_MEDIA_REGION=global` 可优先使用 GitHub，`cn` 可指定国内顺序。插件不查询公网 IP 归属地。
+- 下载遵循 Windows 系统代理、`HTTPS_PROXY` 和 `HTTP_PROXY`。可通过 `DSH_WHALE_MEDIA_PROXY` 指定专用代理。`DSH_WHALE_MEDIA_NPM_BASE` 和 `DSH_WHALE_MEDIA_MIRRORS` 分别控制 npm 镜像和公共加速源，设为 `off` 可关闭对应渠道。`DSH_WHALE_MEDIA_BASE` 和 `DSH_WHALE_STATIC_BASE` 分别指定 Release 文件和静态图片的镜像目录。修改环境变量后需完全重启 DSH。
 - 清除 DSH WebView 的站点数据后，导入的壁纸副本与本地作品也可能被清除，请保留原始文件。
 
 </details>
 
 ### 潮汐手记 · Fresh from the tide
 
-**2.2.1 · 2026-12-25**
-
-- **制作壁纸焕新** — 重建壁纸工作台：独立放大显示、可收起导航、更宽敞的画布与属性面板，新增素材库与「我的作品」管理页。
-- **更顺手的用户操作** — 「我的壁纸」新增「我的作品」分类并只保留已下载、我的作品与已同步壁纸；壁纸分类每行 4 张大卡片，支持作品搜索、排序、收藏与批量管理。
-- **修复部分已知问题** — 增加未保存作品与删除确认，修复静态动效预览无反应等问题，并优化页面切换、按压反馈与「减少动态效果」支持。
-- **全新插件图标与更流畅的体验** — 更新为蓝色鲸鱼、岛屿与海浪图标；官方壁纸增至 38 张，在线安装、保存本地与应用流程更清晰。
-
-完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+最新版本的变化和历史记录见[更新日志](CHANGELOG.md)。
 
 <a id="shortcuts"></a>
 ## 05 · 快捷键
@@ -176,7 +171,7 @@ dsh-whale-isle-wallpaper
 <a id="data"></a>
 ## 06 · 兼容性与数据
 
-- 适用 **DeepSeek Harness 0.3.0-rc.4**（`0.3.0-rc.4` 至 `<0.3.1-0`）。
+- 插件不限定 DeepSeek Harness 的版本号。运行时需要宿主提供布局、插槽和本地 Web 服务。
 - 官方壁纸默认安装到 `~/.dsh/data/dsh-whale-isle-wallpaper/presets/`，校验 SHA-256 后原子替换；已安装的静态与动态壁纸均可在壁纸库详情中卸载，卸载当前壁纸会切换到其他已安装壁纸，没有可用壁纸时恢复为未应用状态。
 - 插件包不再携带官方壁纸原文件；`art/` 与 `lib/assets/` 中仅保留 UI 动态背景 `background.mp4`、品牌图标、发现页插图和缩略图。请保留已下载的原文件，或在卸载后重新联网安装。
 - 视频播放效果取决于当前 DSH 客户端的媒体格式支持。
@@ -194,6 +189,8 @@ npm test
 ```
 
 `npm run build` 会更新 `lib/` 构建产物。测试覆盖预设按需安装、校验、本地播放、取消与卸载，以及本地媒体、壁纸显示与导入、界面样式（点选、字体列表、预设与样式保存 / 恢复）、Wallpaper Engine 同步、壁纸工作台（拖拽、图层、文字、保存与导出）与插件重复加载时的清理。
+
+日常新增壁纸见[清单维护与发布](docs/DEVELOPMENT.zh.md#清单维护与发布)，无需发布新的 npm 包。
 
 发布新版本前，更新 `package.json` 中的版本号，再运行检查、构建和测试：
 

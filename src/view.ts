@@ -1,12 +1,13 @@
-import type { Wallpaper } from './library'
+import type { CategoryKey, Wallpaper } from './library'
 import { categories } from './library'
-import { collections, highlights, labelsFor } from './discover'
+import { labelsFor } from './discover'
 
 const paths = {
   globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z',
   gear: 'M9 4l1-2h4l1 2 2 1 2-.5 2 3-1 2 .5 2L22 13l-1 4-2.5.2-1.5 1.5-.5 2.3-4 .8-1.5-2-2-.6-2.5.6-2.5-3 1-2L4 13l-2-1 1-4 2-.5 1.5-1.7V4zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
   monitor: 'M4 3h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V5q0-2 2-2ZM12 17v4m-4 0h8',
   bulb: 'M9 18h6M10 21h4M9 16c0-3-3-3-3-7a6 6 0 1 1 12 0c0 4-3 4-3 7M10 9l2 2 2-2m-2 2v5M2 8H1M4 3 3 2m17 1 1-1m1 6h1M4 14l-1 1m17-1 1 1',
+  person: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0',
   cat: 'M3 12 4 3l5 4q3-1 6 0l5-4 1 9q2 9-9 9T3 12ZM8 12h.2m7.8 0h.2M10 15q2 2 4 0',
   hills: 'M2 18 5 6q1-3 4-3h6q3 0 4 3l3 12q0 3-4 3H6q-4 0-4-3ZM5 16l4-4 4 4 4-3 2 2',
   tiles: 'M5 2h4q1 0 1 2v4q0 2-2 2H5q-3 0-3-2V5q0-3 3-3Zm11 0h4q2 0 2 2v4q0 2-2 2h-4q-2 0-2-2V4q0-2 2-2ZM4 14h4q2 0 2 2v4q0 2-2 2H4q-2 0-2-2v-4q0-2 2-2Zm12 0h4q2 0 2 2v4q0 2-2 2h-4q-2 0-2-2v-4q0-2 2-2Z',
@@ -71,6 +72,27 @@ function more(route: string, label: string): string {
   return `<button class="see-more" data-route="${route}" aria-label="查看更多${label}">查看更多${icon('right')}</button>`
 }
 
+const categoryIcons: Record<CategoryKey, keyof typeof paths> = {
+  people: 'person',
+  anime: 'sparkle',
+  scenery: 'hills',
+  animals: 'cat',
+  minimal: 'circle',
+}
+
+const categoryCards = categories.map(({ key, label }) =>
+  `<button data-route="${key}"><img alt=""><span>${icon(categoryIcons[key])}<span>${label}<small></small></span></span></button>`,
+).join('')
+
+export function paintCategory(card: HTMLElement, items: Wallpaper[]): void {
+  const cover = items[0]
+  const image = find(card, 'img', HTMLImageElement)
+  find(card, 'small').textContent = String(items.length) + '张'
+  image.hidden = !cover
+  if (cover) showThumbnail(image, cover.thumbnail)
+  else image.removeAttribute('src')
+}
+
 // The official Whale Isle icon is the single brand mark used throughout the plugin.
 const mark = `<img class="vista-mark" src="${resolveAsset('whale-mark.webp')}" alt="" aria-hidden="true">`
 
@@ -108,15 +130,19 @@ export const template = `<dialog class="wg-shell" aria-label="鲸屿壁纸">
      <div class="discover">
       <div class="section-heading featured-heading"><h2>精选壁纸</h2><button id="featureHelp" aria-label="精选壁纸使用说明">?</button>${more('featured','精选壁纸')}</div>
       <div class="hero" aria-label="精选壁纸轮播">
-       <div class="hero-flow">
-        ${highlights.map((item,index)=>`<button class="hero-slide" type="button" data-preview="${item.id}" data-hero-index="${String(index)}" aria-label="预览精选壁纸「${item.name}」"><img class="hero-art" src="${item.hero ?? item.thumbnail}" alt="" draggable="false"><span class="download-count" aria-label="下载量" title="下载量">${icon('download')}<span class="download-label">下载量</span><b class="download-count-value">${String(item.downloads ?? 0)}</b></span></button>`).join('')}
-       </div>
-       <div class="pager" aria-label="选择精选壁纸">${highlights.map((item,index)=>'<button data-slide="' + String(index) + '" aria-label="' + item.name + '"></button>').join('')}</div>
+       <div class="hero-flow"></div>
+       <div class="pager" aria-label="选择精选壁纸"></div>
        <button id="advance" aria-label="下一张精选壁纸"></button>
       </div>
-      <div class="section-heading"><h3>热门分类</h3>${more('hot','热门分类')}</div>
-      <div class="tile-row genres">${collections.map(({key, label, glyph}) => '<button data-route="' + key + '"><img src="' + resolveAsset('vista-' + key + '.webp') + '" alt=""><span>' + icon(glyph) + '<span>' + label + '<small></small></span></span></button>').join('')}</div>
-       <div class="section-heading latest-heading"><h3>热门壁纸</h3></div>
+      <div class="section-heading"><h3>壁纸分类</h3>${more('hot','壁纸分类')}</div>
+      <div class="tile-row genres">${categoryCards}</div>
+       <div class="section-heading latest-heading"><h3>热门壁纸</h3>
+        <div class="catalog-tools">
+         <label title="打开图库时每天检查一次"><input type="checkbox" id="catalogAuto"><span>自动更新</span></label>
+         <button type="button" id="catalogRefresh">检查更新</button>
+         <select id="catalogSort" aria-label="壁纸排序"><option value="popular">热门</option><option value="newest">最新</option></select>
+        </div>
+       </div>
        <div class="tile-row recent"></div>
       </div>
       <div class="discover-end" hidden><span>已经到底啦~</span></div>
@@ -153,6 +179,7 @@ export const template = `<dialog class="wg-shell" aria-label="鲸屿壁纸">
      </div>
      <div class="preset-bar" hidden>
       <span class="preset-summary"></span><span class="spacer"></span>
+      <button class="preset-action" id="presetPause" type="button" hidden>暂停下载</button>
       <button class="preset-action" id="presetRemove" type="button">卸载</button>
      </div>
      <div class="section-heading"><h3>壁纸信息</h3></div>
@@ -185,7 +212,8 @@ export function makeCard(item: Wallpaper, isSaved: boolean): HTMLElement {
  <button class="inspect round" aria-label="预览壁纸" title="预览壁纸">${icon('eye')}</button>
  <button class="favorite round">${icon('heart')}</button>
   ${item.source ? '' : '<button class="delete round">' + icon('remove') + '</button>'}`
-  find(card, 'img', HTMLImageElement).src = item.thumbnail
+  showThumbnail(find(card, 'img', HTMLImageElement), item.thumbnail)
+  addNewBadge(card, item)
   find(card, '.name').textContent = item.name
   find(card, '.dimensions').textContent = String(item.width) + ' × ' + String(item.height)
   find(card, '.download-count-value').textContent = String(item.downloads ?? 0)
@@ -236,7 +264,8 @@ export function paintTiles(row: HTMLElement, items: Wallpaper[], saved: string[]
       '<b></b></span><span class="download-count" aria-label="下载量" title="下载量">' +
       icon('download') +
       '<span class="download-label">下载量</span><b class="download-count-value"></b></span>'
-    find(tile, 'img', HTMLImageElement).src = item.thumbnail
+    showThumbnail(find(tile, 'img', HTMLImageElement), item.thumbnail)
+    if (!isRelated) addNewBadge(tile, item)
     find(tile, 'b').textContent = isRelated ? item.name : (labelsFor(item)[0] ?? item.name)
     find(tile, '.download-count-value').textContent = String(item.downloads ?? 0)
     tile.classList.toggle('is-saved', saved.includes(item.id))
@@ -244,8 +273,53 @@ export function paintTiles(row: HTMLElement, items: Wallpaper[], saved: string[]
   }))
 }
 
+function showThumbnail(image: HTMLImageElement, url: string): void {
+  image.loading = 'lazy'
+  image.onerror = () => {
+    image.onerror = null
+    image.src = resolveAsset('vista-sunset.webp')
+  }
+  image.src = url
+}
+
+function addNewBadge(container: HTMLElement, item: Wallpaper): void {
+  if (item.publishedAtMs === undefined || item.archived) return
+  const now = Date.now()
+  const expiresAt = item.publishedAtMs + 24 * 60 * 60 * 1000
+  if (now < item.publishedAtMs || now >= expiresAt) return
+  const badge = container.ownerDocument.createElement('em')
+  badge.className = 'new-badge'
+  badge.dataset.expiresAt = String(expiresAt)
+  badge.textContent = 'NEW'
+  container.append(badge)
+}
+
+export function renderFeatured(root: ShadowRoot, items: Wallpaper[]): void {
+  const flow = find(root, '.hero-flow')
+  const pager = find(root, '.hero .pager')
+  flow.replaceChildren()
+  pager.replaceChildren()
+  for (const [index, item] of items.entries()) {
+    const button = flow.ownerDocument.createElement('button')
+    button.type = 'button'
+    button.className = 'hero-slide'
+    button.dataset.preview = item.id
+    button.dataset.heroIndex = String(index)
+    button.setAttribute('aria-label', '预览精选壁纸「' + item.name + '」')
+    button.innerHTML = '<img class="hero-art" alt="" draggable="false"><span class="download-count" aria-label="下载量" title="下载量">' +
+      icon('download') + '<span class="download-label">下载量</span><b class="download-count-value"></b></span>'
+    showThumbnail(find(button, 'img', HTMLImageElement), item.hero ?? item.thumbnail)
+    find(button, '.download-count-value').textContent = String(item.downloads ?? 0)
+    flow.append(button)
+    const dot = pager.ownerDocument.createElement('button')
+    dot.dataset.slide = String(index)
+    dot.setAttribute('aria-label', item.name)
+    pager.append(dot)
+  }
+}
+
 export function paintHero(root: ShadowRoot, index: number): void {
-  const count = highlights.length
+  const count = root.querySelectorAll('.hero-slide').length
   if (!count) return
   const hero = find(root, '.hero')
   const active = ((index % count) + count) % count

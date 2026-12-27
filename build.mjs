@@ -1,8 +1,12 @@
 import { build } from 'esbuild'
 import { mkdir, readFile, writeFile, readdir, rm } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+import { readCatalog, presetMetadata, verifyThumbnail } from './scripts/wallpapers/catalog.mjs'
+
 const pkg = JSON.parse(await readFile('package.json', 'utf8'))
-const presetMeta = JSON.parse(await readFile('preset-meta.json', 'utf8'))
+const catalog = await readCatalog()
+for (const entry of catalog.wallpapers) await verifyThumbnail(entry, 'art/' + entry.id + '-sm.webp')
+const presetMeta = presetMetadata(catalog)
 const wallpaperFiles = new Set(Object.values(presetMeta).map((entry) => entry.file))
 const refs = {}
 const files = {}
@@ -20,7 +24,10 @@ for (const name of (await readdir('art')).sort()) {
   refs[name] = 'plugins/' + pkg.name + '/assets/' + filename
   await writeFile('lib/assets/' + filename, data)
 }
-await writeFile('lib/preset-meta.json', JSON.stringify(presetMeta, null, 2) + '\n')
+const metadata = JSON.stringify(presetMeta, null, 2) + '\n'
+await writeFile('preset-meta.json', metadata)
+await writeFile('lib/preset-meta.json', metadata)
+await writeFile('lib/catalog.json', JSON.stringify(catalog) + '\n')
 await build({
   entryPoints: ['src/index.ts'],
   bundle: true,
@@ -36,7 +43,16 @@ await build({
   outfile: 'lib/client.js',
   charset: 'utf8',
 })
-let server = await readFile('src/steam.mjs', 'utf8')
-for (const [name, filename] of Object.entries(files))
-  server = server.replaceAll('./assets/' + name, './assets/' + filename)
-await writeFile('lib/index.js', server)
+
+const background = files['background.mp4']
+if (!background) throw new Error('Missing art/background.mp4')
+await build({
+  entryPoints: ['src/server/index.ts'],
+  bundle: true,
+  platform: 'node',
+  target: 'node22',
+  format: 'esm',
+  define: { backgroundAsset: JSON.stringify('./assets/' + background) },
+  outfile: 'lib/index.js',
+  charset: 'utf8',
+})

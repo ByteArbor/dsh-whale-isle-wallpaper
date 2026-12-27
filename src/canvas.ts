@@ -1,4 +1,4 @@
-import { fontName } from './controls'
+import { fontName } from './theme/fonts'
 export interface Layer {
   kind: string
   x: number

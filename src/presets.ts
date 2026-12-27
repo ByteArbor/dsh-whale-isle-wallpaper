@@ -1,16 +1,17 @@
+import { isRecord } from './record'
 import { glass } from './skin'
-import { lights, storage } from './theme'
+import { defaultLights } from './theme/state'
+import type { Theme } from './theme/state'
 import type { Wallpaper } from './library'
 export interface Preset {
   name: string
   id: string
 }
-function property(o: unknown, k: string): unknown {
-  if (!o || typeof o !== 'object') return
-  return Reflect.get(o, k)
+function property(data: unknown, key: string): unknown {
+  return isRecord(data) ? data[key] : undefined
 }
-function text(o: unknown, k: string): string {
-  const value = property(o, k)
+function text(data: unknown, key: string): string {
+  const value = property(data, key)
   return typeof value === 'string' ? value : ''
 }
 async function get(path: string, signal: AbortSignal): Promise<unknown> {
@@ -52,7 +53,7 @@ export async function styleFor(
   scheme: string,
   values: unknown,
   choice: string,
-): Promise<string> {
+): Promise<Theme> {
   const accent = hex.test(scheme) && scheme !== '#000000' ? scheme : await average(item)
   const palette = property(values, 'glassColor')
   const color =
@@ -109,14 +110,14 @@ export async function styleFor(
     fill:
       property(values, 'assistantBubbleCustomColor') && hex.test(bubbleColor) ? bubbleColor : surface.fill,
   }
-  const skins = {
-    ...(property(values, 'composerNative') === true ? {} : { 对话输入框: surface }),
-    ...(property(values, 'leftSidebarGlass') === false ? {} : { 左侧边栏: sidebar }),
-    用户气泡: { ...surface, radius: 16 },
-    ...(property(values, 'assistantBubbleEnabled') ? { 助手回复: reply } : {}),
+  const skins: Theme['skins'] = {}
+  if (property(values, 'composerNative') !== true) skins.对话输入框 = surface
+  if (property(values, 'leftSidebarGlass') !== false) skins.左侧边栏 = sidebar
+  skins.用户气泡 = { ...surface, radius: 16 }
+  if (property(values, 'assistantBubbleEnabled')) skins.助手回复 = reply
+  return {
+    skins,
+    labels: {},
+    light: { ...defaultLights, color: '#d9efff', count: item.isVideo ? 0 : 24 },
   }
-  return JSON.stringify({ skins, light: { ...lights, color: '#d9efff', count: item.isVideo ? 0 : 24 } })
-}
-export function applyStyle(item: Wallpaper, preset: string): void {
-  localStorage.setItem(storage + item.id, preset)
 }
