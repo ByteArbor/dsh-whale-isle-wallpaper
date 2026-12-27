@@ -1,4 +1,4 @@
-import { fontName } from './controls'
+import { fontName } from './theme/fonts'
 export const targets = new Map([
   ['对话输入框', '[data-composer-card]'],
   ['顶部操作栏', '[data-wg-titlebar-strip]'],
@@ -41,6 +41,31 @@ export const glass = {
   spacing: 0,
 }
 export type Skin = typeof glass
+
+export function isSkinField(key: string | undefined): key is keyof Skin {
+  return !!key && Object.hasOwn(glass, key)
+}
+
+export function setSkinField(skin: Skin, key: keyof Skin, value: unknown): void {
+  switch (key) {
+    case 'hasSurface':
+    case 'hasGradient':
+    case 'hasType':
+    case 'italic':
+      if (typeof value === 'boolean') skin[key] = value
+      return
+    case 'font':
+    case 'fill':
+    case 'fill2':
+    case 'ink':
+    case 'edge':
+      if (typeof value === 'string') skin[key] = value
+      return
+    default:
+      if (typeof value === 'number' && Number.isFinite(value)) skin[key] = value
+  }
+}
+
 export function tint(hex: string, amount: number): string {
   return (
     hex +

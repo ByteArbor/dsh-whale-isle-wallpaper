@@ -1,16 +1,7 @@
-import { builtins, categories } from './library'
+import { categories } from './library'
 import type { Wallpaper } from './library'
 import { translateText } from './i18n'
 import type { Language } from './i18n'
-
-export const collections = [
-  { key: 'mountain', label: '风景', glyph: 'tiles' },
-  { key: 'stars', label: '星空', glyph: 'tiles' },
-  { key: 'fold', label: '抽象', glyph: 'picture' },
-  { key: 'pet', label: '萌宠', glyph: 'cat' },
-  { key: 'sea', label: '海洋', glyph: 'hills' },
-  { key: 'tower', label: '城市', glyph: 'picture' },
-] as const
 
 interface Scene extends Wallpaper {
   tags: string[]
@@ -48,14 +39,12 @@ export const scenes = [
   scene('mountain', '晴空雪山', '风景 雪山 自然', 174, 112, 25968, 3),
   scene('pet', '猫咪特写', '萌宠 猫咪 动物', 160, 109, 20094, 2),
 ]
-// The discover page opens with the most downloaded official wallpapers, both in the
-// carousel and in the ranked tile row. The small reference illustrations remain available
-// as category covers and searchable artwork, but no longer occupy the default slots.
-export const popular = [...builtins]
-  .filter((item) => !!item.presetId)
-  .sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0))
-export const highlights = popular.slice(0, 6)
-export const latest = popular.slice(0, 6)
+export function featured(items: Wallpaper[]): Wallpaper[] {
+  return items
+    .filter(item => item.presetId && !item.archived)
+    .sort((a,b) => (b.downloads ?? 0) - (a.downloads ?? 0))
+    .slice(0, 6)
+}
 
 export function labelsFor(item: Wallpaper): string[] {
   const scene = scenes.find((entry) => entry.id === item.id)
@@ -68,7 +57,7 @@ export function labelsFor(item: Wallpaper): string[] {
 }
 
 export function matches(item: Wallpaper, label: string, language: Language = 'zh'): boolean {
-  const source = [item.name, ...labelsFor(item)]
+  const source = [item.name, item.englishName ?? '', ...labelsFor(item)]
   const terms = language === 'en'
     ? source.flatMap((text) => [text, translateText(text, 'en')])
     : source
@@ -80,8 +69,8 @@ export function matches(item: Wallpaper, label: string, language: Language = 'zh
 }
 
 export function relatedTo(item: Wallpaper, items: Wallpaper[]): Wallpaper[] {
-  const others = items.filter((other) => item.id !== other.id)
+  const others = items.filter((other) => !other.archived && item.id !== other.id)
   const related = others.filter((other) => item.category ? item.category === other.category :
     labelsFor(other).some((tag) => labelsFor(item).includes(tag)))
-  return [...new Set([...related, ...latest, ...others])].filter((entry) => entry.id !== item.id)
+  return [...new Set([...related, ...featured(others), ...others])].filter((entry) => entry.id !== item.id)
 }

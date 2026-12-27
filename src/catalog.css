@@ -1,0 +1,89 @@
+.wg-shell .catalog-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: #d4e6ff;
+  white-space: nowrap;
+}
+.wg-shell .catalog-tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.wg-shell .catalog-tools input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #82c5ff;
+}
+.wg-shell .catalog-tools button,
+.wg-shell .catalog-tools select {
+  appearance: auto;
+  border: 1px solid #bddcff38;
+  border-radius: 8px;
+  color: #eaf6ff;
+  background: #152c4bba;
+  height: 28px;
+  padding: 0 9px;
+  font: inherit;
+  cursor: pointer;
+  color-scheme: dark;
+}
+.wg-shell .catalog-tools button:hover,
+.wg-shell .catalog-tools select:hover {
+  background-color: #345584;
+}
+.wg-shell .catalog-tools button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.wg-shell .catalog .library-head {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wg-shell .new-badge {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  right: 2px;
+  bottom: 0;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: #91eddf;
+  color: #0a3346;
+  font:
+    750 10px/1.2 'Segoe UI',
+    sans-serif;
+  letter-spacing: 0.05em;
+}
+.wg-shell .recent .new-badge {
+  top: 9px;
+  right: 9px;
+  bottom: auto;
+}
+.wg-shell .grid.dense .new-badge {
+  display: none;
+}
+.wg-shell .grid.dense article:has(.new-badge) .name::before {
+  content: 'NEW ';
+  color: #91eddf;
+  font-size: 10px;
+}
+.wg-shell .preset-summary {
+  white-space: normal;
+  line-height: 1.4;
+}
+@container (max-width: 760px) {
+  .wg-shell .catalog-tools {
+    gap: 5px;
+    font-size: 11px;
+  }
+  .wg-shell .catalog-tools button,
+  .wg-shell .catalog-tools select {
+    padding: 0 5px;
+  }
+}

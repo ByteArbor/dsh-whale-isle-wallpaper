@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-isle-wallpaper",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "description": "鲸屿壁纸 · DeepSeek Harness 本地壁纸、Steam 壁纸同步、动态预览、界面样式与创作工作台。",
   "type": "module",
   "license": "MIT",
@@ -32,13 +32,11 @@
     "./locale/*": "./locale/*",
     "./icon": "./icon.png"
   },
-  "engines": {
-    "dsh": ">=0.3.0-rc.4 <0.3.1-0"
-  },
   "files": [
     "lib/index.js",
     "lib/client.js",
     "lib/preset-meta.json",
+    "lib/catalog.json",
     "lib/assets/*.webp",
     "lib/assets/*.svg",
     "lib/assets/background.*.mp4",
@@ -70,13 +68,17 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "lint": "eslint src test build.mjs",
-    "check": "tsc --noEmit && npm run lint",
-    "test": "node --test test/*.test.mjs",
-    "format": "prettier --write src test locale build.mjs eslint.config.mjs package.json tsconfig.json"
+    "wallpapers:prepare": "node scripts/release-media.mjs prepare",
+    "wallpapers:publish": "node scripts/release-media.mjs publish",
+    "lint": "eslint src test scripts build.mjs",
+    "check": "tsc --noEmit && tsc -p src/server && npm run lint && npm run format:check",
+    "test": "node --test --test-concurrency=2 test/*.test.mjs",
+    "format": "prettier --write src test locale build.mjs eslint.config.mjs package.json tsconfig.json",
+    "format:check": "prettier --check --end-of-line auto \"src/**/*.ts\" \"!src/{discover,i18n,library,media,studioView,view}.ts\" src/server/tsconfig.json test scripts build.mjs package.json tsconfig.json"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@types/node": "^22.20.8",
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
     "typescript-eslint": "^8.50.0",

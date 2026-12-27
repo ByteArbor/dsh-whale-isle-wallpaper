@@ -34,11 +34,11 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   // Mirror the npm layout: host code and static assets exist, preset videos do not.
   const libDir = join(work, 'package', 'lib')
   await mkdir(libDir, { recursive: true })
+  await cp('package.json', join(work, 'package', 'package.json'))
   await cp('lib/assets', join(libDir, 'assets'), { recursive: true })
   await cp('lib/index.js', join(libDir, 'index.js'))
   for (const name of await readdir(join(libDir, 'assets')))
-    if (name.endsWith('.mp4') && !name.startsWith('background.'))
-      await rm(join(libDir, 'assets', name))
+    if (name.endsWith('.mp4') && !name.startsWith('background.')) await rm(join(libDir, 'assets', name))
   const npmRoot = join(work, 'npm-media')
   await mkdir(join(npmRoot, 'package'), { recursive: true })
   await writeFile(join(npmRoot, 'package', 'anime-girl.mp4'), media)
@@ -60,9 +60,7 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
             isVideo: true,
             bytes: media.length,
             sha256: digest,
-            ...(id === 'anime-girl'
-              ? { npm: { package: 'dsh-test-media', version: '1.0.0' } }
-              : {}),
+            ...(id === 'anime-girl' ? { npm: { package: 'dsh-test-media', version: '1.0.0' } } : {}),
           },
         ]),
       ),
@@ -89,6 +87,7 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
 
   let mode = 'ok'
   let slowResponse
+  let slowRequests = 0
   let npmRequests = 0
   const mediaServer = createServer((req, res) => {
     const url = req.url ?? ''
@@ -130,6 +129,7 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
       return
     }
     if (mode === 'slow') {
+      slowRequests++
       res.writeHead(200, { 'Content-Type': 'video/mp4', 'Content-Length': media.length })
       res.write(media.subarray(0, 512))
       slowResponse = res
@@ -139,9 +139,7 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
       return
     }
     const payload =
-      mode === 'corrupt'
-        ? Buffer.concat([Buffer.from([media[0] ^ 0xff]), media.subarray(1)])
-        : media
+      mode === 'corrupt' ? Buffer.concat([Buffer.from([media[0] ^ 0xff]), media.subarray(1)]) : media
     res.writeHead(200, { 'Content-Type': 'video/mp4', 'Content-Length': payload.length })
     res.end(payload)
   })
@@ -194,10 +192,7 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
     [deepseek.installed, deepseek.bundled, deepseek.isVideo, deepseek.bytes, deepseek.state],
     [false, false, false, staticMedia.length, undefined],
   )
-  assert.equal(
-    (await fetch(base + '/whale-gallery/preset/deepseek', { method: 'HEAD' })).status,
-    404,
-  )
+  assert.equal((await fetch(base + '/whale-gallery/preset/deepseek', { method: 'HEAD' })).status, 404)
   // Static and dynamic wallpapers both download online and verify against the manifest.
   let response = await fetch(base + '/whale-gallery/presets/deepseek/install', { method: 'POST' })
   assert.equal(response.status, 202)
@@ -208,7 +203,9 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   const installedStatic = join(presetDir, 'deepseek.jpg')
   assert.equal((await stat(installedStatic)).size, staticMedia.length)
   assert.equal(
-    createHash('sha256').update(await readFile(installedStatic)).digest('hex'),
+    createHash('sha256')
+      .update(await readFile(installedStatic))
+      .digest('hex'),
     staticDigest,
   )
   response = await fetch(base + '/whale-gallery/preset/deepseek', { headers: { Range: 'bytes=0-3' } })
@@ -218,7 +215,10 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   response = await fetch(base + '/whale-gallery/presets/deepseek', { method: 'DELETE' })
   assert.equal(response.status, 200)
   await assert.rejects(stat(installedStatic))
-  assert.deepEqual([(await status('deepseek')).installed, (await status('deepseek')).bundled], [false, false])
+  assert.deepEqual(
+    [(await status('deepseek')).installed, (await status('deepseek')).bundled],
+    [false, false],
+  )
 
   // Static presets marked release: true live in the media Release (same host as the videos)
   // unless an explicit static mirror is configured.
@@ -236,7 +236,9 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
     const installedReleaseStatic = join(presetDir, 'release-static.jpg')
     assert.equal((await stat(installedReleaseStatic)).size, staticMedia.length)
     assert.equal(
-      createHash('sha256').update(await readFile(installedReleaseStatic)).digest('hex'),
+      createHash('sha256')
+        .update(await readFile(installedReleaseStatic))
+        .digest('hex'),
       staticDigest,
     )
     response = await fetch(base + '/whale-gallery/presets/release-static', { method: 'DELETE' })
@@ -251,10 +253,7 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
     [girl.installed, girl.bundled, girl.isVideo, girl.bytes, girl.state],
     [false, false, true, media.length, undefined],
   )
-  assert.equal(
-    (await fetch(base + '/whale-gallery/preset/anime-girl', { method: 'HEAD' })).status,
-    404,
-  )
+  assert.equal((await fetch(base + '/whale-gallery/preset/anime-girl', { method: 'HEAD' })).status, 404)
 
   // Install from the mock Release source.
   response = await fetch(base + '/whale-gallery/presets/anime-girl/install', {
@@ -269,7 +268,9 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   const installedFile = join(presetDir, 'anime-girl.mp4')
   assert.equal((await stat(installedFile)).size, media.length)
   assert.equal(
-    createHash('sha256').update(await readFile(installedFile)).digest('hex'),
+    createHash('sha256')
+      .update(await readFile(installedFile))
+      .digest('hex'),
     digest,
   )
 
@@ -281,10 +282,7 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   assert.equal(response.headers.get('content-range'), 'bytes 0-11/' + String(media.length))
   assert.equal(response.headers.get('content-type'), 'video/mp4')
   assert.deepEqual(Buffer.from(await response.arrayBuffer()), media.subarray(0, 12))
-  assert.equal(
-    (await fetch(base + '/whale-gallery/preset/anime-girl', { method: 'HEAD' })).status,
-    200,
-  )
+  assert.equal((await fetch(base + '/whale-gallery/preset/anime-girl', { method: 'HEAD' })).status, 200)
 
   // Removing the installed copy frees the file and stops serving it.
   response = await fetch(base + '/whale-gallery/presets/anime-girl', { method: 'DELETE' })
@@ -292,10 +290,7 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   assert.deepEqual(await response.json(), { removed: true })
   assert.equal((await status('anime-girl')).installed, false)
   await assert.rejects(stat(installedFile))
-  assert.equal(
-    (await fetch(base + '/whale-gallery/preset/anime-girl', { method: 'HEAD' })).status,
-    404,
-  )
+  assert.equal((await fetch(base + '/whale-gallery/preset/anime-girl', { method: 'HEAD' })).status, 404)
   // A corrupted download never becomes installed and leaves no partial file; retry succeeds.
   mode = 'corrupt'
   response = await fetch(base + '/whale-gallery/presets/kitten/install', { method: 'POST' })
@@ -329,13 +324,17 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   assert.equal((await stat(join(presetDir, 'fat-fish.mp4'))).size, media.length)
   mode = 'ok'
 
-  // Cancelling an in-flight download removes the partial file.
+  // Two windows installing the same wallpaper must share one cancellable download.
   mode = 'slow'
-  response = await fetch(base + '/whale-gallery/presets/vocaloid/install', { method: 'POST' })
-  assert.equal(response.status, 202)
+  const installUrl = base + '/whale-gallery/presets/vocaloid/install'
+  const installs = await Promise.all([
+    fetch(installUrl, { method: 'POST' }),
+    fetch(installUrl, { method: 'POST' }),
+  ])
+  assert.deepEqual(installs.map((item) => item.status).sort(), [200, 202])
   const downloading = await waitFor(async () => {
     const value = await status('vocaloid')
-    return value.state === 'downloading' ? value : undefined
+    return value.state === 'downloading' && slowResponse ? value : undefined
   }, 'vocaloid downloading')
   assert.equal(downloading.installed, false)
   response = await fetch(base + '/whale-gallery/presets/vocaloid/cancel', { method: 'POST' })
@@ -346,15 +345,12 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
     return !value.state ? value : undefined
   }, 'vocaloid cancelled')
   assert.equal(cancelled.installed, false)
+  assert.equal(slowRequests, 1)
   await assert.rejects(stat(join(presetDir, 'vocaloid.mp4.part')))
 
+  assert.equal((await fetch(base + '/whale-gallery/presets/anime/install', { method: 'GET' })).status, 405)
   assert.equal(
-    (await fetch(base + '/whale-gallery/presets/anime/install', { method: 'GET' })).status,
-    405,
-  )
-  assert.equal(
-    (await fetch(base + '/whale-gallery/presets/not-a-preset/install', { method: 'POST' }))
-      .status,
+    (await fetch(base + '/whale-gallery/presets/not-a-preset/install', { method: 'POST' })).status,
     404,
   )
 
@@ -374,7 +370,9 @@ test('preset videos install into plugin data, verify, stream locally and uninsta
   assert.ok(npmRequests > npmBefore, 'npmmirror tarball should be requested')
   assert.equal((await stat(installedFile)).size, media.length)
   assert.equal(
-    createHash('sha256').update(await readFile(installedFile)).digest('hex'),
+    createHash('sha256')
+      .update(await readFile(installedFile))
+      .digest('hex'),
     digest,
   )
   await assert.rejects(stat(join(presetDir, 'anime-girl.mp4.part')))

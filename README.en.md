@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-whale-isle-wallpaper"><img src="https://img.shields.io/npm/v/dsh-whale-isle-wallpaper?style=flat-square&label=npm&labelColor=071827&color=7ddcf5&logo=npm&logoColor=eaf7ff" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8ee5c4?style=flat-square&labelColor=071827" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.4-8b96ff?style=flat-square&labelColor=071827" alt="DeepSeek Harness 0.3.0-rc.4">
+  <img src="https://img.shields.io/badge/DeepSeek%20Harness-plugin-8b96ff?style=flat-square&labelColor=071827" alt="DeepSeek Harness plugin">
   <a href="https://github.com/ByteArbor/dsh-whale-isle-wallpaper"><img src="https://img.shields.io/github/stars/ByteArbor/dsh-whale-isle-wallpaper?style=flat-square&label=stars&labelColor=071827&color=ffb38a&logo=github&logoColor=eaf7ff" alt="GitHub stars"></a>
 </p>
 
@@ -40,7 +40,7 @@
 
 <p align="center"><img src="docs/media/gallery.jpg?v=2.2.0" alt="Wallpaper Library: focused CoverFlow, all wallpapers, and online downloads" width="100%"></p>
 
-<p align="center"><sub><strong>Chapter One · Wallpaper Library</strong> — All thirty-eight official wallpapers download online on demand. Local imports, search, favorites, wallpaper creation, and Wallpaper Engine sync all live in one window.</sub></p>
+<p align="center"><sub><strong>Chapter One · Wallpaper Library</strong> — Browse 112 bundled previews, check for new wallpapers, and install originals on demand. Local imports, search, favorites, wallpaper creation, and Wallpaper Engine sync all live in one window.</sub></p>
 
 <p align="center"><img src="docs/media/theme.jpg?v=2.2.0" alt="Interface Atelier: single-element picking, material presets, and local fonts over a live wallpaper" width="100%"></p>
 
@@ -96,7 +96,8 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 <summary><strong>Wallpaper Library & Living Wallpapers</strong></summary>
 
 - **A window of its own** — Opens in a separate window or a draggable, resizable floating window. The sidebar offers *Discover*, *Categories*, *Favorites*, *My Wallpapers*, *Create*, *Style*, *Import*, and a language switch. Wallpaper details are hidden by default and slide in smoothly from the right when a wallpaper is clicked; close them with the × in the corner, `Esc`, or by switching sidebar sections. Browse *Popular / People / Anime / Landscape / Animals / Minimal* and *Favorites*; open *My Wallpapers* in the sidebar to switch between *Downloaded*, *My creations*, and *Synced* wallpapers. Works saved in the studio appear automatically under *My creations*. Large or compact density is supported.
-- **Online wallpapers** — All thirty-eight official wallpapers (22 static, 16 live) are excluded from the plugin package and download online on first use. Clicking a card or its image only opens the details. Only *Install wallpaper* in the details downloads it, with progress, cancel, and retry; when it finishes the button reads *Installed* and unlocks the separate *Save locally* and *Apply* actions. *Uninstall* is shown in red. Downloads are verified by SHA-256 against `preset-meta.json` and stored locally, so installed wallpapers work offline; both static and live installations appear under *Downloaded*. Only the UI background video, brand icons, discovery illustrations, preview thumbnails, and high-resolution showcase covers ship with the plugin.
+- **Catalog updates** — Browse 112 bundled previews (83 images and 29 videos). The gallery checks for updates when opened, at most once a day. In Discover or Categories, turn off auto-update, check manually or sort by Latest. The NEW badge disappears automatically 24 hours after publication.
+- **Installation** — Open the details and select *Install wallpaper* to download the original. Up to three downloads run at once. You can pause, resume, cancel or retry. Each file must pass size and SHA-256 checks before you can apply it or save a copy. Installed wallpapers remain available offline under *Downloaded*, even after removal from the online catalog.
 - **Discover** — Featured wallpapers use a focused CoverFlow carousel: the active card sits enlarged in the centre while its neighbours shrink, tilt, and recede behind it. It advances automatically every five seconds with high-resolution cover art and no headline overlay. *Popular Wallpapers* no longer has a “view more” link: all wallpapers are ranked and shown directly on Discover by download count, with larger cards in a grid of at most four columns. Every wallpaper card and showcase tile shows “Downloads” and its count at the lower-left corner. The wallpaper area scrolls all the way to an end marker reading “You've reached the end~”, after which a floating back-to-top button appears at the lower right.
 - **Tuned preset appearances** — Twenty-seven official wallpapers ship with their own tuned interface style — the original nine and the eighteen new presets. Picking one applies a matching glass composer, sidebar, message bubbles, reply card, and light effect automatically; everything remains editable in Interface Atelier, and restoring the shared style is one click. Every new appearance was tuned to its artwork's light and dark areas and checked for readable text contrast.
 - **Smooth transitions** — Switching categories or pages fades and lifts the content in gently, and cards and buttons give a soft press-and-spring response. These animations are disabled automatically when the system's reduced-motion setting is on.
@@ -139,22 +140,16 @@ After installation, open **Whale Isle** from the bottom of the sidebar, or press
 <summary><strong>Local-first & Privacy</strong></summary>
 
 - Wallpapers, imported copies, thumbnails, project files, and style settings are stored on this computer and are never uploaded to the cloud.
-- Network access is used when installing any official wallpaper (static or live). Live wallpapers choose a source by public IP: **mainland China IPs prefer npmmirror** (versioned media-package tarballs on `registry.npmmirror.com`), **other regions prefer GitHub Releases directly**. Earlier static wallpapers download from a pinned GitHub repository source with jsDelivr and public accelerators as fallbacks; the newer static wallpapers live in the `media-v1` Release together with the live wallpapers, with public accelerators as fallbacks. Every source must pass SHA-256 verification. Downloads respect Windows system proxy settings and `HTTPS_PROXY` / `HTTP_PROXY`, or a dedicated proxy via `DSH_WHALE_MEDIA_PROXY`.
-- Set `DSH_WHALE_MEDIA_REGION` to `cn` or `global` to pin the route (by default a lightweight public IP-country lookup is used). `DSH_WHALE_MEDIA_NPM_BASE` overrides the npmmirror base URL, or set it to `off` to disable the domestic source. `DSH_WHALE_MEDIA_MIRRORS` replaces the public accelerator list (or `off` for direct connections only), `DSH_WHALE_MEDIA_BASE` points to your own mirror for Release-hosted wallpapers (live plus the new static wallpapers), and `DSH_WHALE_STATIC_BASE` does the same for all static wallpapers. Fully restart DSH after changing environment variables.
+- The GitHub `catalog` branch and jsDelivr serve the catalog and on-demand previews. If the network fails, the gallery keeps the last valid catalog or uses the bundled copy.
+- GitHub Release `media-v1` hosts new images and videos. Six early images use a pinned GitHub commit with jsDelivr as a fallback. Fourteen early videos also have npm packages. Downloads remember successful sources and try alternatives after failures. Legacy videos initially prefer npmmirror. Set `DSH_WHALE_MEDIA_REGION` to `global` for GitHub first or `cn` for the domestic order. The plugin makes no IP location requests.
+- Downloads use the Windows system proxy, `HTTPS_PROXY`, `HTTP_PROXY` or `DSH_WHALE_MEDIA_PROXY`. Set `DSH_WHALE_MEDIA_NPM_BASE` or `DSH_WHALE_MEDIA_MIRRORS` to override the npm registry or public accelerators. Set either to `off` to disable it. Use `DSH_WHALE_MEDIA_BASE` for Release files and `DSH_WHALE_STATIC_BASE` for static images. Restart DSH after changing environment variables.
 - Clearing the DSH WebView's site data may also remove imported wallpaper copies and local projects; keep your original files.
 
 </details>
 
 ### Fresh from the tide
 
-**2.2.1 · 2026-12-25**
-
-- **A rebuilt studio** — A larger centred studio with a collapsible rail, roomier canvas and inspectors, plus new material-library and My Creations management pages.
-- **Smoother everyday use** — My Wallpapers now separates Downloaded, My Creations and Synced; regular category tabs are hidden there, while wallpaper grids use larger four-column cards and works gain search, sort, favourites and batch actions.
-- **Polish and bug fixes** — Unsaved-change and delete confirmations, reliable motion previews, and smoother page transitions, press feedback and reduced-motion support.
-- **A fresh plugin icon and smoother feel** — The new blue whale, island and waves mark is used throughout; the official collection grows to 38 wallpapers with clearer install, save-locally and apply actions.
-
-See [CHANGELOG.md](CHANGELOG.md) for the full history.
+See the [changelog](CHANGELOG.md) for the latest updates and previous releases.
 
 <a id="shortcuts"></a>
 ## 05 · Shortcuts
@@ -178,7 +173,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 <a id="data"></a>
 ## 06 · Compatibility & Data
 
-- Built for **DeepSeek Harness 0.3.0-rc.4** (`0.3.0-rc.4` through `<0.3.1-0`).
+- The plugin sets no DeepSeek Harness version requirement. It uses the host’s layout, slot and local web server APIs.
 - Official wallpapers install to `~/.dsh/data/dsh-whale-isle-wallpaper/presets/` by default, are verified by SHA-256, and replace files atomically. Both installed static and live wallpapers can be uninstalled from wallpaper details; removing the active one switches to another installed wallpaper, or leaves no wallpaper applied when none remain.
 - The plugin package no longer carries official wallpaper originals. `art/` and `lib/assets/` keep only the UI background `background.mp4`, brand icons, discovery illustrations, and preview thumbnails. Keep downloaded files for offline use, or reinstall them online after uninstalling.
 - Video playback depends on the media formats supported by your DSH client.
@@ -196,6 +191,8 @@ npm test
 ```
 
 `npm run build` refreshes the bundles in `lib/`. Tests cover preset downloads, verification, local playback, cancel and uninstall; local media, wallpaper display and import; Interface Atelier picking, font list, presets, and save/restore; Wallpaper Engine sync; Wallpaper Studio dragging, layers, text, saving, and export; and cleanup when the plugin reloads.
+
+See the [catalog publishing guide](docs/DEVELOPMENT.zh.md#清单维护与发布) for adding wallpapers independently of npm releases.
 
 Before publishing a new version, update the version in `package.json`, then check, build, test, and publish:
 

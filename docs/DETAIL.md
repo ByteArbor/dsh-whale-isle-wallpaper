@@ -8,7 +8,7 @@
 
 ![Wallpaper Library: focused CoverFlow, all wallpapers, and online downloads](media/gallery.jpg?v=2.2.0)
 
-**Wallpaper Library** — All thirty-eight official wallpapers download online on demand, with details sliding in only when a wallpaper is clicked. Each new wallpaper brings its own matching interface style; local imports, search, favorites, wallpaper creation, and Wallpaper Engine sync all live in one window.
+**Wallpaper Library** — Browse 112 bundled previews and check for new wallpapers online. Open the details to install, pause or resume a download. Local imports, search, favorites, wallpaper creation, and Wallpaper Engine sync all live in one window.
 
 ![Interface Atelier: single-element picking, material presets, and local fonts over a live wallpaper](media/theme.jpg?v=2.2.0)
 
