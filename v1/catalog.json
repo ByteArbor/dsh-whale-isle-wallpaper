@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 3,
+  "revision": 4,
   "wallpapers": [
     {
       "id": "deepseek",
@@ -3301,6 +3301,1246 @@
       "file": "wall-189f8be8a7be0b3d.mp4",
       "bytes": 13270199,
       "sha256": "189f8be8a7be0b3dd23af32514255358c1986662f66906fe446ce5117dc47735",
+      "release": true
+    },
+    {
+      "id": "wall-203ead70c4822d54",
+      "name": {
+        "zh": "夜色 · 紫光侧影",
+        "en": "Violet in the Dark"
+      },
+      "category": "anime",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-203ead70c4822d54-e681e5225b92.webp",
+      "thumbnailBytes": 3242,
+      "thumbnailSha256": "e681e5225b920e424be9b53f63030f423ec28407ab820465e3df3ac5314df8c5",
+      "file": "wall-203ead70c4822d54.mp4",
+      "bytes": 3509019,
+      "sha256": "203ead70c4822d5438539ce52ee6c403f1fdcae45275337d8838d48ab5e2390c",
+      "release": true
+    },
+    {
+      "id": "wall-bb8e7cad6274f842",
+      "name": {
+        "zh": "雪地里的五只小鸟",
+        "en": "Five Chicks in the Snow"
+      },
+      "category": "anime",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-bb8e7cad6274f842-9811cecff4ed.webp",
+      "thumbnailBytes": 8962,
+      "thumbnailSha256": "9811cecff4ed6f5d9ae9e124f0d0f09403411b575009fb3631d7e0c71592f813",
+      "file": "wall-bb8e7cad6274f842.mp4",
+      "bytes": 110938139,
+      "sha256": "bb8e7cad6274f84258d5ff742a5176759c6bd3a2c022df3b275e815fa2cf3671",
+      "release": true
+    },
+    {
+      "id": "wall-4d95a5adeb5f23dd",
+      "name": {
+        "zh": "小黄龙 · 仰望流星",
+        "en": "Little Dragon under Shooting Stars"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 2082,
+      "height": 1198,
+      "thumbnail": "wall-4d95a5adeb5f23dd-a137b0e0fe35.webp",
+      "thumbnailBytes": 7496,
+      "thumbnailSha256": "a137b0e0fe358980ebc8c125da4d5c7a1eedc43e48f001cfd70a4ce0b85c91b5",
+      "file": "wall-4d95a5adeb5f23dd.jpg",
+      "bytes": 591733,
+      "sha256": "4d95a5adeb5f23ddec9274a13c9e10a01eba7e1ef86adb17ac88567d8883f411",
+      "release": true
+    },
+    {
+      "id": "wall-cc690080c89c32d6",
+      "name": {
+        "zh": "猫和老鼠 · 说悄悄话",
+        "en": "Tom and Jerry · A Little Secret"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4095,
+      "height": 2160,
+      "thumbnail": "wall-cc690080c89c32d6-dc9710461f3e.webp",
+      "thumbnailBytes": 9800,
+      "thumbnailSha256": "dc9710461f3edb8c94ef87e82387c07956e1eb12a098bc568b1f7ce37f38c1ae",
+      "file": "wall-cc690080c89c32d6.jpg",
+      "bytes": 852167,
+      "sha256": "cc690080c89c32d69ccb9a79bc2b0ed2881cd9a3435dcc0c0d51ad2b06f1c3f8",
+      "release": true
+    },
+    {
+      "id": "wall-246f82cfc474c85e",
+      "name": {
+        "zh": "灰太狼 · 雪港",
+        "en": "Wolffy at the Snowy Harbor"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4096,
+      "height": 3068,
+      "thumbnail": "wall-246f82cfc474c85e-663ace7c6565.webp",
+      "thumbnailBytes": 16118,
+      "thumbnailSha256": "663ace7c656543b455aefddfda8eff66bff961898a4837759fbcce161cbd8aaf",
+      "file": "wall-246f82cfc474c85e.jpg",
+      "bytes": 1598068,
+      "sha256": "246f82cfc474c85e5e5928f4d44f7e77e1890d3ef0af4c41359ec02f13792ff7",
+      "release": true
+    },
+    {
+      "id": "wall-7238081b318b006b",
+      "name": {
+        "zh": "明日香 · 黄昏站台",
+        "en": "Asuka at Sunset"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-7238081b318b006b-f2dd91e8230a.webp",
+      "thumbnailBytes": 20620,
+      "thumbnailSha256": "f2dd91e8230a126c926301e5f155c7de706f644292790a7f61a5f031a1c13b02",
+      "file": "wall-7238081b318b006b.jpg",
+      "bytes": 1197942,
+      "sha256": "7238081b318b006bab7504d27d2ec74bad7533c436a5d81e6d367a0985e7962e",
+      "release": true
+    },
+    {
+      "id": "wall-2a6f3a63dcd42ec7",
+      "name": {
+        "zh": "街角咖啡 · 冰饮",
+        "en": "Iced Coffee on the Corner"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4736,
+      "height": 2688,
+      "thumbnail": "wall-2a6f3a63dcd42ec7-ed0d86844ec1.webp",
+      "thumbnailBytes": 36436,
+      "thumbnailSha256": "ed0d86844ec1806ee8680ce852d514f0e32d9b2d3351adc0beb1fef3d4a58838",
+      "file": "wall-2a6f3a63dcd42ec7.jpg",
+      "bytes": 2492747,
+      "sha256": "2a6f3a63dcd42ec7fc26f3ab44a74e48d6db7421461fcb00e39840892cb383d3",
+      "release": true
+    },
+    {
+      "id": "wall-77a0f7e445dac9d8",
+      "name": {
+        "zh": "小悟空 · 涂鸦墙",
+        "en": "Kid Goku · Graffiti Wall"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4080,
+      "height": 2160,
+      "thumbnail": "wall-77a0f7e445dac9d8-b037a5a2e717.webp",
+      "thumbnailBytes": 36692,
+      "thumbnailSha256": "b037a5a2e717b9fddc6c13c1c63159ad7040073c259b547babf58fbda3354a9d",
+      "file": "wall-77a0f7e445dac9d8.jpg",
+      "bytes": 2338150,
+      "sha256": "77a0f7e445dac9d8f118b610030eca2605dbce9c24fc02767d7c3f24241210d4",
+      "release": true
+    },
+    {
+      "id": "wall-6fa7f1494df49b07",
+      "name": {
+        "zh": "红灯下的眨眼",
+        "en": "A Wink in Red Light"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-6fa7f1494df49b07-736506cfa055.webp",
+      "thumbnailBytes": 14104,
+      "thumbnailSha256": "736506cfa055a9a6425a952e5f6d257feba349de3e9c21c12c498fd2c4f413bc",
+      "file": "wall-6fa7f1494df49b07.jpg",
+      "bytes": 1377448,
+      "sha256": "6fa7f1494df49b07b179afcacd3fb6eec7ad828fcc1c47ec020a7692862d44d7",
+      "release": true
+    },
+    {
+      "id": "wall-c4b1b9c81c313392",
+      "name": {
+        "zh": "三月七 · 伞下花影",
+        "en": "March 7th under the Parasol"
+      },
+      "category": "anime",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 2560,
+      "height": 1440,
+      "thumbnail": "wall-c4b1b9c81c313392-9bba2b9ca0b0.webp",
+      "thumbnailBytes": 35366,
+      "thumbnailSha256": "9bba2b9ca0b055be246f1ecaf26cd297e1ee7aedd3e29043d2b7f1b74931814e",
+      "file": "wall-c4b1b9c81c313392.mp4",
+      "bytes": 14939574,
+      "sha256": "c4b1b9c81c313392337a7889d20fb5a2ee2e8108171ecc7100db3ce0c0dcd5c1",
+      "release": true
+    },
+    {
+      "id": "wall-f71f6c754500d1e3",
+      "name": {
+        "zh": "绘梨衣 · 东京塔日落",
+        "en": "Erii and Tokyo Tower at Sunset"
+      },
+      "category": "anime",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-f71f6c754500d1e3-874dee3a6cba.webp",
+      "thumbnailBytes": 16422,
+      "thumbnailSha256": "874dee3a6cbaf2e9e3e1b8f73199b8181ed5992eabe0a36fb33baaae913c12d1",
+      "file": "wall-f71f6c754500d1e3.mp4",
+      "bytes": 87339934,
+      "sha256": "f71f6c754500d1e3e4b575e45162bf0dad3749551d9cdb3d306935a8d386147c",
+      "release": true
+    },
+    {
+      "id": "wall-eedf05ec0243b1c1",
+      "name": {
+        "zh": "晴日 · 城市斑马线",
+        "en": "Sunny Crosswalk"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4736,
+      "height": 2688,
+      "thumbnail": "wall-eedf05ec0243b1c1-fd32e7244e1a.webp",
+      "thumbnailBytes": 33346,
+      "thumbnailSha256": "fd32e7244e1a756acd613099d3794b68aa81ae6dc02f5e929b8765d899e8adfb",
+      "file": "wall-eedf05ec0243b1c1.jpg",
+      "bytes": 2870048,
+      "sha256": "eedf05ec0243b1c13eacd486f0a2034e271a018194c2051e36f415e35e36a7a0",
+      "release": true
+    },
+    {
+      "id": "wall-c82cc536dd9f5360",
+      "name": {
+        "zh": "墨卷 · 双剑",
+        "en": "Twin Blades and Ink"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2635,
+      "thumbnail": "wall-c82cc536dd9f5360-918d4a9e7cdc.webp",
+      "thumbnailBytes": 39012,
+      "thumbnailSha256": "918d4a9e7cdc8a92a67128384ff1e4232a72f8f98b24d7267d1ea16b2f75d2f2",
+      "file": "wall-c82cc536dd9f5360.jpg",
+      "bytes": 5208472,
+      "sha256": "c82cc536dd9f53608ece219710a04916f5d0b6f018b36fd4f39c08d7a79e92bd",
+      "release": true
+    },
+    {
+      "id": "wall-20f33fc71ba11f15",
+      "name": {
+        "zh": "冰蓝剑光",
+        "en": "A Blade of Ice"
+      },
+      "category": "anime",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 2560,
+      "height": 1440,
+      "thumbnail": "wall-20f33fc71ba11f15-cfc75cc7ee6e.webp",
+      "thumbnailBytes": 19382,
+      "thumbnailSha256": "cfc75cc7ee6e16ff98acd3593aefc7fcdd2f29a7c82c85f922d1d74275cdf94a",
+      "file": "wall-20f33fc71ba11f15.mp4",
+      "bytes": 12137428,
+      "sha256": "20f33fc71ba11f15cb0349c105fb81038a8967328dda990f3d84799ab0687551",
+      "release": true
+    },
+    {
+      "id": "wall-edcaccd661c7eab3",
+      "name": {
+        "zh": "初音未来 · 掌间日光",
+        "en": "Hatsune Miku · Sunlit Eyes"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 2560,
+      "height": 1440,
+      "thumbnail": "wall-edcaccd661c7eab3-bbd138212ff5.webp",
+      "thumbnailBytes": 22942,
+      "thumbnailSha256": "bbd138212ff564f9ac3380ccb41945582a64fdc1b94f3ce5e7baa6fb9996cabe",
+      "file": "wall-edcaccd661c7eab3.jpg",
+      "bytes": 1212215,
+      "sha256": "edcaccd661c7eab38030bf6d69a11a6e31388dcbc2f86094193f91ba1fb557cf",
+      "release": true
+    },
+    {
+      "id": "wall-83acd6d8b1222d47",
+      "name": {
+        "zh": "黑白线稿 · 白发回眸",
+        "en": "Monochrome · A Silver Glance"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4095,
+      "height": 2160,
+      "thumbnail": "wall-83acd6d8b1222d47-97bbfcc976df.webp",
+      "thumbnailBytes": 26328,
+      "thumbnailSha256": "97bbfcc976dfb5ec707c9e6549b1349b036c85360119192df4db45bada3e0d56",
+      "file": "wall-83acd6d8b1222d47.jpg",
+      "bytes": 2670116,
+      "sha256": "83acd6d8b1222d477c3fa046070ef1e5b5eb2a3759a60ce9e4c133f8382711ef",
+      "release": true
+    },
+    {
+      "id": "wall-cfdb164d4cf4f174",
+      "name": {
+        "zh": "黑发少女与白猫",
+        "en": "Girl with a White Cat"
+      },
+      "category": "anime",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-cfdb164d4cf4f174-a3a102474446.webp",
+      "thumbnailBytes": 11762,
+      "thumbnailSha256": "a3a102474446fc879dc128a8c6fff2345d18b02df3aae07634748ac0738d02c5",
+      "file": "wall-cfdb164d4cf4f174.mp4",
+      "bytes": 33040685,
+      "sha256": "cfdb164d4cf4f174d675c86a5272ff8134d5080dc63bf430338811395fa74c7d",
+      "release": true
+    },
+    {
+      "id": "wall-d7ce7444556d240e",
+      "name": {
+        "zh": "夜蓝 · 一束光",
+        "en": "A Beam of Midnight Blue"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4095,
+      "height": 2160,
+      "thumbnail": "wall-d7ce7444556d240e-2189e1da1765.webp",
+      "thumbnailBytes": 6054,
+      "thumbnailSha256": "2189e1da1765f5423e58a8d1a3cc1afa4c0b031b3b8bc3b4161d0b0d1271c072",
+      "file": "wall-d7ce7444556d240e.jpg",
+      "bytes": 759562,
+      "sha256": "d7ce7444556d240eff58803094c059d0e99993474b8d74db140d39665a32ce6b",
+      "release": true
+    },
+    {
+      "id": "wall-a2818b4a826c5f96",
+      "name": {
+        "zh": "旧报纸与蓝眼睛",
+        "en": "Newsprint and Blue Eyes"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3942,
+      "height": 2160,
+      "thumbnail": "wall-a2818b4a826c5f96-7ff46a3f5534.webp",
+      "thumbnailBytes": 27640,
+      "thumbnailSha256": "7ff46a3f55345bfe8871d9707a0e12206611328c13e541ae71c6aee0c28e4302",
+      "file": "wall-a2818b4a826c5f96.jpg",
+      "bytes": 3134608,
+      "sha256": "a2818b4a826c5f96f643217f58abdaffde1122e478295ccaac3563029d5e4eeb",
+      "release": true
+    },
+    {
+      "id": "wall-46d186cb520cc0b7",
+      "name": {
+        "zh": "银发兽耳 · 碎光",
+        "en": "Silver Ears and Shattered Light"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 5120,
+      "height": 2880,
+      "thumbnail": "wall-46d186cb520cc0b7-255d01746ba9.webp",
+      "thumbnailBytes": 28150,
+      "thumbnailSha256": "255d01746ba9b5db526a899b814996199c1584d7dedb2f0730812d99d0e82e3e",
+      "file": "wall-46d186cb520cc0b7.jpg",
+      "bytes": 2812947,
+      "sha256": "46d186cb520cc0b7ae3939c328f255bc127762681d4a8004a79eee9fec2222c0",
+      "release": true
+    },
+    {
+      "id": "wall-ab3db0d012151e64",
+      "name": {
+        "zh": "蟹老板的办公室",
+        "en": "Mr. Krabs' Office"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 5120,
+      "height": 2880,
+      "thumbnail": "wall-ab3db0d012151e64-a5cc3ecd559f.webp",
+      "thumbnailBytes": 34366,
+      "thumbnailSha256": "a5cc3ecd559fd27ac9f6abd1d59c35679c54300aa27d4109d797a0e66620512d",
+      "file": "wall-ab3db0d012151e64.jpg",
+      "bytes": 3213953,
+      "sha256": "ab3db0d012151e6493e16aa24e1654cebe08c1a287b0dc5e2d2f4b6e2cfa906c",
+      "release": true
+    },
+    {
+      "id": "wall-2da7f4450c39e11a",
+      "name": {
+        "zh": "赤影 · 拔刀",
+        "en": "Crimson Draw"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4096,
+      "height": 2304,
+      "thumbnail": "wall-2da7f4450c39e11a-05ac92ed9cbd.webp",
+      "thumbnailBytes": 11274,
+      "thumbnailSha256": "05ac92ed9cbd2b1ccd179a039fa3259c04f270ab76e356bf29ad5a2669982e5d",
+      "file": "wall-2da7f4450c39e11a.jpg",
+      "bytes": 1089225,
+      "sha256": "2da7f4450c39e11aea49c068a606a37a74135b126685147efcbccca6a52e408c",
+      "release": true
+    },
+    {
+      "id": "wall-696c4ac16846f415",
+      "name": {
+        "zh": "水墨 · 碧瞳剑客",
+        "en": "Ink and Steel · Jade Eyes"
+      },
+      "category": "anime",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-696c4ac16846f415-3cb2f05ff5c9.webp",
+      "thumbnailBytes": 21790,
+      "thumbnailSha256": "3cb2f05ff5c9a36acbe96cab1fd85ae988df69f1900449b1ac2d98b26aaeb3bb",
+      "file": "wall-696c4ac16846f415.mp4",
+      "bytes": 18067586,
+      "sha256": "696c4ac16846f415c4bdf45aeeb23ff896b93811fec800da5cbcaa134548a4f4",
+      "release": true
+    },
+    {
+      "id": "wall-cd0d3c0687dbd754",
+      "name": {
+        "zh": "紫瞳 · 凝视",
+        "en": "Violet Gaze"
+      },
+      "category": "anime",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2176,
+      "thumbnail": "wall-cd0d3c0687dbd754-193fc4794b0d.webp",
+      "thumbnailBytes": 10368,
+      "thumbnailSha256": "193fc4794b0d3786a21a8c7216937513618b911ef62d7497f5caf456bc14d62a",
+      "file": "wall-cd0d3c0687dbd754.mp4",
+      "bytes": 7472641,
+      "sha256": "cd0d3c0687dbd75457ea8330f63bec8edbf5b9ab087bf35e25359dd60f57b9b2",
+      "release": true
+    },
+    {
+      "id": "wall-e21a73de3917323e",
+      "name": {
+        "zh": "蓝天下的伙伴",
+        "en": "Companions under Blue Skies"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-e21a73de3917323e-a563b060c8a2.webp",
+      "thumbnailBytes": 17846,
+      "thumbnailSha256": "a563b060c8a2959b9c371c27c2614c6f57830dc93ae912cf525baed277960e60",
+      "file": "wall-e21a73de3917323e.jpg",
+      "bytes": 1499053,
+      "sha256": "e21a73de3917323ec4bb7d2e818e517d7de7ef0283450ca75e7f914926e395c5",
+      "release": true
+    },
+    {
+      "id": "wall-94e91b9b92b43b85",
+      "name": {
+        "zh": "史努比 · 海景午后",
+        "en": "Snoopy by the Sea"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4095,
+      "height": 2160,
+      "thumbnail": "wall-94e91b9b92b43b85-023ccd83a741.webp",
+      "thumbnailBytes": 13714,
+      "thumbnailSha256": "023ccd83a741ecab79835ab93dfb8dce0649813cbdabc36634fd91eb774631bd",
+      "file": "wall-94e91b9b92b43b85.jpg",
+      "bytes": 1531127,
+      "sha256": "94e91b9b92b43b8502eff8a01fbd71bd01a6785e8f0d80d49445f888be7628cb",
+      "release": true
+    },
+    {
+      "id": "wall-eda2da712a4f78fc",
+      "name": {
+        "zh": "海绵宝宝与派大星 · 城市灯火",
+        "en": "SpongeBob and Patrick · City Lights"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4095,
+      "height": 2160,
+      "thumbnail": "wall-eda2da712a4f78fc-65ad5fd249da.webp",
+      "thumbnailBytes": 12808,
+      "thumbnailSha256": "65ad5fd249daa6e8f59d4d2ca261cf3a6b1de5ded6527d07e9156c10869904a0",
+      "file": "wall-eda2da712a4f78fc.jpg",
+      "bytes": 1349853,
+      "sha256": "eda2da712a4f78fc75340e37e0cf3612c5048940010e368f34e910a7df10261b",
+      "release": true
+    },
+    {
+      "id": "wall-86d4110bf72170d8",
+      "name": {
+        "zh": "蜘蛛侠 · 雨中飞荡",
+        "en": "Spider-Man · Swinging in the Rain"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3839,
+      "height": 2160,
+      "thumbnail": "wall-86d4110bf72170d8-c33580ee0292.webp",
+      "thumbnailBytes": 30374,
+      "thumbnailSha256": "c33580ee029210d7dedbd6c24c8f713927f3063420e6d03523b759133afe75c5",
+      "file": "wall-86d4110bf72170d8.jpg",
+      "bytes": 1955535,
+      "sha256": "86d4110bf72170d8b3eb57efd2427d588635637c59a499a810ddd9102021afd4",
+      "release": true
+    },
+    {
+      "id": "wall-487739e2e50bbf9a",
+      "name": {
+        "zh": "蜘蛛侠 · 漫画拼贴",
+        "en": "Spider-Man · Comic Collage"
+      },
+      "category": "anime",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3870,
+      "height": 2160,
+      "thumbnail": "wall-487739e2e50bbf9a-4e563c0db2cc.webp",
+      "thumbnailBytes": 45634,
+      "thumbnailSha256": "4e563c0db2cc316bebd8444c7656982b79bc00407370b48b5c9c14e84b511c91",
+      "file": "wall-487739e2e50bbf9a.jpg",
+      "bytes": 2236406,
+      "sha256": "487739e2e50bbf9aa2ed44c25ff2b26d453c97e7b5ff8494f7fcd80064b1d8b2",
+      "release": true
+    },
+    {
+      "id": "wall-da8321260c1f2929",
+      "name": {
+        "zh": "圆镜 · 窗边光影",
+        "en": "Light by the Round Mirror"
+      },
+      "category": "people",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 2820,
+      "height": 1487,
+      "thumbnail": "wall-da8321260c1f2929-082b4aabb0c9.webp",
+      "thumbnailBytes": 18168,
+      "thumbnailSha256": "082b4aabb0c9677b990a3e1447171e29252e58095a090c1de932ea7fb0ba752a",
+      "file": "wall-da8321260c1f2929.jpg",
+      "bytes": 888188,
+      "sha256": "da8321260c1f2929a49d2976ad116a01bad50255064fc484e416b9fa828311c6",
+      "release": true
+    },
+    {
+      "id": "wall-ba1f68313e02d6cb",
+      "name": {
+        "zh": "黑白照片墙",
+        "en": "A Wall of Black and White Photos"
+      },
+      "category": "people",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4095,
+      "height": 2160,
+      "thumbnail": "wall-ba1f68313e02d6cb-986716ca247b.webp",
+      "thumbnailBytes": 16544,
+      "thumbnailSha256": "986716ca247b10a7f5a33cac19b802b6fdb255ddfb7d83ba62466b333c3d2c34",
+      "file": "wall-ba1f68313e02d6cb.jpg",
+      "bytes": 1121010,
+      "sha256": "ba1f68313e02d6cbdf4dd780667959ffa952544fe714e83fb9ad4d6e7ad8f6ff",
+      "release": true
+    },
+    {
+      "id": "wall-c2fef8f168b7ed48",
+      "name": {
+        "zh": "暗光 · 指尖",
+        "en": "Fingertip in Low Light"
+      },
+      "category": "people",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4096,
+      "height": 2304,
+      "thumbnail": "wall-c2fef8f168b7ed48-08acdfc6bedc.webp",
+      "thumbnailBytes": 4498,
+      "thumbnailSha256": "08acdfc6bedcf2e4c9345e9bf5ee64284ddbecb3418a3c96b763fbfe5441fb69",
+      "file": "wall-c2fef8f168b7ed48.jpg",
+      "bytes": 1752548,
+      "sha256": "c2fef8f168b7ed48b430a07d3fe8c42d615c7e670730b2ed7faa885a8a2042bd",
+      "release": true
+    },
+    {
+      "id": "wall-7937199ad6a2db92",
+      "name": {
+        "zh": "水面 · 落花",
+        "en": "Petals on the Water"
+      },
+      "category": "people",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 2884,
+      "height": 2160,
+      "thumbnail": "wall-7937199ad6a2db92-d6c7c346e4af.webp",
+      "thumbnailBytes": 30038,
+      "thumbnailSha256": "d6c7c346e4af333cb0bd97bcabc3fcd7e815e78936b6d70957b6755ef220beb0",
+      "file": "wall-7937199ad6a2db92.jpg",
+      "bytes": 1768417,
+      "sha256": "7937199ad6a2db92b9850cba54f9a170c971cc12292ea5d02f17234c3c655a8b",
+      "release": true
+    },
+    {
+      "id": "wall-27200b2961683fc8",
+      "name": {
+        "zh": "哈士奇 · 戴上耳机",
+        "en": "Husky in Headphones"
+      },
+      "category": "animals",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 2048,
+      "height": 1463,
+      "thumbnail": "wall-27200b2961683fc8-67419f9771dc.webp",
+      "thumbnailBytes": 15150,
+      "thumbnailSha256": "67419f9771dc27d707f3c32a40c9718bf8dc78bed75fab4ee0b4dc29273a1c6e",
+      "file": "wall-27200b2961683fc8.jpg",
+      "bytes": 561808,
+      "sha256": "27200b2961683fc8351817130ed18cba6a365df36ab3265c871b24a5c2107446",
+      "release": true
+    },
+    {
+      "id": "wall-72438ebfedb17a03",
+      "name": {
+        "zh": "晚安 · 被窝小猫",
+        "en": "Bedtime Kitten"
+      },
+      "category": "animals",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4095,
+      "height": 2160,
+      "thumbnail": "wall-72438ebfedb17a03-e2e0e11891ac.webp",
+      "thumbnailBytes": 15072,
+      "thumbnailSha256": "e2e0e11891acb8861b7ac924042ea7ce21421d5f31ec5914ee233bf36f16e783",
+      "file": "wall-72438ebfedb17a03.jpg",
+      "bytes": 1382903,
+      "sha256": "72438ebfedb17a03eadc9ef43d4d85c8d3370ad9e411a13a6ec8c7e029c16ba1",
+      "release": true
+    },
+    {
+      "id": "wall-934c58f584bf760c",
+      "name": {
+        "zh": "被子里探头",
+        "en": "Peeking Out from the Covers"
+      },
+      "category": "animals",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4095,
+      "height": 2160,
+      "thumbnail": "wall-934c58f584bf760c-8a19b6748823.webp",
+      "thumbnailBytes": 9258,
+      "thumbnailSha256": "8a19b674882380d9705a5a1f3e4749f1902be887cf01df96c533c267d88e9dc2",
+      "file": "wall-934c58f584bf760c.jpg",
+      "bytes": 992188,
+      "sha256": "934c58f584bf760c253e94401bd9dc6a4d7f6a12851596ce0d4aa6d92f5b6f66",
+      "release": true
+    },
+    {
+      "id": "wall-65bb2ec8be6645f2",
+      "name": {
+        "zh": "风太大 · 宅家小猫",
+        "en": "Too Windy · Staying In"
+      },
+      "category": "animals",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4080,
+      "height": 2160,
+      "thumbnail": "wall-65bb2ec8be6645f2-dfcb39ae0bcc.webp",
+      "thumbnailBytes": 11662,
+      "thumbnailSha256": "dfcb39ae0bcc670ca90fbd738a82989cc9d0edb3076c084aa7b1d1089d2a5182",
+      "file": "wall-65bb2ec8be6645f2.jpg",
+      "bytes": 1356689,
+      "sha256": "65bb2ec8be6645f2cbb36a3a35141d7b6316f01f1229abd27b8b30ec010f53b8",
+      "release": true
+    },
+    {
+      "id": "wall-19ffff4c208be794",
+      "name": {
+        "zh": "龙珠 · 全员集合",
+        "en": "Dragon Ball · Everyone Together"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 5120,
+      "height": 2880,
+      "thumbnail": "wall-19ffff4c208be794-d3c780888230.webp",
+      "thumbnailBytes": 14688,
+      "thumbnailSha256": "d3c7808882301ba577969a7ab5109cc146f8a75486ffb97b5440958f5a08734a",
+      "file": "wall-19ffff4c208be794.jpg",
+      "bytes": 1951826,
+      "sha256": "19ffff4c208be7945bbfe3b93916d65aac47c7640e89e819f602489048657853",
+      "release": true
+    },
+    {
+      "id": "wall-d91d53094d7b46c2",
+      "name": {
+        "zh": "小猫洗脸",
+        "en": "Cat Washing Its Face"
+      },
+      "category": "minimal",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-d91d53094d7b46c2-44642fd2385f.webp",
+      "thumbnailBytes": 4208,
+      "thumbnailSha256": "44642fd2385f4bd90267055de8a095ac8e2575d082e521529e8c3ca49c47d604",
+      "file": "wall-d91d53094d7b46c2.mp4",
+      "bytes": 16367206,
+      "sha256": "d91d53094d7b46c28205c8309dbf6ba0ffc6d422f7f2bfe1e3aac29c2b15f282",
+      "release": true
+    },
+    {
+      "id": "wall-ba21ef6015a2e9ec",
+      "name": {
+        "zh": "Windows 10 · 黑白星空",
+        "en": "Windows 10 · Monochrome Stars"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3456,
+      "height": 2160,
+      "thumbnail": "wall-ba21ef6015a2e9ec-524a9caf6a41.webp",
+      "thumbnailBytes": 9236,
+      "thumbnailSha256": "524a9caf6a4173c5b19ba516c03caaf9ef644f3e72af5095c3d93f34eff02d39",
+      "file": "wall-ba21ef6015a2e9ec.jpg",
+      "bytes": 1012616,
+      "sha256": "ba21ef6015a2e9ecb5d6508f1439d98fde13987a723b2c6d7bb6902c9534979a",
+      "release": true
+    },
+    {
+      "id": "wall-28a597bfbdb1c226",
+      "name": {
+        "zh": "一万年太久 · 只争朝夕",
+        "en": "Seize the Day"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 5760,
+      "height": 3240,
+      "thumbnail": "wall-28a597bfbdb1c226-40687cfa1f3f.webp",
+      "thumbnailBytes": 6944,
+      "thumbnailSha256": "40687cfa1f3f737e9b0ab5627582e4794a527a18b74719110e2ac0d4ca90379a",
+      "file": "wall-28a597bfbdb1c226.jpg",
+      "bytes": 6098709,
+      "sha256": "28a597bfbdb1c226513e6df39393137b20b0b5f91700b49075bdd86c9fb078e0",
+      "release": true
+    },
+    {
+      "id": "wall-33dffaec1807d8d7",
+      "name": {
+        "zh": "雨窗 · 白猫",
+        "en": "White Cat behind Rainy Glass"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4320,
+      "height": 2432,
+      "thumbnail": "wall-33dffaec1807d8d7-b93abacb2ef5.webp",
+      "thumbnailBytes": 10080,
+      "thumbnailSha256": "b93abacb2ef589b5b98b72bf73596bdd7d805441e0be84f86fbde74b8d6a8766",
+      "file": "wall-33dffaec1807d8d7.jpg",
+      "bytes": 712166,
+      "sha256": "33dffaec1807d8d7bec60fcdb922eb27af87847e3f67257dbc9d6bf5869094ef",
+      "release": true
+    },
+    {
+      "id": "wall-814b8a40d07041c5",
+      "name": {
+        "zh": "无所谓 · 没必要 · 不至于",
+        "en": "Let It Go"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3750,
+      "height": 2160,
+      "thumbnail": "wall-814b8a40d07041c5-dcda51b0b605.webp",
+      "thumbnailBytes": 12150,
+      "thumbnailSha256": "dcda51b0b605b70fa2d65aca807ea843c715e6af1e5a390cc1885b1fe1fa8f04",
+      "file": "wall-814b8a40d07041c5.jpg",
+      "bytes": 803695,
+      "sha256": "814b8a40d07041c5ebbb76f7e6161c9c3c7d2da3037dd88911563e36600b574f",
+      "release": true
+    },
+    {
+      "id": "wall-5ffaf26256d0cd12",
+      "name": {
+        "zh": "创造亚当 · 小黄鸭版",
+        "en": "The Creation of Adam · Duck Edition"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-5ffaf26256d0cd12-d66f8e5bffff.webp",
+      "thumbnailBytes": 14634,
+      "thumbnailSha256": "d66f8e5bffff7325972543db224b20c38934497b1c75a494c6ce8c45f5f762f8",
+      "file": "wall-5ffaf26256d0cd12.jpg",
+      "bytes": 1816551,
+      "sha256": "5ffaf26256d0cd12641765b8b012cfeee711e3c8dc7b19934a74027ad0eca573",
+      "release": true
+    },
+    {
+      "id": "wall-a37db2f1b3f29a97",
+      "name": {
+        "zh": "黑暗中的眼睛",
+        "en": "Eyes in the Dark"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3847,
+      "height": 2160,
+      "thumbnail": "wall-a37db2f1b3f29a97-d52275851705.webp",
+      "thumbnailBytes": 1364,
+      "thumbnailSha256": "d52275851705037e6dafe63ca85a344bf32785ef294e7a6bcba63c38f7b75143",
+      "file": "wall-a37db2f1b3f29a97.jpg",
+      "bytes": 463231,
+      "sha256": "a37db2f1b3f29a978721e35ac591067e66161b16858d2f8918d2a2aa2aa23507",
+      "release": true
+    },
+    {
+      "id": "wall-a91172f31e50403b",
+      "name": {
+        "zh": "顺风顺水 · 五路财神",
+        "en": "Five Gods of Wealth"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2400,
+      "thumbnail": "wall-a91172f31e50403b-b26e3243bc4c.webp",
+      "thumbnailBytes": 14800,
+      "thumbnailSha256": "b26e3243bc4c8ba653e288c42ac78ec715cf194ea2404c912f759994866a52ac",
+      "file": "wall-a91172f31e50403b.jpg",
+      "bytes": 1071855,
+      "sha256": "a91172f31e50403b597f24405cf1350af523485c220c37252624bd692d7983d5",
+      "release": true
+    },
+    {
+      "id": "wall-4695a63b558e6812",
+      "name": {
+        "zh": "会开电脑 · 好棒",
+        "en": "Great Job Turning on the Computer"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4000,
+      "height": 2250,
+      "thumbnail": "wall-4695a63b558e6812-55ed59b3c7ba.webp",
+      "thumbnailBytes": 26206,
+      "thumbnailSha256": "55ed59b3c7ba7b7f745794fcaee4ad83b1319fea49624f14fda9e7b57fcc177d",
+      "file": "wall-4695a63b558e6812.jpg",
+      "bytes": 3193940,
+      "sha256": "4695a63b558e6812c307086a26d5ca1b37d4b67d7411ff6911ac9e4f9c3e7d24",
+      "release": true
+    },
+    {
+      "id": "wall-c9f5acbd7432c454",
+      "name": {
+        "zh": "暗影 · 侧颜",
+        "en": "Profile in Shadow"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-c9f5acbd7432c454-3718692ed026.webp",
+      "thumbnailBytes": 4216,
+      "thumbnailSha256": "3718692ed026bd5bc027f4a65ef43260db186b6676bd41abb92e5c9ac57d6bc4",
+      "file": "wall-c9f5acbd7432c454.jpg",
+      "bytes": 473061,
+      "sha256": "c9f5acbd7432c454f404ddc41d707801e094164204b929a13a95f192ef96fb40",
+      "release": true
+    },
+    {
+      "id": "wall-3a63935769882085",
+      "name": {
+        "zh": "凡事发生皆有利于我",
+        "en": "Everything Works in My Favor"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 5120,
+      "height": 3560,
+      "thumbnail": "wall-3a63935769882085-edeb6f25f3d2.webp",
+      "thumbnailBytes": 24310,
+      "thumbnailSha256": "edeb6f25f3d2aed7156ef882cb0f77d6ac19a34c9b69db5f4e2e749852134126",
+      "file": "wall-3a63935769882085.jpg",
+      "bytes": 922797,
+      "sha256": "3a63935769882085ec545f264ebeb40b8e3f7c3ac9f65f2751255741fde85000",
+      "release": true
+    },
+    {
+      "id": "wall-dff0ab066740fc2d",
+      "name": {
+        "zh": "生活啊 · 四只猫",
+        "en": "Just Smile · Four Cats"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4096,
+      "height": 2160,
+      "thumbnail": "wall-dff0ab066740fc2d-278af8be0fb3.webp",
+      "thumbnailBytes": 8180,
+      "thumbnailSha256": "278af8be0fb37a2f507ae35174da61405113869bb552f71231476cdcbda60a78",
+      "file": "wall-dff0ab066740fc2d.jpg",
+      "bytes": 589518,
+      "sha256": "dff0ab066740fc2d37228b33cd8656ab890e2f23ab981633dbe97c2f04c35cb2",
+      "release": true
+    },
+    {
+      "id": "wall-446bb6b8feb944f1",
+      "name": {
+        "zh": "黑猫 · 涂鸦黑板",
+        "en": "Black Cat and Chalk Doodles"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3845,
+      "height": 2160,
+      "thumbnail": "wall-446bb6b8feb944f1-cc426c52e5d5.webp",
+      "thumbnailBytes": 36088,
+      "thumbnailSha256": "cc426c52e5d55db1e25791107a7cdbe189d061e2b1324c4c44e2c406d394406a",
+      "file": "wall-446bb6b8feb944f1.jpg",
+      "bytes": 3390512,
+      "sha256": "446bb6b8feb944f106f6b18cca24f07c0d88d36ad5d42fe40e1263ab9c26d48f",
+      "release": true
+    },
+    {
+      "id": "wall-0bd380248bac4d97",
+      "name": {
+        "zh": "蓝天 · 手绘微笑",
+        "en": "A Smile in the Blue Sky"
+      },
+      "category": "minimal",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4080,
+      "height": 2160,
+      "thumbnail": "wall-0bd380248bac4d97-2a8f8d9bd886.webp",
+      "thumbnailBytes": 12342,
+      "thumbnailSha256": "2a8f8d9bd8867d4bba56167d9fbd3d2beb0b5a63711ff4195b1ed0f820d53ce0",
+      "file": "wall-0bd380248bac4d97.jpg",
+      "bytes": 2584666,
+      "sha256": "0bd380248bac4d9762ca7c31c37424060b660cf003e9efa105ed50f22326598d",
+      "release": true
+    },
+    {
+      "id": "wall-1265db3021b24258",
+      "name": {
+        "zh": "人民大会堂 · 红旗",
+        "en": "Red Flags over the Great Hall of the People"
+      },
+      "category": "scenery",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 7680,
+      "height": 4320,
+      "thumbnail": "wall-1265db3021b24258-ab86604a9f2c.webp",
+      "thumbnailBytes": 22168,
+      "thumbnailSha256": "ab86604a9f2cbb6ef240abb6ed4bc1ce343b562e2c29d661012a10b8e278f12c",
+      "file": "wall-1265db3021b24258.jpg",
+      "bytes": 6653615,
+      "sha256": "1265db3021b242586d413e198a13cb58cd92b89341cea1585df33d40cd0ea5de",
+      "release": true
+    },
+    {
+      "id": "wall-d7e5cbf08d60a6ec",
+      "name": {
+        "zh": "山谷里的花园小屋",
+        "en": "Garden Cottage in the Valley"
+      },
+      "category": "scenery",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-d7e5cbf08d60a6ec-fdd6b2cf02dd.webp",
+      "thumbnailBytes": 39618,
+      "thumbnailSha256": "fdd6b2cf02dd75d6e9aa7579eacffce33fa316c3031912179c15ecba68b8d2eb",
+      "file": "wall-d7e5cbf08d60a6ec.jpg",
+      "bytes": 3557042,
+      "sha256": "d7e5cbf08d60a6ec3fcf93d31fd11ee0282f9d525003873e34db8f347884eee0",
+      "release": true
+    },
+    {
+      "id": "wall-4d9fc5a719619ab8",
+      "name": {
+        "zh": "蓝夜 · 星河与树",
+        "en": "Tree beneath a Starry Sky"
+      },
+      "category": "scenery",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-4d9fc5a719619ab8-a4754656ec31.webp",
+      "thumbnailBytes": 25828,
+      "thumbnailSha256": "a4754656ec319abdd34f9563918950a79ed4635abedfe72838a473cb7fbe791d",
+      "file": "wall-4d9fc5a719619ab8.mp4",
+      "bytes": 126565519,
+      "sha256": "4d9fc5a719619ab83b9b76575c0ca318a9fb6f7ccbf1346e385a588950595f3e",
+      "release": true
+    },
+    {
+      "id": "wall-61a1dea86055554d",
+      "name": {
+        "zh": "向日葵 · 仰望晴空",
+        "en": "Looking Up through Sunflowers"
+      },
+      "category": "scenery",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-61a1dea86055554d-d999e88cb467.webp",
+      "thumbnailBytes": 34936,
+      "thumbnailSha256": "d999e88cb46756d19ff60e7cca39b10131c215926f7137071395d939768ecec2",
+      "file": "wall-61a1dea86055554d.mp4",
+      "bytes": 45971156,
+      "sha256": "61a1dea86055554da0e2e8ee1afc1d6451782691fe11090c8dd17264c3ec4b68",
+      "release": true
+    },
+    {
+      "id": "wall-c244292fb1467eeb",
+      "name": {
+        "zh": "蓝调 · 摩天轮",
+        "en": "Ferris Wheel at Blue Hour"
+      },
+      "category": "scenery",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-c244292fb1467eeb-64ef65250a08.webp",
+      "thumbnailBytes": 36510,
+      "thumbnailSha256": "64ef65250a08d64790745a9fb0bbcfb7ca9225e9c8420bcea5b9df22baea1938",
+      "file": "wall-c244292fb1467eeb.mp4",
+      "bytes": 139492000,
+      "sha256": "c244292fb1467eebc36cfa6b7706f697420346afccd413ac7b7a39ab5fa192ad",
+      "release": true
+    },
+    {
+      "id": "wall-f82927a50c6a162e",
+      "name": {
+        "zh": "圣诞树下的暖灯",
+        "en": "Warm Lights under Christmas Trees"
+      },
+      "category": "scenery",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4080,
+      "height": 2160,
+      "thumbnail": "wall-f82927a50c6a162e-a3f1d6550146.webp",
+      "thumbnailBytes": 33820,
+      "thumbnailSha256": "a3f1d655014633908aea3e9bed4ca8a14e1ae21584f375d38522fce8d0cca762",
+      "file": "wall-f82927a50c6a162e.jpg",
+      "bytes": 2668248,
+      "sha256": "f82927a50c6a162ef0b20f23e3da93a619b8d6637c37b117a92ce23cc346b9d9",
+      "release": true
+    },
+    {
+      "id": "wall-573caf822a85309b",
+      "name": {
+        "zh": "城市上空 · 夜航",
+        "en": "Night Flight over the City"
+      },
+      "category": "scenery",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 4095,
+      "height": 2160,
+      "thumbnail": "wall-573caf822a85309b-58f27f24dc45.webp",
+      "thumbnailBytes": 28748,
+      "thumbnailSha256": "58f27f24dc45fa319da60cf9f8faf748a49405b7aa39e5674d03491be7a8a997",
+      "file": "wall-573caf822a85309b.jpg",
+      "bytes": 2390670,
+      "sha256": "573caf822a85309bf68f81045b3c673e4de59948652356dadfe606c6ce30361a",
+      "release": true
+    },
+    {
+      "id": "wall-6ce6e2af84a6cd24",
+      "name": {
+        "zh": "樱花街头 · 红色跑车",
+        "en": "Red Sports Car under Cherry Blossoms"
+      },
+      "category": "scenery",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-6ce6e2af84a6cd24-cd284ad1d206.webp",
+      "thumbnailBytes": 25682,
+      "thumbnailSha256": "cd284ad1d20625c706529dc62eadc3a8605279b438871552cc1652ec23cc70c1",
+      "file": "wall-6ce6e2af84a6cd24.mp4",
+      "bytes": 8620860,
+      "sha256": "6ce6e2af84a6cd245a89820593bd5e9c9486b27cb99ee7bdb1de0a9a668bd604",
+      "release": true
+    },
+    {
+      "id": "wall-9270dc0d9ed67fce",
+      "name": {
+        "zh": "夏日 · 枝头荔枝",
+        "en": "Summer Lychees"
+      },
+      "category": "scenery",
+      "type": "video",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 3840,
+      "height": 2160,
+      "thumbnail": "wall-9270dc0d9ed67fce-bb66d8ad1772.webp",
+      "thumbnailBytes": 28566,
+      "thumbnailSha256": "bb66d8ad1772d2a848ead51aee02468f24e62ff723843d833fd85c535129a732",
+      "file": "wall-9270dc0d9ed67fce.mp4",
+      "bytes": 44271131,
+      "sha256": "9270dc0d9ed67fceb3cb180d69471352d332c872eda7de346891a6d83beed560",
+      "release": true
+    },
+    {
+      "id": "wall-6b671abd8941bb58",
+      "name": {
+        "zh": "星星树与一朵云",
+        "en": "The Star Tree and a Cloud"
+      },
+      "category": "scenery",
+      "type": "image",
+      "downloads": 0,
+      "publishedAt": "2026-12-29T16:21:14.486Z",
+      "width": 2542,
+      "height": 2160,
+      "thumbnail": "wall-6b671abd8941bb58-c7e3c5795010.webp",
+      "thumbnailBytes": 12818,
+      "thumbnailSha256": "c7e3c5795010ea6563bf865927fa9bc7ba7667ea44bd60458099dc192ecd9256",
+      "file": "wall-6b671abd8941bb58.jpg",
+      "bytes": 893273,
+      "sha256": "6b671abd8941bb58c518d370868e69671a0eefc71fe4c311547ab2a351b5fe2e",
       "release": true
     }
   ]
